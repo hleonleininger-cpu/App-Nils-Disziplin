@@ -16,7 +16,6 @@ export const DEFAULT_SETTINGS = {
   weeklyPages: 120, // Ziel der Wochenherausforderung "Seitenfresser" (leicht änderbar)
   topicDays: { min: 3, max: 10 }, // so lange bleibt ein Thema mindestens/höchstens am Stück dran
   maxExcuses: 1, // akzeptierte Begründungen pro Kalenderwoche
-  learnSpeed: 1, // Testwert: 10 = Lernzeit läuft 10x schneller
   mechanics: { streak: true, points: true, titles: true, goals: true, weekly: true, surprise: true },
   // Sport je Wochentag (0 = Mo ... 6 = So)
   sport: {

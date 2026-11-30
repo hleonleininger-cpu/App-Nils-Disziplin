@@ -349,6 +349,29 @@ async function waitServer() {
     await shot('settings-schalter');
     ok(!(await page.locator('select[data-path="sport.2.type"] option[value="handball"]').count()), 'Handball ist nur für Mo und Fr wählbar');
     ok((await page.locator('select[data-path="sport.0.type"] option[value="handball"]').count()) === 1, 'Handball ist für Montag wählbar');
+    // Ungültige Eingaben zerstören den Plan nicht
+    await page.locator('input[data-path="readMinutes"]').fill('');
+    await page.locator('input[data-path="readMinutes"]').dispatchEvent('change');
+    await page.waitForTimeout(300);
+    ok((await page.locator('input[data-path="readMinutes"]').inputValue()) === '20', 'Leere Zahl wird abgelehnt, der alte Wert (20) bleibt');
+    await page.locator('input[data-path="sportDur.gym"]').fill('0');
+    await page.locator('input[data-path="sportDur.gym"]').dispatchEvent('change');
+    await page.waitForTimeout(300);
+    ok((await page.locator('input[data-path="sportDur.gym"]').inputValue()) === '75', 'Gym-Dauer 0 wird abgelehnt, 75 bleibt');
+    await page.locator('input[data-path="wake.wk"]').fill('');
+    await page.locator('input[data-path="wake.wk"]').dispatchEvent('change');
+    await page.waitForTimeout(300);
+    ok((await page.locator('input[data-path="wake.wk"]').inputValue()) === '07:00', 'Leere Aufstehzeit wird abgelehnt, 07:00 bleibt');
+    await page.goto(URL + '#/heute');
+    ok(!/NaN|undefined/.test(await text()), 'Startseite zeigt nach falscher Eingabe kein NaN oder undefined');
+    // Beschleuniger: Warnung sichtbar, nur lokal
+    await page.goto(URL + '#/settings');
+    await page.locator('select[data-path="learnSpeed"]').selectOption('10');
+    await page.goto(URL + '#/heute');
+    ok(/Test-Beschleuniger ×10 aktiv/.test(await text()), 'Beschleuniger-Warnung steht auf Heute');
+    ok(!(await page.evaluate(() => (localStorage.getItem('disziplin.v1') || '').includes('learnSpeed'))), 'Beschleuniger steckt nicht in den synchronisierten Einstellungen');
+    await page.goto(URL + '#/settings');
+    await page.locator('select[data-path="learnSpeed"]').selectOption('1');
     // Hausaufgabe
     await page.goto(URL + '#/hausaufgaben');
     await page.locator('#hw-title').fill('Aufgaben 3 bis 7');

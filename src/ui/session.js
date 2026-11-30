@@ -1,7 +1,7 @@
 import * as store from '../core/store.js';
 import * as A from '../core/actions.js';
 import * as L from '../engine/learning.js';
-import { todayStr } from '../lib/clock.js';
+import { todayStr, getLearnSpeed } from '../lib/clock.js';
 import { esc } from '../lib/util.js';
 import { ACT, go, hashParams } from './nav.js';
 import { runItems, attachMic } from './itemrunner.js';
@@ -35,7 +35,7 @@ export default {
     const progress = L.progressOf(learn, topic.id);
     const packs = L.packsFor(topic.id, A.getPacks());
     const built = L.buildSession({ topic, packs, progress, date: today, mini: params.mini === '1' });
-    const speed = store.getSettings().learnSpeed || 1;
+    const speed = getLearnSpeed();
     S = { today, topic, progress, built, i: 0, results: [], blockId: params.block || null, mini: params.mini === '1', pending: 0, total: 0, speed, teachPassed: false, root: root.querySelector('#sess') };
     clearInterval(timer);
     timer = setInterval(() => {

@@ -4,7 +4,7 @@ import { icon } from './icons.js';
 import { on } from '../core/events.js';
 import * as store from '../core/store.js';
 
-export function toast(msg, { kind = 'info', ms = 3200, actions = [] } = {}) {
+export function toast(msg, { kind = 'info', ms = 3200, actions = [], title = '' } = {}) {
   let host = document.getElementById('toasts');
   if (!host) {
     host = document.createElement('div');
@@ -13,7 +13,7 @@ export function toast(msg, { kind = 'info', ms = 3200, actions = [] } = {}) {
   }
   const t = document.createElement('div');
   t.className = 'toast ' + kind;
-  t.innerHTML = `<div class="tmsg">${esc(msg)}</div>${actions.length ? `<div class="tacts">${actions.map((a, i) => `<button data-i="${i}">${esc(a.label)}</button>`).join('')}</div>` : ''}`;
+  t.innerHTML = `${title ? `<div class="tmsg" style="font-weight:800">${esc(title)}</div>` : ''}<div class="tmsg" ${title ? 'style="font-weight:600;color:#c9cfdb"' : ''}>${esc(msg)}</div>${actions.length ? `<div class="tacts">${actions.map((a, i) => `<button data-i="${i}">${esc(a.label)}</button>`).join('')}</div>` : ''}`;
   t.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-i]');
     if (b) actions[Number(b.dataset.i)]?.run?.();

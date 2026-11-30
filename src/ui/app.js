@@ -189,6 +189,7 @@ export async function start() {
       start._t = setTimeout(() => render(true), 40);
     }
   });
+  sync.onSyncStatus(() => { if (current?.live) { clearTimeout(start._s); start._s = setTimeout(() => render(true), 60); } });
   window.addEventListener('hashchange', () => render());
   document.addEventListener('app-refresh', () => render(true));
   document.addEventListener('visibilitychange', () => {

@@ -109,7 +109,7 @@ export async function syncNow() {
     let changed = false;
     let maxU = store.getLastPull();
     for (const tb of TABLES) {
-      const { data: rows, error } = await c.from(tb.t).select(['data', 'updated_at', ...tb.cols].join(',')).gt('updated_at', since).limit(5000);
+      const { data: rows, error } = await c.from(tb.t).select(['data', 'updated_at', ...tb.cols].join(',')).gte('updated_at', since).limit(5000);
       if (error) throw error;
       for (const r of rows || []) {
         const u = new Date(r.updated_at).getTime();

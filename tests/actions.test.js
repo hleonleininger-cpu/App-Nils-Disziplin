@@ -240,3 +240,15 @@ describe('Einstellungen', () => {
     expect(A.weekChallengeState(mon).ch.target).toBe(200);
   });
 });
+
+describe('Platzhalter werden durch echte Pakete ersetzt', () => {
+  it('sobald ein echtes Paket für ein Thema da ist, verschwinden die Platzhalter dieses Themas', () => {
+    boot('2026-11-24', '16:00');
+    expect(A.getPacks().filter((p) => p.topic === 'rhetorik').every((p) => p.placeholder)).toBe(true);
+    store.set('pack:rhetorik-echt', { id: 'rhetorik-echt', topic: 'rhetorik', title: 'Echt', level: 1, sources: [{ title: 'Quelle' }], flashcards: [{ q: 'a', a: 'b' }], quiz: [], explain: [], questions: [], terms: [], scenarios: [], cases: [], placeholder: false });
+    const r = A.getPacks().filter((p) => p.topic === 'rhetorik');
+    expect(r.map((p) => p.id)).toEqual(['rhetorik-echt']);
+    // andere Themen behalten ihre Platzhalter
+    expect(A.getPacks().some((p) => p.topic === 'gentleman' && p.placeholder)).toBe(true);
+  });
+});

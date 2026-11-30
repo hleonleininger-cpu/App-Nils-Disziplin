@@ -1,7 +1,8 @@
 import * as store from '../core/store.js';
 import * as A from '../core/actions.js';
 import * as disc from '../engine/discipline.js';
-import { nowMin, nowDate, todayStr, nowTs } from '../lib/clock.js';
+import { nowMin, nowDate, todayStr, nowTs, getLearnSpeed } from '../lib/clock.js';
+import * as sync from '../core/sync.js';
 import { fmt, fmtDur, hm, niceDate } from '../lib/dates.js';
 import { esc, pick } from '../lib/util.js';
 import { MOTTOS, DAILY_TEASERS } from '../data/texts.js';
@@ -138,12 +139,15 @@ export default {
     const waterFrac = Math.min(1, (D.water || 0) / S.waterGoal);
     const fut = Math.min(1, stats.futureMin / disc.FUTURE_MIN);
     const free = plan.free;
+    const st0 = sync.syncStatus();
+    const speed = getLearnSpeed();
+    const warn = `${st0.state === 'error' ? `<div class="card tight" style="border-color:var(--bad);margin-top:12px"><b>Sync-Problem</b><div class="muted" style="font-size:13px;margin-top:2px">Deine Daten bleiben auf diesem Gerät und werden später hochgeladen. ${esc(st0.error || '')}</div></div>` : ''}${speed !== 1 ? `<div class="card tight" style="border-color:#e8b04a;margin-top:12px"><b>Test-Beschleuniger ×${speed} aktiv</b><div class="muted" style="font-size:13px;margin-top:2px">Lernzeit zählt auf diesem Gerät schneller. Unter Mehr, Test-Werkzeuge, auf ×1 stellen.</div></div>` : ''}`;
     const rc = A.recoveryInfo();
     const recBanner = rc ? `<div class="card tight" style="border-color:var(--accent);margin-top:12px"><div class="row sp"><div><b>Wiedereinstieg</b><div class="muted" style="font-size:14px;margin-top:2px">Noch ${plural(rc.remaining, 'Mini-Lektion', 'Mini-Lektionen')}, dann bist du bei ${rc.target} (Hälfte von ${rc.prev}).</div></div><a class="btn sm primary" href="#/session?mini=1">Mini-Lektion</a></div></div>` : '';
     return `
     <div class="top"><div><div class="date">${esc(S.name)} · ${niceDate(today)}</div><div class="motto">${esc(mottoFor(today))}</div></div>
       ${S.mechanics.points ? `<div class="pts" data-act="h-points"><b>${meta.points}</b><span class="lvl">${S.mechanics.titles ? disc.titleFor(lvl.level) + ' · ' : ''}Level ${lvl.level}</span></div>` : ''}</div>
-    ${recBanner}
+    ${warn}${recBanner}
     ${heroHtml(plan, today, S)}
     ${plan.next && plan.current ? `<div class="next">${icon(plan.next.icon || 'arrow', 20)}<div class="grow"><small>Danach · ${fmt(plan.next.start)}</small><b>${esc(plan.next.title)}</b></div><small>${fmtDur(plan.next.dur)}</small></div>` : ''}
     <div class="stats">
@@ -230,7 +234,14 @@ ACT['h-done'] = (el) => {
     const st = store.getDay(today()).started?.[b.id];
     const mins = Math.max(1, Math.round((nowTs() - (st?.ts || nowTs())) / 60000));
     A.finishBlock(today(), b, { minutes: mins });
-  } else A.finishBlock(today(), b);
+  } else {
+    const st = store.getDay(today()).started?.[b.id];
+    const elapsed = st ? Math.round((nowTs() - st.ts) / 60000) : null;
+    const needs = ['sport', 'sd', 'read', 'project', 'hw', 'comp'].includes(b.kind);
+    if (needs && elapsed != null && b.dur >= 10 && elapsed < Math.ceil(b.dur * 0.3) && getLearnSpeed() === 1) {
+      modal(`<h2>Wirklich schon fertig?</h2><p>Du hast erst <b>${elapsed} Min</b> von geplanten <b>${b.dur} Min</b> gemacht. Disziplin heißt, es durchzuziehen.</p><div class="btns"><button class="btn primary" data-close>Weitermachen</button><button class="btn" id="fin-anyway">Trotzdem fertig</button></div>`, { onMount: (m, close) => (m.querySelector('#fin-anyway').onclick = () => { close(); A.finishBlock(today(), b); }) });
+    } else A.finishBlock(today(), b);
+  }
 };
 ACT['h-skip'] = (el) => {
   A.skipBlock(today(), el.dataset.id);

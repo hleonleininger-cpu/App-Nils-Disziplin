@@ -14,12 +14,25 @@ export function authHtml(msg = '') {
 }
 
 const val = (id) => document.getElementById(id)?.value.trim();
+export function germanAuthError(msg = '') {
+  const m = String(msg);
+  if (/invalid login credentials/i.test(m)) return 'E-Mail oder Passwort stimmt nicht.';
+  if (/already registered|already been registered/i.test(m)) return 'Dieses Konto gibt es schon. Melde dich an.';
+  if (/at least (\d+) characters/i.test(m)) return `Das Passwort ist zu kurz (mindestens ${m.match(/at least (\d+)/i)[1]} Zeichen).`;
+  if (/email not confirmed/i.test(m)) return 'Die E-Mail ist noch nicht bestätigt. Schau in dein Postfach.';
+  if (/valid email|invalid email|unable to validate email/i.test(m)) return 'Das ist keine gültige E-Mail-Adresse.';
+  if (/rate limit|too many/i.test(m)) return 'Zu viele Versuche. Warte kurz und probiere es dann nochmal.';
+  if (/failed to fetch|network|load failed/i.test(m)) return 'Keine Verbindung. Prüfe dein Internet und versuche es nochmal.';
+  if (/signups? not allowed|signup is disabled/i.test(m)) return 'Neue Konten sind ausgeschaltet.';
+  if (/token has expired|otp/i.test(m)) return 'Der Code ist falsch oder abgelaufen.';
+  return m;
+}
 async function wrap(fn) {
   try {
     await fn();
     location.reload();
   } catch (e) {
-    document.getElementById('app').innerHTML = authHtml(e.message || String(e));
+    document.getElementById('app').innerHTML = authHtml(germanAuthError(e.message || String(e)));
   }
 }
 ACT['au-in'] = () => wrap(() => sync.signIn(val('au-mail'), document.getElementById('au-pw').value));
@@ -33,7 +46,7 @@ ACT['au-code'] = async () => {
     await sync.sendCode(val('au-mail'));
     alert('Code ist unterwegs. Schau ins Postfach.');
   } catch (e) {
-    alert(e.message);
+    alert(germanAuthError(e.message));
   }
 };
 ACT['au-verify'] = () => wrap(() => sync.verifyCode(val('au-mail'), val('au-tok')));

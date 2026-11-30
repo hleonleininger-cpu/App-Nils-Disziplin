@@ -15,7 +15,10 @@ export const getTopics = () => [...DEFAULT_TOPICS, ...store.getCustomTopics()];
 export function getPacks() {
   const map = new Map(BUILTIN_PACKS.map((p) => [p.id, p]));
   store.allPacks().forEach((p) => map.set(p.id, p));
-  return [...map.values()];
+  const all = [...map.values()];
+  // Sobald es für ein Thema ein echtes Paket gibt, ersetzen die echten Pakete die Platzhalter dieses Themas.
+  const hasReal = new Set(all.filter((p) => !p.placeholder).map((p) => p.topic));
+  return all.filter((p) => !p.placeholder || !hasReal.has(p.topic));
 }
 export const topicInfo = (id) => getTopics().find((t) => t.id === id) || null;
 

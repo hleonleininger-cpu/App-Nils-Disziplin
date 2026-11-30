@@ -4,7 +4,7 @@ import * as sync from '../core/sync.js';
 import * as N from '../core/notify.js';
 import { MECHANICS } from '../core/defaults.js';
 import { setSoundEnabled } from '../lib/sound.js';
-import { getOffset, isSimulated, setSimulated, resetClock, todayStr, nowDate } from '../lib/clock.js';
+import { getOffset, isSimulated, setSimulated, resetClock, todayStr, nowDate, getLearnSpeed, setLearnSpeed } from '../lib/clock.js';
 import { weekType, WD_LONG, fmt, isoWeek } from '../lib/dates.js';
 import { esc } from '../lib/util.js';
 import { pageHead } from './components.js';
@@ -70,16 +70,48 @@ export default {
     <div class="card"><h2>Test-Werkzeuge</h2><p class="muted">Zum Durchspielen von Tagen. Die Uhr springt, die echten Daten bleiben.</p>
       <label class="f">Datum und Uhrzeit simulieren</label><div class="row"><input type="date" id="sim-d" value="${todayStr()}"><input type="time" id="sim-t" value="${String(nowD.getHours()).padStart(2, '0')}:${String(nowD.getMinutes()).padStart(2, '0')}"></div>
       <div class="btns"><button class="btn" data-act="s-sim">Setzen</button><button class="btn" data-act="s-simreset">Echte Zeit</button></div>
-      <label class="f">Lernzeit-Beschleuniger</label><select data-chg="s-set" data-path="learnSpeed">${[1, 10, 60].map((v) => `<option value="${v}" ${S.learnSpeed === v ? 'selected' : ''}>×${v}${v === 60 ? ' (1 Sekunde = 1 Minute)' : ''}</option>`).join('')}</select>
+      <label class="f">Lernzeit-Beschleuniger</label><select data-chg="s-set" data-path="learnSpeed">${[1, 10, 60].map((v) => `<option value="${v}" ${getLearnSpeed() === v ? 'selected' : ''}>×${v}${v === 60 ? ' (1 Sekunde = 1 Minute)' : ''}</option>`).join('')}</select>
       <small>Nur zum Testen der 5-Minuten-Regel. Auf ×1 lassen, wenn es ernst wird.</small></div>
     <p class="muted" style="text-align:center;margin-top:16px;font-size:12px">Disziplin v1.0 · Start ${esc(meta.startDate || '')}</p>`;
   },
 };
 
+// Zulässige Bereiche. Ungültige Eingaben (leer, 0, Buchstaben) würden sonst den Plan zerstören.
+const RANGES = {
+  waterGoal: [500, 10000], 'learnTarget.wk': [10, 600], 'learnTarget.we': [10, 600], readMinutes: [5, 180], weeklyPages: [10, 2000],
+  'sportDur.gym': [30, 180], 'sportDur.jog': [15, 180], 'topicDays.min': [1, 30], 'topicDays.max': [2, 60], maxExcuses: [0, 7],
+};
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
 export function onChange(el) {
-  const path = el.dataset.path.split('.');
+  const raw = el.dataset.path;
+  const path = raw.split('.');
+  if (raw === 'learnSpeed') {
+    setLearnSpeed(Number(el.value));
+    document.dispatchEvent(new Event('app-refresh'));
+    return;
+  }
   let v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value;
-  if (el.tagName === 'SELECT' && !isNaN(Number(v)) && ['learnSpeed', 'sdMinutes'].includes(path[0])) v = Number(v);
+  const bad = (msg) => {
+    toast(msg, { kind: 'warn' });
+    document.dispatchEvent(new Event('app-refresh'));
+  };
+  if (el.type === 'number') {
+    const r = RANGES[raw];
+    if (el.value === '' || !Number.isFinite(v)) return bad('Das ist keine gültige Zahl. Der alte Wert bleibt.');
+    if (r && (v < r[0] || v > r[1])) return bad(`Erlaubt sind ${r[0]} bis ${r[1]}. Der alte Wert bleibt.`);
+  }
+  if (el.type === 'time' && !TIME_RE.test(el.value)) return bad('Bitte eine Uhrzeit eintragen. Der alte Wert bleibt.');
+  if (el.tagName === 'SELECT' && !isNaN(Number(v)) && ['sdMinutes'].includes(raw)) v = Number(v);
+  if (raw === 'topicDays.max' && v < store.getSettings().topicDays.min) return bad('Das Maximum darf nicht kleiner sein als das Minimum.');
+  if (raw === 'topicDays.min' && v > store.getSettings().topicDays.max) return bad('Das Minimum darf nicht größer sein als das Maximum.');
+  const hb = path[0] === 'sport' && (path[2] === 'start' || path[2] === 'end');
+  if (hb) {
+    const sp = store.getSettings().sport[path[1]] || {};
+    const start = path[2] === 'start' ? v : sp.start;
+    const end = path[2] === 'end' ? v : sp.end;
+    if (start && end && start >= end) return bad('Das Ende muss nach dem Beginn liegen.');
+  }
   store.updateSettings((s) => {
     let o = s;
     for (let i = 0; i < path.length - 1; i++) o = o[path[i]] = o[path[i]] ?? {};
@@ -153,13 +185,13 @@ ACT['s-import'] = () => {
   f.click();
 };
 ACT['s-demo'] = () => {
-  if (!confirm('Testdaten laden? Alle bisherigen Daten werden ersetzt.')) return;
+  if (!confirm(sync.isLoggedIn() ? 'ACHTUNG: Du bist angemeldet. Testdaten ersetzen ALLE deine Daten, auch in der Cloud, auf allen Geräten. Wirklich?' : 'Testdaten laden? Alle bisherigen Daten werden ersetzt.')) return;
   A.loadDemoData();
   toast('Testdaten geladen: 14 Tage Verlauf, zwei Bücher.', { kind: 'good' });
   location.hash = '#/heute';
 };
 ACT['s-fresh'] = () => {
-  if (!confirm('Wirklich alles löschen und sauber neu starten? (Einstellungen und Stundenplan bleiben)')) return;
+  if (!confirm(sync.isLoggedIn() ? 'ACHTUNG: Du bist angemeldet. Das löscht alle Tage, Streak, Punkte und Bücher auch in der Cloud, auf allen Geräten. Einstellungen und Stundenplan bleiben. Wirklich?' : 'Wirklich alles löschen und sauber neu starten? (Einstellungen und Stundenplan bleiben)')) return;
   A.startFresh();
   location.hash = '#/heute';
 };

@@ -38,6 +38,20 @@ export function resetClock() {
     localStorage.removeItem('disziplin.clockOffset');
   } catch {}
 }
+// Test-Beschleuniger für die Lernzeit: gilt nur auf diesem Gerät und wird nie synchronisiert.
+export function getLearnSpeed() {
+  try {
+    return Number(localStorage.getItem('disziplin.learnSpeed')) || 1;
+  } catch {
+    return 1;
+  }
+}
+export function setLearnSpeed(v) {
+  try {
+    if (Number(v) === 1) localStorage.removeItem('disziplin.learnSpeed');
+    else localStorage.setItem('disziplin.learnSpeed', String(Number(v)));
+  } catch {}
+}
 export function isSimulated() {
   return Math.abs(offsetMs) > 60000;
 }

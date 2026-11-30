@@ -88,8 +88,8 @@ function fire(r, hard = false) {
   const title = hard ? 'Nils.' : r.title;
   const body = hard ? r.hard : r.body;
   if (document.visibilityState === 'visible') {
-    toast(`${title} ${body}`, {
-      kind: hard ? 'hard' : 'info', ms: hard ? 9000 : 7000,
+    toast(body, {
+      title, kind: hard ? 'hard' : 'info', ms: hard ? 9000 : 7000,
       actions: [...(r.actions || []), { label: 'Okay', run: () => ack(r.tag) }],
     });
   } else showNative(title, body, r.id + (hard ? '-h' : ''));
