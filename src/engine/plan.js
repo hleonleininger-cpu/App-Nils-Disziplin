@@ -363,7 +363,7 @@ export function buildDay(ctx) {
     const extra = comp?.extraPages ? ` · +${comp.extraPages} Seite Ausgleich` : '';
     flexDefs.push({ id: 'read', kind: 'read', title: 'Lesen', sub: (book ? book.title : 'Buch') + extra, dur: S.readMinutes || 20, min: 10, color: COLORS.read, icon: 'book', carryable: true });
   }
-  if (S.project) flexDefs.push({ id: 'project', kind: 'project', title: `Projekt: ${S.project}`, sub: '30 Min dranbleiben', dur: 30, min: 15, color: COLORS.project, icon: 'wrench', optional: true });
+  if (S.project) flexDefs.push({ id: 'project', kind: 'project', title: `Projekt: ${S.project}`, sub: '', subFn: (_start, b) => `${b.dur} Min dranbleiben`, dur: 30, min: 15, color: COLORS.project, icon: 'wrench', optional: true });
 
   // Wahl "Worauf hast du Bock?" bevorzugt
   let ordered = flexDefs;
@@ -407,7 +407,7 @@ export function buildDay(ctx) {
     add({ ...f, start: spot.start, dur: spot.dur, status: 'pending', shrunk: spot.dur < f.dur });
   }
 
-  for (const b of blocks) if (b.subFn) b.sub = b.subFn(b.start);
+  for (const b of blocks) if (b.subFn) b.sub = b.subFn(b.start, b);
 
   // Abendcheck: keine feste Uhrzeit. Die Zeit wird nach dem letzten Block reserviert (frühestens zur Richtzeit).
   // Nils startet ihn selbst per Knopf. Er wird nie automatisch als verpasst gewertet.
