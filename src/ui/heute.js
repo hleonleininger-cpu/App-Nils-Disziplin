@@ -8,6 +8,7 @@ import { esc, pick } from '../lib/util.js';
 import { MOTTOS, DAILY_TEASERS } from '../data/texts.js';
 import { COLORS } from '../engine/plan.js';
 import { ring, bar } from './components.js';
+import { openFocus } from './fokus.js';
 import { icon } from './icons.js';
 import { ACT, go } from './nav.js';
 import { modal, toast } from './fx.js';
@@ -261,8 +262,10 @@ ACT['h-cancel'] = (el) => {
 };
 ACT['h-focus'] = () => {
   const S = store.getSettings();
-  if (isIOS()) location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(S.focusShortcut)}`;
-  else modal(`<h2>Fokus</h2><p>Auf dem iPhone startet dieser Knopf deinen Kurzbefehl "${esc(S.focusShortcut)}". Auf Mac und PC hilft ein Website-Blocker (Fokus-Modus des Systems oder ein Blocker wie Cold Turkey). Handy weg, Tabs zu.</p><div class="btns"><button class="btn primary" data-close>Okay</button></div>`);
+  const cur = A.planFor(today()).current;
+  openFocus({ title: cur?.title || 'Fokus', sub: cur?.sub || '', minutes: cur?.dur || S.learnTarget?.wk || 25, color: cur?.color });
+  // Auf dem iPhone startet zusätzlich dein Kurzbefehl (Fokus-Modus, Nicht stören).
+  if (isIOS()) setTimeout(() => (location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(S.focusShortcut)}`), 400);
 };
 ACT['h-swap'] = () => {
   const plan = A.planFor(today());

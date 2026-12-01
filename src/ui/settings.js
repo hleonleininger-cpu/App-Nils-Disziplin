@@ -12,6 +12,7 @@ import { ACT, refresh } from './nav.js';
 import { toast, modal } from './fx.js';
 import { authHtml } from './auth.js';
 import { icon } from './icons.js';
+import { getTheme, setTheme, THEMES } from '../lib/theme.js';
 
 const sw = (path, on) => `<label class="sw"><input type="checkbox" data-chg="s-set" data-path="${path}" ${on ? 'checked' : ''}><span></span></label>`;
 const inp = (path, v, type = 'text', extra = '') => `<input type="${type}" data-chg="s-set" data-path="${path}" value="${esc(v)}" ${extra}>`;
@@ -29,6 +30,7 @@ export default {
     const perm = N.permission();
     const nowD = nowDate();
     return `${pageHead('Mehr', 'Einstellungen und Admin')}
+    <div class="card"><h2>Design</h2>${row('Darstellung', `<select data-chg="s-set" data-path="theme">${THEMES.map(([v, l]) => `<option value="${v}" ${getTheme() === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`, 'Gilt nur für dieses Gerät')}</div>
     <div class="card"><h2>Ton und Name</h2>
       ${row('Name', inp('name', S.name))}
       ${row('Harter Ton', sw('hardTone', S.hardTone), 'Zweite, härtere Erinnerung und "Du Versager" bei einem verpassten Tag. Mit Vornamen.')}
@@ -47,14 +49,14 @@ export default {
       <div class="btns"><a class="btn primary" href="#/stundenplan">${icon('calendar', 16)} Stundenplan bearbeiten</a></div></div>
     <div class="card"><h2>Sport pro Wochentag</h2>${WD_LONG.map((d, i) => {
       const sp = S.sport[i] || { type: 'none' };
-      return `<div class="list-item"><div style="width:90px"><b>${d.slice(0, 2)}</b></div><select data-chg="s-set" data-path="sport.${i}.type" style="flex:1">${[['gym', 'Gym'], ['jog', 'Joggen'], ...(i === 0 || i === 4 ? [['handball', 'Handball (fest)']] : []), ['none', 'Frei']].map(([v, l]) => `<option value="${v}" ${sp.type === v ? 'selected' : ''}>${l}</option>`).join('')}</select>${sp.type === 'handball' ? `<input type="time" data-chg="s-set" data-path="sport.${i}.start" value="${sp.start || '18:00'}" style="width:96px"><input type="time" data-chg="s-set" data-path="sport.${i}.end" value="${sp.end || '20:00'}" style="width:96px">` : ''}</div>`;
+      return `<div class="list-item" style="flex-wrap:wrap"><div style="width:90px"><b>${d.slice(0, 2)}</b></div><select data-chg="s-set" data-path="sport.${i}.type" style="flex:1">${[['gym', 'Gym'], ['jog', 'Joggen'], ...(i === 0 || i === 4 ? [['handball', 'Handball (fest)']] : []), ['custom', 'Eigener Sport'], ['none', 'Frei']].map(([v, l]) => `<option value="${v}" ${sp.type === v ? 'selected' : ''}>${l}</option>`).join('')}</select>${sp.type === 'handball' ? `<input type="time" data-chg="s-set" data-path="sport.${i}.start" value="${sp.start || '18:00'}" style="width:96px"><input type="time" data-chg="s-set" data-path="sport.${i}.end" value="${sp.end || '20:00'}" style="width:96px">` : ''}${sp.type === 'custom' ? `<div class="row" style="width:100%;margin-top:6px"><input type="text" data-chg="s-set" data-path="sport.${i}.name" value="${esc(sp.name || '')}" placeholder="Was machst du? z. B. Boxen" maxlength="30"><input type="number" data-chg="s-set" data-path="sport.${i}.dur" value="${sp.dur || 60}" min="10" max="240" inputmode="numeric" style="width:90px" aria-label="Minuten"><small style="align-self:center">Min</small></div>` : ''}</div>`;
     }).join('')}
-      <p class="muted" style="margin-top:8px">Handball gibt es nur Montag und Freitag, mit je 20 Minuten Hin- und Rückweg.</p>
+      <p class="muted" style="margin-top:8px">Bei "Eigener Sport" trägst du selbst ein, was du machst (zum Beispiel Boxen) und wie lange. Er wird wie Joggen flexibel ab der Joggen-Zeit eingeplant. Handball gibt es nur Montag und Freitag, mit je 20 Minuten Hin- und Rückweg.</p>
       ${row('Gym-Dauer inkl. Hin- und Rückweg (Min)', inp('sportDur.gym', S.sportDur.gym, 'number', 'inputmode="numeric"'))}${row('Gym frühestens ab', inp('gymEarliest', S.gymEarliest, 'time'), 'Gym liegt immer abends')}
       ${row('Joggen-Dauer (Min)', inp('sportDur.jog', S.sportDur.jog, 'number', 'inputmode="numeric"'))}${row('Joggen frühestens ab', inp('sportEarliest', S.sportEarliest, 'time'))}</div>
     <div class="card"><h2>Motivation: ausprobieren</h2><p class="muted" style="margin-bottom:6px">Schalte an und aus, was dir gefällt. Die App protokolliert, was du nutzt (Woche-Ansicht).</p>${MECHANICS.map((m) => row(m.name, sw('mechanics.' + m.id, S.mechanics[m.id]), m.desc)).join('')}</div>
     <div class="card"><h2>Lernen</h2>
-      ${row('Thema mindestens (Tage)', inp('topicDays.min', S.topicDays.min, 'number', 'min="1" inputmode="numeric"'))}${row('Thema höchstens (Tage)', inp('topicDays.max', S.topicDays.max, 'number', 'min="2" inputmode="numeric"'))}
+      ${row('Thema mindestens (Tage)', inp('topicDays.min', S.topicDays.min, 'number', 'min="1" inputmode="numeric"'), 'So viele Lerntage am Stück bleibt ein Thema dran, bevor die App wechseln darf. Bei 3 lernst du ein Thema mindestens drei Tage hintereinander.')}${row('Thema höchstens (Tage)', inp('topicDays.max', S.topicDays.max, 'number', 'min="2" inputmode="numeric"'), 'So lange bleibt ein Thema höchstens am Stück dran, auch wenn du es noch nicht sicher kannst. Danach kommt das nächste Thema.')}
       ${row('Begründungen pro Woche', inp('maxExcuses', S.maxExcuses, 'number', 'min="0" max="7" inputmode="numeric"'))}
       <div class="btns"><a class="btn" href="#/import">Inhalte importieren</a><a class="btn" href="#/buecher">Bücher</a><a class="btn" href="#/hausaufgaben">Hausaufgaben</a></div></div>
     <div class="card"><h2>Fokus und Benachrichtigungen</h2>
@@ -87,6 +89,10 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 export function onChange(el) {
   const raw = el.dataset.path;
   const path = raw.split('.');
+  if (raw === 'theme') {
+    setTheme(el.value);
+    return;
+  }
   if (raw === 'learnSpeed') {
     setLearnSpeed(Number(el.value));
     document.dispatchEvent(new Event('app-refresh'));
@@ -102,6 +108,8 @@ export function onChange(el) {
     if (el.value === '' || !Number.isFinite(v)) return bad('Das ist keine gültige Zahl. Der alte Wert bleibt.');
     if (r && (v < r[0] || v > r[1])) return bad(`Erlaubt sind ${r[0]} bis ${r[1]}. Der alte Wert bleibt.`);
   }
+  if (/^sport\.\d\.dur$/.test(raw) && (!Number.isFinite(v) || v < 10 || v > 240)) return bad('Erlaubt sind 10 bis 240 Minuten. Der alte Wert bleibt.');
+  if (/^sport\.\d\.name$/.test(raw)) v = String(v).trim().slice(0, 30);
   if (el.type === 'time' && !TIME_RE.test(el.value)) return bad('Bitte eine Uhrzeit eintragen. Der alte Wert bleibt.');
   if (el.tagName === 'SELECT' && !isNaN(Number(v)) && ['sdMinutes'].includes(raw)) v = Number(v);
   if (raw === 'topicDays.max' && v < store.getSettings().topicDays.min) return bad('Das Maximum darf nicht kleiner sein als das Minimum.');

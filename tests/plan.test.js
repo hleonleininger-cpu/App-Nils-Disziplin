@@ -290,3 +290,21 @@ describe('Abendcheck ohne feste Uhrzeit, Gym 75 Minuten inklusive Weg', () => {
   });
 });
 
+
+describe('Eigener Sport', () => {
+  it('erscheint mit eigenem Namen und eigener Dauer im Plan', () => {
+    const S2 = JSON.parse(JSON.stringify(S));
+    S2.sport[1] = { type: 'custom', name: 'Boxen', dur: 50 };
+    const day = buildDay({ date: '2026-11-24', S: S2, TT, now: m(7) });
+    const b = day.blocks.find((x) => x.kind === 'sport');
+    expect(b).toBeTruthy();
+    expect(b.title).toBe('Boxen');
+    expect(b.dur).toBe(50);
+  });
+  it('ohne Namen heißt er Sport', () => {
+    const S2 = JSON.parse(JSON.stringify(S));
+    S2.sport[1] = { type: 'custom', name: '  ', dur: 40 };
+    const b = buildDay({ date: '2026-11-24', S: S2, TT, now: m(7) }).blocks.find((x) => x.kind === 'sport');
+    expect(b.title).toBe('Sport');
+  });
+});
