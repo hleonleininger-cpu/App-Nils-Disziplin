@@ -89,12 +89,17 @@ export function buildSession({ topic, packs, progress, date, mini = false }) {
   const deeper = !progress.seen.includes(pack.id);
   const seenPacks = packs.filter((p) => progress.seen.includes(p.id));
 
+  // Jede Frage höchstens einmal pro Lektion (Wissenscheck, Quiz, Karten, offene Fragen)
+  const used = new Set();
+  const fresh = (list) => list.filter((it, i, a) => !used.has(it.id) && a.findIndex((x) => x.id === it.id) === i);
+  const take = (list) => (list.forEach((it) => used.add(it.id)), list);
   // 1) Wissenscheck bei Wiederkehr
   if (!mini && progress.sessions > 0 && seenPacks.length) {
     const pool = itemsFromPacks(seenPacks).filter((it) => it.type !== 'card' || true);
     const gapItems = pool.filter((it) => progress.gaps.includes(it.id));
     const rest = shuffle(pool.filter((it) => !progress.gaps.includes(it.id)), `${date}|chk`);
     const items = [...gapItems, ...rest].slice(0, 3);
+    items.forEach((it) => used.add(it.id));
     if (items.length) steps.push({ kind: 'check', title: 'Wissenscheck: Was weißt du noch?', items, nominalMin: 3 });
   }
   // 2) Erklärung
@@ -119,19 +124,22 @@ export function buildSession({ topic, packs, progress, date, mini = false }) {
   if (order[0] === 'teach' && order.length > 1) order = [...order.slice(1), 'teach'];
   const count = mini ? 2 : Math.min(order.length, 4);
   if (mini) order = ['cards', 'quiz'].filter((x) => formats.includes(x)).concat(order.filter((x) => !['cards', 'quiz'].includes(x))).slice(0, 2);
-  for (const fmt of order.slice(0, count)) {
+  let added = 0;
+  for (const fmt of order) {
+    if (added >= count) break;
+    const before = steps.length;
     if (fmt === 'cards') {
-      let cards = shuffle(pool.filter((i) => i.type === 'card'), `${date}|cards`);
-      cards = [...gapPool.filter((i) => i.type === 'card'), ...cards].slice(0, mini ? 3 : 5);
-      steps.push({ kind: 'cards', title: 'Karteikarten', items: cards, nominalMin: 3 });
+      const cards = take(fresh([...gapPool.filter((i) => i.type === 'card'), ...shuffle(pool.filter((i) => i.type === 'card'), `${date}|cards`)]).slice(0, mini ? 3 : 5));
+      if (cards.length) steps.push({ kind: 'cards', title: 'Karteikarten', items: cards, nominalMin: 3 });
     } else if (fmt === 'quiz') {
-      let qs = shuffle(pool.filter((i) => i.type === 'mc'), `${date}|quiz`);
-      qs = [...gapPool.filter((i) => i.type === 'mc'), ...qs].filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i).slice(0, mini ? 2 : 4);
-      steps.push({ kind: 'quiz', title: 'Mini-Quiz', items: qs, nominalMin: 3 });
+      const qs = take(fresh([...gapPool.filter((i) => i.type === 'mc'), ...shuffle(pool.filter((i) => i.type === 'mc'), `${date}|quiz`)]).slice(0, mini ? 2 : 4));
+      if (qs.length) steps.push({ kind: 'quiz', title: 'Mini-Quiz', items: qs, nominalMin: 3 });
     } else if (fmt === 'quick') {
-      steps.push({ kind: 'quick', title: 'Kurze Frage, kurze Antwort', items: shuffle(pool.filter((i) => i.type === 'open'), `${date}|quick`).slice(0, 2), nominalMin: 4 });
+      const qs = take(fresh(shuffle(pool.filter((i) => i.type === 'open'), `${date}|quick`)).slice(0, 2));
+      if (qs.length) steps.push({ kind: 'quick', title: 'Kurze Frage, kurze Antwort', items: qs, nominalMin: 4 });
     } else if (fmt === 'voice') {
-      steps.push({ kind: 'voice', title: 'Mündliche Abfrage', items: shuffle(pool.filter((i) => i.type === 'open'), `${date}|voice`).slice(0, 1), nominalMin: 3 });
+      const qs = take(fresh(shuffle(pool.filter((i) => i.type === 'open'), `${date}|voice`)).slice(0, 1));
+      if (qs.length) steps.push({ kind: 'voice', title: 'Mündliche Abfrage', items: qs, nominalMin: 3 });
     } else if (fmt === 'scenario') {
       const s = pack.scenarios[Math.floor(r() * pack.scenarios.length)];
       steps.push({ kind: 'scenario', title: 'Was würdest du tun?', scenario: s, scenarioIndex: pack.scenarios.indexOf(s), packId: pack.id, nominalMin: 3 });
@@ -141,6 +149,7 @@ export function buildSession({ topic, packs, progress, date, mini = false }) {
     } else if (fmt === 'teach') {
       steps.push({ kind: 'teach', title: 'Erklär es einem Freund', teach: pack.teachBack, packId: pack.id, nominalMin: 5 });
     }
+    if (steps.length > before) added++;
   }
   // Die Praxisaufgabe steht am Ende jeder normalen Lektion (nicht in Mini-Lektionen)
   if (!mini && pack.practice?.task) steps.push({ kind: 'practice', title: 'Praxisaufgabe', practice: pack.practice, packId: pack.id, nominalMin: 2 });

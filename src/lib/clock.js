@@ -33,7 +33,7 @@ export function setSimulated(dateStr, hhmm) {
   try {
     localStorage.setItem('disziplin.clockOffset', String(offsetMs));
   } catch (e) {
-    console.warn('Test-Uhr konnte nicht gespeichert werden', e);
+    if (typeof localStorage !== 'undefined') console.warn('Test-Uhr konnte nicht gespeichert werden', e);
   }
 }
 /** Zurück zur echten Zeit. Die Sandbox mit allen simulierten Tagen wird verworfen. */
@@ -44,7 +44,7 @@ export function resetClock() {
     localStorage.removeItem('disziplin.sandbox.v1');
     localStorage.removeItem('disziplin.learnSpeed');
   } catch (e) {
-    console.warn('Test-Uhr konnte nicht zurückgesetzt werden', e);
+    if (typeof localStorage !== 'undefined') console.warn('Test-Uhr konnte nicht zurückgesetzt werden', e);
   }
 }
 // Test-Beschleuniger für die Lernzeit: wirkt nur während einer Simulation (also nur in der Sandbox),

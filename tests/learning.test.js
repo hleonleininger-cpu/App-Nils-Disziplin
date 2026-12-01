@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { parseImport, validatePack } from '../src/engine/importer.js';
-import { pickTopic, newProgress, buildSession, statusOf, applyScore, matchKeyPoints, packsFor } from '../src/engine/learning.js';
+import { pickTopic, newProgress, buildSession, statusOf, applyScore, matchKeyPoints, packsFor, itemsFromPacks } from '../src/engine/learning.js';
 import { BUILTIN_PACKS } from '../src/data/packs/index.js';
 import { DEFAULT_TOPICS } from '../src/data/topics.js';
 
@@ -269,5 +269,26 @@ describe('Neue Themen und Auftrag', () => {
     expect(t).toMatch(/"uncertain": true/);
     expect(t).toMatch(/"sources" ist Pflicht/);
     expect(t).toMatch(/lehnt ein Paket ohne echte Quellen ab/);
+  });
+});
+
+describe('Keine doppelten Fragen in einer Lektion', () => {
+  it('über viele Tage, Themen und Wissensstände kommt keine Frage zweimal vor', () => {
+    for (const t of DEFAULT_TOPICS) {
+      const packs = packsFor(t.id, BUILTIN_PACKS);
+      for (let d = 1; d <= 28; d++) {
+        for (const prog of [
+          { sessions: 0, seen: [], gaps: [], k: 0 },
+          { sessions: 3, seen: packs.map((p) => p.id), gaps: [], k: 50 },
+          { sessions: 5, seen: [packs[0].id], gaps: itemsFromPacks(packs).slice(0, 4).map((i) => i.id), k: 30 },
+        ]) {
+          for (const mini of [false, true]) {
+            const { steps } = buildSession({ topic: t, packs, progress: prog, date: `2026-12-${String(d).padStart(2, '0')}`, mini });
+            const ids = steps.flatMap((s) => (s.items || []).map((i) => i.id));
+            expect(new Set(ids).size, `${t.id} ${d} ${prog.sessions} ${mini}`).toBe(ids.length);
+          }
+        }
+      }
+    }
   });
 });

@@ -25,6 +25,7 @@ function readStored() {
   return j ? { data: j.data || {}, dirty: new Set(j.dirty || []), lastPull: j.lastPull || 0 } : null;
 }
 function load() {
+  if (typeof localStorage === 'undefined') return; // z. B. in Tests ohne Browser
   try {
     if (LS === SANDBOX_KEY && localStorage.getItem(SANDBOX_KEY) == null) {
       // Sandbox beginnt als Kopie der echten Daten, ohne ungesyncte Markierungen
@@ -71,6 +72,7 @@ function persist() {
 /** Schreibt den Stand, vorher wird mit dem aktuellen Speicher zusammengeführt (nie blind überschreiben). */
 export function flush() {
   clearTimeout(saveTimer);
+  if (typeof localStorage === 'undefined') return;
   let changed = [];
   try {
     changed = mergeStored(readStored());
