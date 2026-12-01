@@ -2,6 +2,7 @@
 // Tabelle: records(user_id, key, data, updated_at) mit Row Level Security. Siehe supabase/schema.sql.
 import { createClient } from '@supabase/supabase-js';
 import * as store from './store.js';
+import { reportError } from '../lib/errlog.js';
 
 const URL = import.meta.env.VITE_SUPABASE_URL;
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -100,7 +101,7 @@ export async function signOut() {
 
 export async function syncNow() {
   const c = getClient();
-  if (!c || !session || busy) return;
+  if (!c || !session || busy || store.inSandbox()) return; // Simulation: nichts in die Cloud
   busy = true;
   setStatus({ state: 'syncing', error: null });
   try {
@@ -141,7 +142,7 @@ export async function syncNow() {
     setStatus({ state: 'idle', last: Date.now() });
     if (changed) store.notifyAll();
   } catch (e) {
-    console.warn('Sync-Fehler', e);
+    reportError('Sync-Fehler', e);
     setStatus({ state: 'error', error: e.message || String(e) });
   } finally {
     busy = false;

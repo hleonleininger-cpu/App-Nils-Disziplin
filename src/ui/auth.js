@@ -2,6 +2,7 @@ import * as sync from '../core/sync.js';
 import { esc } from '../lib/util.js';
 import { icon } from './icons.js';
 import { ACT } from './nav.js';
+import { reportError } from '../lib/errlog.js';
 
 export function authHtml(msg = '') {
   return `<div class="big-msg" style="margin-top:40px"><div class="big-ic">${icon('flame', 30)}</div><h1 style="margin-top:12px">Disziplin</h1><p class="muted">Melde dich an, damit alles auf iPhone, MacBook und PC gleich ist.</p></div>
@@ -53,6 +54,8 @@ ACT['au-verify'] = () => wrap(() => sync.verifyCode(val('au-mail'), val('au-tok'
 ACT['au-skip'] = () => {
   try {
     localStorage.setItem('disziplin.skipAuth', '1');
-  } catch {}
+  } catch (e) {
+    reportError('Einstellung „ohne Konto“ konnte nicht gespeichert werden', e, { visible: true });
+  }
   location.reload();
 };

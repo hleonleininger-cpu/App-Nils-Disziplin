@@ -63,7 +63,9 @@ export async function copyText(text) {
     let ok = false;
     try {
       ok = document.execCommand('copy');
-    } catch {}
+    } catch {
+      ok = false;
+    }
     ta.remove();
     return ok;
   }

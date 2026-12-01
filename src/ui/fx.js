@@ -11,16 +11,27 @@ export function toast(msg, { kind = 'info', ms = 3200, actions = [], title = '' 
     host.id = 'toasts';
     document.body.appendChild(host);
   }
+  // Gleiche Meldung nur einmal zeigen: läuft sie schon, wird nur ihre Anzeigezeit verlängert.
+  const sig = `${kind}|${title}|${msg}`;
+  const same = [...host.children].find((x) => x.dataset.sig === sig);
+  if (same) {
+    if (ms) {
+      clearTimeout(same._t);
+      same._t = setTimeout(() => same.remove(), ms);
+    }
+    return same;
+  }
   const t = document.createElement('div');
+  t.dataset.sig = sig;
   t.className = 'toast ' + kind;
-  t.innerHTML = `${title ? `<div class="tmsg" style="font-weight:800">${esc(title)}</div>` : ''}<div class="tmsg" ${title ? 'style="font-weight:600;color:#c9cfdb"' : ''}>${esc(msg)}</div>${actions.length ? `<div class="tacts">${actions.map((a, i) => `<button data-i="${i}">${esc(a.label)}</button>`).join('')}</div>` : ''}`;
+  t.innerHTML = `${title ? `<div class="tmsg" style="font-weight:800">${esc(title)}</div>` : ''}<div class="tmsg" ${title ? 'style="font-weight:600;color:var(--sub)"' : ''}>${esc(msg)}</div>${actions.length ? `<div class="tacts">${actions.map((a, i) => `<button data-i="${i}">${esc(a.label)}</button>`).join('')}</div>` : ''}`;
   t.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-i]');
     if (b) actions[Number(b.dataset.i)]?.run?.();
     t.remove();
   });
   host.appendChild(t);
-  if (ms) setTimeout(() => t.remove(), ms);
+  if (ms) t._t = setTimeout(() => t.remove(), ms);
   return t;
 }
 

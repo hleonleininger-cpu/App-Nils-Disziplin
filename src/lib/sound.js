@@ -28,5 +28,7 @@ export function play(kind = 'ding') {
       tone(220, 0, 0.25, 'sawtooth', 0.1);
       tone(196, 0.22, 0.35, 'sawtooth', 0.1);
     } else if (kind === 'tick') tone(660, 0, 0.06, 'square', 0.05);
-  } catch {}
+  } catch {
+    // ohne Audio-Unterstützung bleibt es still
+  }
 }

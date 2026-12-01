@@ -6,17 +6,30 @@ import { MECHANICS } from '../core/defaults.js';
 import { setSoundEnabled } from '../lib/sound.js';
 import { getOffset, isSimulated, setSimulated, resetClock, todayStr, nowDate, getLearnSpeed, setLearnSpeed } from '../lib/clock.js';
 import { weekType, WD_LONG, fmt, isoWeek } from '../lib/dates.js';
-import { esc } from '../lib/util.js';
+import { esc, copyText } from '../lib/util.js';
 import { pageHead } from './components.js';
 import { ACT, refresh } from './nav.js';
 import { toast, modal } from './fx.js';
 import { authHtml } from './auth.js';
 import { icon } from './icons.js';
 import { getTheme, setTheme, THEMES } from '../lib/theme.js';
+import { saveBackup, backupAgeDays } from './backup.js';
+import { errorLog, errorLogText, clearErrorLog } from '../lib/errlog.js';
+import { VERSION, CHANGES } from '../data/changelog.js';
 
 const sw = (path, on) => `<label class="sw"><input type="checkbox" data-chg="s-set" data-path="${path}" ${on ? 'checked' : ''}><span></span></label>`;
 const inp = (path, v, type = 'text', extra = '') => `<input type="${type}" data-chg="s-set" data-path="${path}" value="${esc(v)}" ${extra}>`;
 const row = (label, ctrl, hint = '') => `<div class="list-item"><div class="grow"><b>${label}</b>${hint ? `<br><small>${hint}</small>` : ''}</div><div style="width:${ctrl.includes('type="checkbox"') ? 'auto' : ctrl.includes('type="time"') ? '150px' : '130px'}">${ctrl}</div></div>`;
+
+const TOOLS = 'disziplin.devtools';
+function toolsVisible() {
+  if (isSimulated() || import.meta.env.DEV || import.meta.env.MODE === 'e2e') return true;
+  try {
+    return localStorage.getItem(TOOLS) === '1';
+  } catch {
+    return false;
+  }
+}
 
 export default {
   route: 'settings',
@@ -68,14 +81,24 @@ export default {
     <div class="card"><h2>Cloud-Sync</h2>
       <p>${sync.cloudConfigured ? (st.user ? `Angemeldet als <b>${esc(st.user)}</b>. Status: ${st.state}${st.error ? ' · ' + esc(st.error) : ''}` : 'Nicht angemeldet.') : '<b>Nicht eingerichtet.</b> Die App läuft nur lokal auf diesem Gerät. Siehe README, Abschnitt Supabase.'}</p>
       ${sync.cloudConfigured ? `<div class="btns">${st.user ? '<button class="btn" data-act="s-sync">Jetzt synchronisieren</button><button class="btn danger" data-act="s-logout">Abmelden</button>' : '<button class="btn primary" data-act="s-login">Anmelden</button>'}</div>` : ''}</div>
-    <div class="card"><h2>Daten</h2><div class="btns"><button class="btn" data-act="s-export">Sicherung speichern</button><button class="btn" data-act="s-import">Sicherung laden</button></div>
+    <div class="card"><h2>Daten</h2>
+      <p>${backupAgeDays() === null ? '<b>Noch keine Sicherung gespeichert.</b>' : `Letzte Sicherung: <b>${backupAgeDays() === 0 ? 'heute' : `vor ${backupAgeDays()} ${backupAgeDays() === 1 ? 'Tag' : 'Tagen'}`}</b>`}${backupAgeDays() === null || backupAgeDays() >= 7 ? ' <span class="chip" style="--c:#e8b04a">fällig</span>' : ''}</p>
+      <div class="btns"><button class="btn" data-act="s-export">Sicherung speichern</button><button class="btn" data-act="s-import">Sicherung laden</button></div>
+      ${A.simLeftovers() ? '<p class="warn">Es gibt Reste einer früheren Simulation in deinen echten Daten.</p><div class="btns"><button class="btn" data-act="s-simclean">Simulationsreste ansehen</button></div>' : ''}
       <div class="btns"><button class="btn" data-act="s-demo">Testdaten laden</button><button class="btn danger" data-act="s-fresh">Sauber neu starten</button></div></div>
-    <div class="card"><h2>Test-Werkzeuge</h2><p class="muted">Zum Durchspielen von Tagen. Die Uhr springt, die echten Daten bleiben.</p>
+    <div class="card"><h2>Fehlerprotokoll</h2><p class="muted">${errorLog().length ? `${errorLog().length} Einträge auf diesem Gerät.` : 'Keine Fehler auf diesem Gerät.'}</p>
+      ${errorLog().length ? '<div class="btns"><button class="btn" data-act="s-errlog">Ansehen und kopieren</button><button class="btn" data-act="s-errclear">Leeren</button></div>' : ''}</div>
+    ${toolsVisible() ? `<div class="card"><h2>Test-Werkzeuge</h2>
+      <p class="muted">Die Simulation läuft in einer <b>getrennten Kopie</b> deiner Daten. Simulierte Tage landen nie in deinen echten Daten und nicht in der Cloud, Erinnerungen per Push werden in dieser Zeit nicht verschickt. „Echte Zeit“ verwirft die Kopie mit allen simulierten Tagen.</p>
+      ${isSimulated() ? '<p class="warn">Testmodus aktiv: Du siehst gerade die Kopie, nicht deine echten Daten.</p>' : ''}
       <label class="f">Datum und Uhrzeit simulieren</label><div class="row"><input type="date" id="sim-d" value="${todayStr()}"><input type="time" id="sim-t" value="${String(nowD.getHours()).padStart(2, '0')}:${String(nowD.getMinutes()).padStart(2, '0')}"></div>
       <div class="btns"><button class="btn" data-act="s-sim">Setzen</button><button class="btn" data-act="s-simreset">Echte Zeit</button></div>
-      <label class="f">Lernzeit-Beschleuniger</label><select data-chg="s-set" data-path="learnSpeed">${[1, 10, 60].map((v) => `<option value="${v}" ${getLearnSpeed() === v ? 'selected' : ''}>×${v}${v === 60 ? ' (1 Sekunde = 1 Minute)' : ''}</option>`).join('')}</select>
-      <small>Nur zum Testen der 5-Minuten-Regel. Auf ×1 lassen, wenn es ernst wird.</small></div>
-    <p class="muted" style="text-align:center;margin-top:16px;font-size:12px">Disziplin v1.0 · Start ${esc(meta.startDate || '')}</p>`;
+      ${isSimulated() ? `<label class="f">Lernzeit-Beschleuniger</label><select data-chg="s-set" data-path="learnSpeed">${[1, 10, 60].map((v) => `<option value="${v}" ${getLearnSpeed() === v ? 'selected' : ''}>×${v}${v === 60 ? ' (1 Sekunde = 1 Minute)' : ''}</option>`).join('')}</select>
+      <small>Wirkt nur im Testmodus, also nur in der Kopie.</small>` : '<p class="muted" style="margin-top:8px">Der Lernzeit-Beschleuniger steht nur im Testmodus zur Verfügung.</p>'}
+      <div class="btns"><button class="btn sm" data-act="s-toolsoff">Werkzeuge ausblenden</button></div></div>` : ''}
+    <div class="card"><h2>Was ist neu</h2><p class="muted">Version ${VERSION}</p><ul style="margin:8px 0 0 18px;padding:0">${CHANGES[0].items.map((x) => `<li style="margin-top:4px">${esc(x)}</li>`).join('')}</ul>
+      <div class="btns"><button class="btn sm" data-act="s-changes">Alle Änderungen</button></div></div>
+    <p class="muted" style="text-align:center;margin-top:16px;font-size:12px;user-select:none" data-act="s-ver">Disziplin v${VERSION} · Start ${esc(meta.startDate || '')}</p>`;
   },
 };
 
@@ -173,13 +196,74 @@ ACT['s-logout'] = async () => {
 ACT['s-login'] = () => {
   document.getElementById('app').innerHTML = authHtml();
 };
-ACT['s-export'] = () => {
-  const blob = new Blob([JSON.stringify(store.exportAll(), null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `disziplin-sicherung-${todayStr()}.json`;
-  a.click();
+ACT['s-export'] = async () => {
+  if (await saveBackup()) document.dispatchEvent(new Event('app-refresh'));
 };
+let verTaps = [];
+ACT['s-ver'] = () => {
+  // Fünfmal schnell auf die Versionsnummer tippen blendet die Test-Werkzeuge ein oder aus.
+  const now = Date.now();
+  verTaps = [...verTaps.filter((t) => now - t < 3000), now];
+  if (verTaps.length < 5) return;
+  verTaps = [];
+  const on = !toolsVisible();
+  try {
+    if (on) localStorage.setItem(TOOLS, '1');
+    else localStorage.removeItem(TOOLS);
+  } catch (e) {
+    toast('Konnte nicht gespeichert werden: ' + e.message, { kind: 'warn' });
+  }
+  toast(on ? 'Test-Werkzeuge eingeblendet (ganz unten).' : 'Test-Werkzeuge ausgeblendet.', { kind: 'info' });
+  document.dispatchEvent(new Event('app-refresh'));
+};
+ACT['s-toolsoff'] = () => {
+  if (isSimulated()) return toast('Erst „Echte Zeit“ wählen, dann ausblenden.', { kind: 'warn' });
+  try {
+    localStorage.removeItem(TOOLS);
+  } catch (e) {
+    toast('Konnte nicht gespeichert werden: ' + e.message, { kind: 'warn' });
+  }
+  document.dispatchEvent(new Event('app-refresh'));
+};
+ACT['s-errlog'] = () => {
+  const txt = errorLogText();
+  modal(`<h2>Fehlerprotokoll</h2><p class="muted">Nur auf diesem Gerät. Kopieren und an Claude schicken, wenn etwas hakt.</p><textarea readonly style="min-height:240px;font-size:12px;font-family:ui-monospace,monospace">${esc(txt)}</textarea><div class="btns"><button class="btn primary" id="cp">Kopieren</button><button class="btn" data-close>Schließen</button></div>`, {
+    onMount: (m) => m.querySelector('#cp').addEventListener('click', async () => toast((await copyText(txt)) ? 'Kopiert.' : 'Kopieren ging nicht, bitte markieren und manuell kopieren.', { kind: 'info' })),
+  });
+};
+ACT['s-errclear'] = () => {
+  clearErrorLog();
+  document.dispatchEvent(new Event('app-refresh'));
+};
+ACT['s-changes'] = () => {
+  modal(`<h2>Änderungen</h2>${CHANGES.map((c) => `<h3 style="margin-top:12px">${esc(c.version)} · ${esc(c.date)}</h3><ul style="margin:6px 0 0 18px;padding:0">${c.items.map((x) => `<li style="margin-top:4px">${esc(x)}</li>`).join('')}</ul>`).join('')}<div class="btns"><button class="btn primary" data-close>Schließen</button></div>`);
+};
+ACT['s-simclean'] = () => showSimCleanup();
+export function showSimCleanup() {
+  const f = A.simLeftovers();
+  if (!f) return toast('Keine Simulationsreste gefunden.', { kind: 'good' });
+  const lines = [
+    f.days.length ? `${f.days.length} Tag${f.days.length === 1 ? '' : 'e'} in der Zukunft (${f.days.slice(0, 4).join(', ')}${f.days.length > 4 ? ' …' : ''})` : '',
+    f.excuses.length ? `${f.excuses.length} Begründung(en) ab heute` : '',
+    f.alerts ? `${f.alerts} Hinweis(e) zu verpassten Tagen ab heute` : '',
+    f.points ? `${f.points} Punkte aus der Zukunft` : '',
+    f.rec ? 'ein Wiedereinstieg, der sich auf einen Tag ab heute bezieht' : '',
+    f.lastAhead ? 'der Verarbeitungsstand steht in der Zukunft (dadurch würden verpasste Tage nicht erkannt)' : '',
+  ].filter(Boolean);
+  modal(`<h2>Simulationsreste</h2><p>Vor Version 1.1 schrieb die Test-Uhr in deine echten Daten. Gefunden:</p><ul style="margin:8px 0 0 18px;padding:0">${lines.map((l) => `<li style="margin-top:4px">${esc(l)}</li>`).join('')}</ul>
+    <p class="muted" style="margin-top:10px">Aufräumen entfernt genau diese Einträge, auch in der Cloud. Alles bis gestern bleibt unverändert. Speichere vorher eine Sicherung.</p>
+    <div class="btns"><button class="btn" id="bk">Erst Sicherung speichern</button><button class="btn danger" id="go">Aufräumen</button><button class="btn" data-close>Abbrechen</button></div>`, {
+    onMount: (m, close) => {
+      m.querySelector('#bk').addEventListener('click', () => saveBackup());
+      m.querySelector('#go').addEventListener('click', () => {
+        A.cleanSimLeftovers();
+        close();
+        toast('Simulationsreste entfernt.', { kind: 'good' });
+        document.dispatchEvent(new Event('app-refresh'));
+      });
+    },
+  });
+}
 ACT['s-import'] = () => {
   const f = document.createElement('input');
   f.type = 'file';
