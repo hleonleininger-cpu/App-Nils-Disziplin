@@ -73,6 +73,9 @@ Check: Woran du merkst, dass es geklappt hat
 
 // Texte werden unverändert übernommen (nur Leerraum am Rand entfällt). Zu lange Texte werden gemeldet, nicht gekürzt.
 const MAX_LEN = 20000;
+// Verständliche Namen für die Stellen im Paket (statt interner Feldnamen)
+const LABELS = { title: 'Titel', summary: 'Zusammenfassung', sources: 'Quellen', uncertain: 'unsichere Aussagen', terms: 'Fachbegriffe', flashcards: 'Karteikarten', quiz: 'Quiz', questions: 'Fragen', teachBack: 'Erkläre es einem Freund', practice: 'Praxisaufgabe', scenarios: 'Szenarien', cases: 'Fallrätsel' };
+const label = (w) => (/^explain (\d+)$/.test(w) ? `Erklärung, Abschnitt ${w.split(' ')[1]}` : LABELS[w] || w);
 const str = (v) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v));
 const arr = (v) => (Array.isArray(v) ? v : []);
 const PLACEHOLDER_SRC = /^(platzhalter|quelle|quellen|source|n\.?\s?a\.?|unbekannt|keine|tbd|todo)\b/i;
@@ -85,7 +88,7 @@ const PLACEHOLDER_SRC = /^(platzhalter|quelle|quellen|source|n\.?\s?a\.?|unbekan
 export function validatePack(raw, { strict = false } = {}) {
   const errors = [];
   const warnings = [];
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, errors: ['Kein Objekt.'], warnings, pack: null };
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, errors: ['Der eingefügte Text ist kein Lernpaket.'], warnings, pack: null };
   const long = [];
   const S = (v, where) => {
     const t = str(v);
@@ -94,8 +97,8 @@ export function validatePack(raw, { strict = false } = {}) {
   };
   const topic = slug(str(raw.topic));
   const title = S(raw.title, 'title');
-  if (!topic) errors.push('Feld "topic" fehlt.');
-  if (!title) errors.push('Feld "title" fehlt.');
+  if (!topic) errors.push('Es fehlt die Angabe, zu welchem Thema das Paket gehört.');
+  if (!title) errors.push('Das Paket hat keinen Titel.');
   const flag = (x) => Boolean(x?.uncertain || x?.unsicher);
   const pack = {
     format: PACK_FORMAT,
@@ -121,7 +124,7 @@ export function validatePack(raw, { strict = false } = {}) {
     const options = arr(q?.options).map((o) => S(o, 'quiz')).filter(Boolean);
     const answer = Number(q?.answer);
     if (!q?.q || options.length < 2 || !Number.isInteger(answer) || answer < 0 || answer >= options.length) {
-      errors.push(`Quiz-Frage ${i + 1} ist unvollständig (Frage, mindestens 2 Optionen und ein gültiger "answer"-Index von 0 bis ${Math.max(0, options.length - 1)} sind nötig).`);
+      errors.push(`Quizfrage ${i + 1} ist unvollständig. Sie braucht eine Frage, mindestens zwei Antwortmöglichkeiten und die Angabe, welche Antwort richtig ist.`);
       return;
     }
     pack.quiz.push({ q: S(q.q, 'quiz'), options, answer, explain: S(q.explain, 'quiz'), uncertain: flag(q) });
@@ -136,24 +139,24 @@ export function validatePack(raw, { strict = false } = {}) {
   }
   arr(raw.scenarios).forEach((sc, i) => {
     const options = arr(sc?.options).map((o) => ({ text: S(o?.text, 'scenarios'), feedback: S(o?.feedback, 'scenarios'), best: Boolean(o?.best) })).filter((o) => o.text);
-    if (!sc?.situation || options.length < 2) return errors.push(`Szenario ${i + 1} ist unvollständig (situation und mindestens 2 Optionen nötig).`);
-    if (!options.some((o) => o.best)) warnings.push(`Szenario ${i + 1} hat keine "best"-Option.`);
+    if (!sc?.situation || options.length < 2) return errors.push(`Szenario ${i + 1} ist unvollständig. Es braucht eine Situation und mindestens zwei Antwortmöglichkeiten.`);
+    if (!options.some((o) => o.best)) warnings.push(`Bei Szenario ${i + 1} ist keine Antwort als beste markiert.`);
     pack.scenarios.push({ situation: S(sc.situation, 'scenarios'), options });
   });
   arr(raw.cases).forEach((c, i) => {
-    if (!c?.story || !c?.solution) return errors.push(`Fall ${i + 1} ist unvollständig (story und solution nötig).`);
+    if (!c?.story || !c?.solution) return errors.push(`Fallrätsel ${i + 1} ist unvollständig. Es braucht eine Geschichte und eine Lösung.`);
     pack.cases.push({ type: c.type === 'detektiv' ? 'detektiv' : 'fall', title: S(c.title, 'cases') || `Fall ${i + 1}`, story: S(c.story, 'cases'), question: S(c.question, 'cases') || 'Was schließt du daraus?', solution: S(c.solution, 'cases') });
   });
-  if (long.length) errors.push(`Zu langer Text in: ${[...new Set(long)].join(', ')} (mehr als ${MAX_LEN} Zeichen). Das Paket wird nicht gekürzt, bitte teilen.`);
+  if (long.length) errors.push(`Ein Text ist zu lang (mehr als ${MAX_LEN} Zeichen) in: ${[...new Set(long)].map(label).join(', ')}. Die App kürzt nichts. Teile das Paket bitte in zwei Pakete auf.`);
   const content = pack.explain.length + pack.flashcards.length + pack.quiz.length + pack.questions.length + pack.scenarios.length + pack.cases.length + (pack.teachBack ? 1 : 0) + (pack.practice ? 1 : 0);
-  if (!content) errors.push('Das Paket enthält keine Inhalte (explain, flashcards, quiz, questions, teachBack, practice, scenarios oder cases).');
+  if (!content) errors.push('Das Paket enthält keine Lerninhalte: keine Erklärung, keine Karteikarten, kein Quiz, keine Fragen und keine Aufgaben.');
   // Quellen sind Pflicht
   const realSources = pack.sources.filter((x) => !PLACEHOLDER_SRC.test(x.title));
   if (strict) {
-    if (!pack.sources.length) errors.push('Keine Quellen: Das Feld "sources" fehlt oder ist leer. Ein Paket ohne Quellen wird abgelehnt. Trage Gesetze (mit Paragraph), Fachbücher (Autor, Ausgabe) oder offizielle Seiten (z. B. Bundesbank, EZB, Bundesregierung) ein.');
-    else if (!realSources.length) errors.push('Keine echten Quellen: Es steht nur ein Platzhalter im Feld "sources". Trage Gesetze (mit Paragraph), Fachbücher (Autor, Ausgabe) oder offizielle Seiten ein.');
+    if (!pack.sources.length) errors.push('Das Paket nennt keine Quellen. Ohne Quellen nimmt die App es nicht an. Gute Quellen sind Gesetze mit Paragraph, Fachbücher mit Autor und Ausgabe oder offizielle Seiten wie Bundesbank, EZB oder Bundesregierung.');
+    else if (!realSources.length) errors.push('Bei den Quellen steht nur ein Platzhalter. Trage echte Quellen ein: Gesetze mit Paragraph, Fachbücher mit Autor und Ausgabe oder offizielle Seiten.');
   } else if (!pack.sources.length) errors.push('Keine Quellen im Paket.');
-  if (pack.explain.some((e) => !e.refs.length) && pack.explain.length) warnings.push(`${pack.explain.filter((e) => !e.refs.length).length} Erklärabschnitt(e) ohne "refs" (Bezug zu einer Quelle). Jede Aussage soll einer Quelle zugeordnet sein.`);
+  if (pack.explain.some((e) => !e.refs.length) && pack.explain.length) warnings.push(`${pack.explain.filter((e) => !e.refs.length).length} Erklärabschnitt(e) nennen nicht, aus welcher Quelle sie stammen.`);
   if (pack.quiz.length < 2 && pack.flashcards.length < 3) warnings.push('Wenig Übungsmaterial: lieber mindestens 3 Quiz-Fragen oder 4 Karteikarten.');
   return { ok: errors.length === 0, errors, warnings, pack };
 }
@@ -300,7 +303,7 @@ export function describeJsonError(src, err) {
   if (depthSquare > 0) hints.push(`Es fehlen ${depthSquare} schließende eckige Klammer${depthSquare > 1 ? 'n' : ''} ]`);
   if (depthSquare < 0) hints.push(`Es sind ${-depthSquare} schließende ] zu viel`);
   if (inStr) hints.push('Ein Text in Anführungszeichen ist nicht geschlossen');
-  return `JSON unvollständig oder fehlerhaft${line ? ` (Zeile ${line}, Spalte ${col})` : ''}. ${hints.length ? hints.join('. ') + '. ' : 'Prüfe Kommas und Anführungszeichen. '}Das Paket wurde nicht gelesen, deshalb gibt es keine Feldfehler.`;
+  return `JSON unvollständig oder fehlerhaft${line ? ` (Zeile ${line}, Spalte ${col})` : ''}. ${hints.length ? hints.join('. ') + '. ' : 'Prüfe Kommas und Anführungszeichen. '}Das Paket wurde deshalb nicht gelesen.`;
 }
 
 /** Nimmt Text (JSON oder Markdown) und liefert eine Liste geprüfter Pakete. */
@@ -309,7 +312,7 @@ export function parseImport(text) {
   if (!t) return { results: [], fatal: 'Nichts eingefügt.' };
   // JSON ohne öffnende geschweifte Klammer ("topic": "x", ...) nicht als Markdown missverstehen
   if (/^\s*"[\w-]+"\s*:/.test(t) && !/^#\s/m.test(t)) {
-    return { results: [], fatal: 'JSON unvollständig oder fehlerhaft: Am Anfang fehlt die öffnende geschweifte Klammer {' + (/\}\s*$/.test(t) ? ' (am Ende steht schon eine schließende).' : '.') + ' Das Paket wurde nicht gelesen, deshalb gibt es keine Feldfehler wie "topic fehlt".' };
+    return { results: [], fatal: 'JSON unvollständig oder fehlerhaft: Am Anfang fehlt die öffnende geschweifte Klammer {' + (/\}\s*$/.test(t) ? ' (am Ende steht schon eine schließende).' : '.') + ' Das Paket wurde deshalb nicht gelesen.' };
   }
   let raws = [];
   if (t.startsWith('{') || t.startsWith('[')) {

@@ -392,7 +392,7 @@ async function waitServer() {
     await page.locator('#imp').fill(JSON.stringify(pk));
     await page.getByRole('button', { name: 'Prüfen' }).click();
     await page.waitForSelector('#res .err');
-    ok(/Keine Quellen/.test(await page.locator('#res').innerText()) && (await page.locator('[data-act="i-do"]').count()) === 0, 'Import ohne Quellen wird abgelehnt (kein Importieren-Knopf)');
+    ok(/nennt keine Quellen/.test(await page.locator('#res').innerText()) && (await page.locator('[data-act="i-do"]').count()) === 0, 'Import ohne Quellen wird abgelehnt (kein Importieren-Knopf)');
     await shot('import-ohne-quellen');
     await page.locator('#imp').fill(JSON.stringify({ ...pk, sources: [{ title: 'Bundesbank, Monatsbericht', url: 'https://www.bundesbank.de' }], uncertain: ['Diese Zahl ist nicht sicher belegt.'], practice: { task: 'Tu es', how: 'So', check: 'Fertig' } }));
     await page.getByRole('button', { name: 'Prüfen' }).click();
@@ -408,7 +408,7 @@ async function waitServer() {
     ok(/MD Paket/.test(await page.locator('#res').innerText()), 'Markdown-Import wird erkannt');
     await page.locator('#imp').fill('"topic": "finanzen",\n"title": "T",\n"sources": [{"title":"S"}]\n}');
     await page.getByRole('button', { name: 'Prüfen' }).click();
-    ok(/öffnende geschweifte Klammer/.test(await page.locator('#res').innerText()) && !/Feld "topic" fehlt/.test(await page.locator('#res').innerText()), 'JSON ohne öffnende Klammer: klare Meldung statt "topic fehlt"');
+    ok(/öffnende geschweifte Klammer/.test(await page.locator('#res').innerText()) && !/topic/.test(await page.locator('#res').innerText()), 'JSON ohne öffnende Klammer: klare Meldung statt "topic fehlt"');
     await page.locator('#imp').fill('{kaputt');
     await page.getByRole('button', { name: 'Prüfen' }).click();
     ok(/JSON unvollständig oder fehlerhaft/.test(await page.locator('#res').innerText()), 'Kaputtes JSON wird verständlich gemeldet');
