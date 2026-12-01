@@ -1,0 +1,216 @@
+{
+  "format": "disziplin-pack/1",
+  "id": "gentleman-auftreten",
+  "topic": "gentleman",
+  "level": 1,
+  "title": "Auftreten, Haltung, Händedruck",
+  "summary": "Ein ruhiges, sicheres Auftreten besteht aus Haltung, Blickkontakt, einem sauberen Händedruck und dem Namen deines Gegenübers. Menschen bilden sich in Sekundenbruchteilen ein Urteil. Das lässt sich nicht verhindern, aber du kannst bewusst gestalten, was sie sehen.",
+  "sources": [
+    {
+      "title": "Chaplin, W. F. et al. (2000): Handshaking, gender, personality, and first impressions. Journal of Personality and Social Psychology, 79(1), 110–117",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10909881/"
+    },
+    {
+      "title": "Willis, J. & Todorov, A. (2006): First impressions: Making up your mind after a 100-ms exposure to a face. Psychological Science, 17(7), 592–598",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16866745/"
+    },
+    {
+      "title": "Adolph Freiherr Knigge: Über den Umgang mit Menschen (1788), Projekt Gutenberg-DE",
+      "url": "https://www.projekt-gutenberg.org/knigge/umgang/umgang.html"
+    }
+  ],
+  "uncertain": [
+    "Wie lange ein Händedruck dauern soll (etwa zwei bis drei Sekunden) und wie fest er sein soll, ist eine Etikette-Regel und kein Forschungsergebnis. Die Studie von Chaplin untersuchte Zusammenhänge zwischen Händedruck, Persönlichkeit und Eindruck, nicht die ideale Dauer.",
+    "Der Zusammenhang zwischen einem festen Händedruck und dem Eindruck, den andere gewinnen, stammt aus einer einzelnen Studie mit 112 Teilnehmenden. Sie zeigt einen Zusammenhang und keine Garantie."
+  ],
+  "explain": [
+    {
+      "heading": "Der erste Eindruck entsteht schnell",
+      "text": "Willis und Todorov ließen Menschen Gesichter für nur 100 Millisekunden sehen und danach beurteilen, wie vertrauenswürdig, sympathisch oder kompetent sie wirken. Diese Urteile stimmten stark mit denen überein, die ohne Zeitdruck gefällt wurden. Mehr Zeit machte die Urteile vor allem sicherer. Heißt: Andere bilden sich blitzschnell ein Bild von dir, und du von ihnen. Das ist kein Beweis, dass der erste Eindruck stimmt, aber er prägt, wie Gespräche beginnen.",
+      "refs": [
+        "Willis und Todorov 2006"
+      ]
+    },
+    {
+      "heading": "Haltung und Präsenz",
+      "text": "Steh aufrecht, Schultern locker, Blick geradeaus, Hände sichtbar und ruhig. Ein offener Stand wirkt zugewandt und macht dich selbst sicherer. Rede nicht in die Brust oder auf den Boden. Bewege dich ruhig, ohne zu zappeln. Körpersprache ersetzt keine Substanz, sie unterstützt, was du sagst und tust.",
+      "uncertain": false
+    },
+    {
+      "heading": "Begrüßung und Händedruck",
+      "text": "Blickkontakt, ein kurzes Lächeln, ein fester, aber nicht zerquetschender Händedruck. Traditionell gilt: etwa zwei bis drei Sekunden, trocken und warm, mit vollem Handgriff. Chaplin und Kollegen fanden, dass ein fester Händedruck mit Extraversion und Ausdrucksstärke zusammenhing und dass Beobachter Menschen mit festem Händedruck positiver einschätzten. Sag deinen Namen und wiederhole den Namen des anderen einmal, das hilft beim Merken.",
+      "refs": [
+        "Chaplin et al. 2000"
+      ],
+      "uncertain": true
+    },
+    {
+      "heading": "Selbstvertrauen ohne Show",
+      "text": "Wer sicher ist, muss nichts beweisen. Sprich etwas langsamer, mach Pausen, höre zu, gib Fehler zu und prahle nicht. Verlässlichkeit, also halten, was du sagst, wirkt stärker als jede Pose. Knigge schrieb 1788 in seinem Buch über den Umgang mit Menschen, dass es vor allem um Rücksicht und Aufmerksamkeit geht, nicht um Show.",
+      "refs": [
+        "Knigge 1788"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "Präsenz",
+      "def": "Die Wirkung, dass jemand mit voller Aufmerksamkeit anwesend ist."
+    },
+    {
+      "term": "Blickkontakt",
+      "def": "Dem Gegenüber kurz und freundlich in die Augen sehen, ohne zu starren."
+    },
+    {
+      "term": "erster Eindruck",
+      "def": "Das Urteil, das man sich in den ersten Sekunden einer Begegnung bildet."
+    },
+    {
+      "term": "Understatement",
+      "def": "Zurückhaltung statt Angeberei."
+    },
+    {
+      "term": "Verlässlichkeit",
+      "def": "Tun, was du angekündigt hast."
+    }
+  ],
+  "flashcards": [
+    {
+      "q": "Woran erkennt man einen guten Händedruck?",
+      "a": "Fest, kurz, trocken, mit Blickkontakt. Nicht zerquetschend und nicht schlaff."
+    },
+    {
+      "q": "Was zeigten Willis und Todorov (2006)?",
+      "a": "Schon 100 Millisekunden reichen für Urteile über ein Gesicht. Mehr Zeit erhöht vor allem die Sicherheit des Urteils."
+    },
+    {
+      "q": "Wie merkst du dir Namen besser?",
+      "a": "Den Namen direkt wiederholen und im Gespräch einmal benutzen."
+    },
+    {
+      "q": "Was bedeutet Selbstvertrauen ohne Show?",
+      "a": "Ruhig auftreten, zuhören, Fehler zugeben, nichts beweisen müssen."
+    },
+    {
+      "q": "Was ersetzt keine Haltung?",
+      "a": "Substanz: Leistung und Verlässlichkeit."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Was gehört zu einer guten Begrüßung?",
+      "options": [
+        "Wegsehen und nuscheln",
+        "Blickkontakt, fester kurzer Händedruck, Namen sagen",
+        "Möglichst laut sprechen",
+        "Hände in den Taschen"
+      ],
+      "answer": 1,
+      "explain": "Blickkontakt, Händedruck und Name sind die Grundlage."
+    },
+    {
+      "q": "Wodurch wirkt Selbstvertrauen echt?",
+      "options": [
+        "Durch lautes Reden",
+        "Angeben",
+        "Durch Ruhe, Zuhören und Verlässlichkeit",
+        "Durch möglichst viele Witze"
+      ],
+      "answer": 2,
+      "explain": "Echte Sicherheit braucht keine Show."
+    },
+    {
+      "q": "Du hast den Namen deines Gegenübers sofort vergessen. Was tust du?",
+      "options": [
+        "Höflich noch einmal nach dem Namen fragen",
+        "Gar nichts sagen und hoffen",
+        "Einen Namen raten",
+        "Das Gespräch beenden"
+      ],
+      "answer": 0,
+      "explain": "Nachfragen zeigt Interesse und ist besser als falsch zu raten."
+    },
+    {
+      "q": "Wie schnell bilden Menschen laut Willis und Todorov ein Urteil über ein Gesicht?",
+      "options": [
+        "Erst nach einer Minute",
+        "Gar nicht",
+        "Erst nach einem Gespräch",
+        "Schon nach etwa 100 Millisekunden"
+      ],
+      "answer": 3,
+      "explain": "Urteile nach 100 ms stimmten stark mit Urteilen ohne Zeitdruck überein."
+    },
+    {
+      "q": "Welche Aussage über den Händedruck ist korrekt?",
+      "options": [
+        "Er beweist, wie jemand wirklich ist.",
+        "Ein fester Händedruck hing in einer Studie mit einem positiveren Eindruck zusammen, ein Beweis ist das nicht.",
+        "Er spielt nie eine Rolle.",
+        "Je stärker, desto besser."
+      ],
+      "answer": 1,
+      "explain": "Die Studie zeigt Zusammenhänge, keine festen Regeln. Zerquetschen ist nicht gemeint."
+    }
+  ],
+  "questions": [
+    {
+      "q": "Beschreibe, wie du dich bei einer Begrüßung verhältst und warum.",
+      "keyPoints": [
+        "Blickkontakt",
+        "Händedruck",
+        "Namen",
+        "aufrecht",
+        "ruhig"
+      ]
+    },
+    {
+      "q": "Warum kann ein guter Eindruck wichtig sein, obwohl er nicht immer stimmt?",
+      "keyPoints": [
+        "erster Eindruck",
+        "schnell",
+        "prägt Gespräch",
+        "Substanz",
+        "Verlässlichkeit"
+      ]
+    }
+  ],
+  "teachBack": {
+    "prompt": "Erkläre einem Freund, wie man souverän auftritt, ohne anzugeben.",
+    "mustInclude": [
+      "Haltung",
+      "Blickkontakt",
+      "Verlässlichkeit"
+    ],
+    "followUps": [
+      "Was machst du, wenn du nervös bist?",
+      "Worin liegt der Unterschied zwischen Selbstvertrauen und Angeberei?"
+    ]
+  },
+  "practice": {
+    "task": "Begrüße heute zwei Menschen bewusst: Blickkontakt, Name, ruhige Stimme.",
+    "how": "Wähle zwei Situationen (Schule, Handball, Laden). Sag deinen Namen, wiederhole den Namen des anderen einmal und stelle eine offene Frage.",
+    "check": "Du hast beide Namen noch am Abend parat und notierst, wie das Gespräch lief."
+  },
+  "scenarios": [
+    {
+      "situation": "Du triffst die Eltern einer Freundin zum ersten Mal. Wie begrüßt du sie?",
+      "options": [
+        {
+          "text": "Du murmelst ein Hallo und schaust aufs Handy.",
+          "feedback": "Das wirkt desinteressiert."
+        },
+        {
+          "text": "Blickkontakt, Händedruck, Name, ein freundlicher Satz.",
+          "feedback": "So wirkt es höflich und sicher.",
+          "best": true
+        },
+        {
+          "text": "Du erzählst sofort, was du alles erreicht hast.",
+          "feedback": "Das wirkt nach Show."
+        }
+      ]
+    }
+  ],
+  "cases": []
+}

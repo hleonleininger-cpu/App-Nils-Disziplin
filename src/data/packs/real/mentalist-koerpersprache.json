@@ -1,0 +1,227 @@
+{
+  "format": "disziplin-pack/1",
+  "id": "mentalist-koerpersprache",
+  "topic": "mentalist",
+  "level": 1,
+  "title": "Menschen lesen: Baseline, Signale und ihre Grenzen",
+  "summary": "Körpersprache gibt Hinweise darauf, wie es jemandem geht, aber keine Beweise. Du lernst, auf Abweichungen vom normalen Verhalten zu achten, mehrere Signale zusammen zu betrachten und ehrlich einzuordnen, was die Forschung über Lügenerkennung sagt: wenig.",
+  "sources": [
+    {
+      "title": "Bond, C. F. & DePaulo, B. M. (2006): Accuracy of deception judgments. Personality and Social Psychology Review, 10(3), 214–234",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16859438/"
+    },
+    {
+      "title": "Willis, J. & Todorov, A. (2006): First impressions: Making up your mind after a 100-ms exposure to a face. Psychological Science, 17(7), 592–598",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16866745/"
+    },
+    {
+      "title": "DePaulo, B. M. et al. (2003): Cues to deception. Psychological Bulletin, 129(1), 74–118"
+    },
+    {
+      "title": "Mikroexpression, Wikipedia (Überblick, mit Hinweisen zur Kritik)",
+      "url": "https://de.wikipedia.org/wiki/Mikroexpression"
+    }
+  ],
+  "uncertain": [
+    "Mikroausdrücke sind sehr kurze Gesichtsausdrücke. Wie lange sie dauern und wie gut sie echte Gefühle oder Lügen anzeigen, ist in der Forschung umstritten. Im Alltag solltest du nicht darauf bauen.",
+    "Ob einzelne Signale (Blickvermeiden, Berühren des Gesichts) auf Lügen hindeuten, ist nach dem Stand der Forschung schwach belegt. In Studien sind die Zusammenhänge klein."
+  ],
+  "explain": [
+    {
+      "heading": "Die Baseline: wie ist die Person normalerweise?",
+      "text": "Eine Geste bedeutet nichts, wenn du nicht weißt, wie jemand sonst ist. Manche Menschen zappeln immer, manche schauen beim Nachdenken nach oben, manche sprechen schnell. Das ist die Baseline, das normale Verhalten. Erst Abweichungen davon sind interessant: Jemand, der sonst locker erzählt, wird plötzlich einsilbig und verschränkt die Arme. Beobachte erst eine Weile in einer entspannten Lage, bevor du etwas einordnest."
+    },
+    {
+      "heading": "Mehrere Signale, Kontext, keine Einzelfälle",
+      "text": "Ein einzelnes Signal sagt fast nichts. Verschränkte Arme können Ablehnung sein, aber auch Kälte oder Gewohnheit. Achte auf mehrere Signale, die zusammenpassen (Cluster), auf die Situation (Prüfung, Streit, Vorstellungsgespräch) und auf Gesicht, Stimme, Haltung und Wortwahl zusammen. Frage nach, statt zu unterstellen: Du wirkst angespannt, ist alles okay?"
+    },
+    {
+      "heading": "Was die Forschung zur Lügenerkennung sagt",
+      "text": "Eine große Auswertung von Bond und DePaulo (2006) kam zu einem nüchternen Ergebnis: Menschen erkennen Lügen und Wahrheiten im Schnitt zu 54 % richtig. Das ist kaum besser als Raten bei 50 %. Lügen erkannten sie nur zu 47 %, Wahrheiten zu 61 %, weil wir meist davon ausgehen, dass das Gegenüber ehrlich ist. Menschen wirken eher unehrlich, wenn sie unbedingt geglaubt werden wollen. Auch laut einer weiteren Auswertung (DePaulo et al. 2003) gibt es nur wenige und schwache Anzeichen für Lügen.\n\nDeshalb ist Körpersprache ein Anlass zum Nachfragen, nie ein Beweis.",
+      "refs": [
+        "Bond und DePaulo 2006",
+        "DePaulo et al. 2003"
+      ]
+    },
+    {
+      "heading": "Erster Eindruck: schnell, aber nicht unbedingt richtig",
+      "text": "Willis und Todorov (2006) zeigten, dass Menschen schon nach 100 Millisekunden Blick auf ein Gesicht Urteile über Vertrauenswürdigkeit, Sympathie oder Kompetenz fällen, die später kaum noch abweichen. Mehr Zeit steigerte vor allem die Sicherheit der Urteile, nicht ihre Richtigkeit. Merke dir daraus zweierlei: Dein eigener erster Eindruck von anderen ist schnell und kann falsch sein. Und andere bilden sich ihren Eindruck von dir sehr schnell, deshalb lohnt sich ein bewusstes Auftreten.",
+      "refs": [
+        "Willis und Todorov 2006"
+      ]
+    },
+    {
+      "heading": "Fairness und Grenzen",
+      "text": "Menschen zu lesen heißt, besser zu verstehen, nicht Gedanken zu lesen. Wer andere ständig verdächtigt oder auf Grund von zwei Gesten urteilt, liegt oft falsch und verbaut sich Beziehungen. Nutze das Wissen, um aufmerksamer zuzuhören, Unsicherheit zu bemerken und nachzufragen, nicht um jemanden zu überführen."
+    }
+  ],
+  "terms": [
+    {
+      "term": "Baseline",
+      "def": "Das normale Verhalten einer Person, mit dem man Abweichungen vergleicht."
+    },
+    {
+      "term": "Cluster",
+      "def": "Mehrere zusammenpassende Signale, die gemeinsam aussagekräftiger sind als eines allein."
+    },
+    {
+      "term": "Mikroausdruck",
+      "def": "Ein sehr kurzer Gesichtsausdruck. Seine Aussagekraft ist umstritten."
+    },
+    {
+      "term": "Kontext",
+      "def": "Die Situation, in der ein Verhalten auftritt."
+    },
+    {
+      "term": "Bestätigungsfehler",
+      "def": "Die Neigung, nur Signale zu sehen, die zur eigenen Vermutung passen."
+    },
+    {
+      "term": "erster Eindruck",
+      "def": "Das Urteil, das man sich sehr schnell über jemanden bildet."
+    }
+  ],
+  "flashcards": [
+    {
+      "q": "Was ist die Baseline?",
+      "a": "Das normale Verhalten einer Person. Erst Abweichungen davon sind aussagekräftig."
+    },
+    {
+      "q": "Wie oft erkennen Menschen Lügen laut Bond und DePaulo (2006) im Durchschnitt richtig?",
+      "a": "Insgesamt zu 54 %, also kaum besser als Raten."
+    },
+    {
+      "q": "Warum reicht ein einzelnes Signal nicht aus?",
+      "a": "Es kann viele Ursachen haben. Aussagekräftig sind mehrere Signale zusammen im Kontext."
+    },
+    {
+      "q": "Was zeigten Willis und Todorov (2006)?",
+      "a": "Schon 100 Millisekunden reichen für ein Urteil über ein Gesicht. Mehr Zeit erhöht vor allem die Sicherheit, nicht die Richtigkeit."
+    },
+    {
+      "q": "Wie solltest du auf ein auffälliges Signal reagieren?",
+      "a": "Nachfragen und zuhören, nicht unterstellen."
+    },
+    {
+      "q": "Was sind Mikroausdrücke und wie verlässlich sind sie?",
+      "a": "Sehr kurze Gesichtsausdrücke. Ihre Aussagekraft ist in der Forschung umstritten."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Was brauchst du, bevor du eine Geste bewerten kannst?",
+      "options": [
+        "Eine Liste mit Gesten und ihrer Bedeutung",
+        "Ein Lügendetektor",
+        "Die Baseline der Person und den Kontext",
+        "Nur das erste Gefühl"
+      ],
+      "answer": 2,
+      "explain": "Ohne zu wissen, wie jemand normalerweise ist, ist eine Geste kaum zu deuten."
+    },
+    {
+      "q": "Wie gut sind Menschen laut der großen Auswertung von Bond und DePaulo (2006) im Erkennen von Lügen?",
+      "options": [
+        "Nur wenig besser als Raten, etwa 54 %",
+        "Etwa 75 %",
+        "Sehr gut, über 90 %",
+        "Schlechter als Raten, unter 30 %"
+      ],
+      "answer": 0,
+      "explain": "Im Schnitt lagen die Teilnehmer in 54 % der Fälle richtig."
+    },
+    {
+      "q": "Ein Mitschüler weicht deinem Blick aus, als du ihn nach den Hausaufgaben fragst. Was ist der beste Schluss?",
+      "options": [
+        "Er lügt.",
+        "Er hat die Aufgaben nicht, das ist sicher.",
+        "Er mag mich nicht.",
+        "Das kann viele Gründe haben, ich frage freundlich nach."
+      ],
+      "answer": 3,
+      "explain": "Blickvermeiden ist kein verlässliches Lügenzeichen. Nachfragen ist die faire Reaktion."
+    },
+    {
+      "q": "Was gilt für den ersten Eindruck laut Willis und Todorov?",
+      "options": [
+        "Er entsteht erst nach einigen Minuten.",
+        "Er entsteht sehr schnell, mehr Zeit erhöht vor allem die Sicherheit des Urteils.",
+        "Er ist meist richtig.",
+        "Er hängt nie vom Gesicht ab."
+      ],
+      "answer": 1,
+      "explain": "Schon 100 Millisekunden reichten für Urteile. Längere Betrachtung machte die Urteile sicherer, nicht unbedingt richtiger."
+    },
+    {
+      "q": "Wozu sollst du Körpersprache vor allem nutzen?",
+      "options": [
+        "Um besser zuzuhören und bei Unsicherheit nachzufragen.",
+        "Um Leute zu überführen.",
+        "Um Gedanken zu lesen.",
+        "Um Menschen zu manipulieren."
+      ],
+      "answer": 0,
+      "explain": "Körpersprache liefert Hinweise zum Nachfragen, keine Beweise."
+    }
+  ],
+  "questions": [
+    {
+      "q": "Warum ist es riskant, aus einem einzelnen Signal auf eine Lüge zu schließen?",
+      "keyPoints": [
+        "viele Ursachen",
+        "Baseline",
+        "Kontext",
+        "54 %",
+        "nachfragen"
+      ]
+    },
+    {
+      "q": "Wie kannst du Körpersprache sinnvoll nutzen, ohne Menschen falsch zu beurteilen?",
+      "keyPoints": [
+        "Baseline",
+        "mehrere Signale",
+        "Kontext",
+        "Nachfragen",
+        "zuhören"
+      ]
+    }
+  ],
+  "teachBack": {
+    "prompt": "Erkläre einem Freund in drei Minuten, was man aus Körpersprache lesen kann, was nicht und warum.",
+    "mustInclude": [
+      "Baseline",
+      "Kontext",
+      "54 %"
+    ],
+    "followUps": [
+      "Warum liegen wir bei Lügen so oft falsch?",
+      "Was machst du, wenn dir ein Signal auffällt?"
+    ]
+  },
+  "practice": {
+    "task": "Beobachte heute eine vertraute Person fünf Minuten lang, ohne zu urteilen.",
+    "how": "Such dir jemanden, den du gut kennst, in einer entspannten Situation (Essen, Pause). Notiere dir drei Dinge, wie diese Person normalerweise sitzt, spricht und schaut. Achte später in einer anderen Situation auf Abweichungen und frage nach.",
+    "check": "Du hast drei Baseline-Merkmale notiert und mindestens eine Abweichung freundlich angesprochen, statt sie zu deuten."
+  },
+  "scenarios": [
+    {
+      "situation": "Beim Vorstellungsgespräch deines Kumpels meint er danach: Der Chef hat die ganze Zeit die Arme verschränkt, das lief schlecht. Was sagst du?",
+      "options": [
+        {
+          "text": "Stimmt, verschränkte Arme heißen immer Ablehnung.",
+          "feedback": "Das ist zu pauschal. Verschränkte Arme können auch Gewohnheit oder Kälte sein."
+        },
+        {
+          "text": "Das kann alles Mögliche heißen. Was hat er gesagt und wie hat er auf deine Antworten reagiert?",
+          "feedback": "Du ziehst Kontext und mehrere Signale heran statt eines einzelnen.",
+          "best": true
+        },
+        {
+          "text": "Dann hat er dich sicher angelogen.",
+          "feedback": "Eine Geste ist kein Beweis für eine Lüge."
+        }
+      ]
+    }
+  ],
+  "cases": []
+}

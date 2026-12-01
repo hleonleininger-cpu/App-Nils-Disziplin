@@ -113,7 +113,7 @@ async function waitServer() {
     await click('Lektion starten');
     await page.waitForURL(/#\/session/);
     ok((await page.locator('#sess').innerText()).includes('Neues Wissen'), 'Sitzung beginnt mit Erklärung (Thema neu)');
-    ok(/Platzhalter/.test(await page.locator('#sess').innerText()), 'Platzhalter-Paket ist in der Lektion sichtbar als Platzhalter gekennzeichnet');
+    { const st = await page.locator('#sess').innerText(); ok(!/Platzhalter/.test(st) && /Quellen:/.test(st), 'Lektion zeigt Quellen und kein Platzhalter-Kennzeichen mehr'); }
     await shot('session-read');
     let guard = 0;
     while (!(await page.locator('#sess').innerText()).includes('Weiter zum Tag') && guard++ < 60) {
@@ -246,11 +246,11 @@ async function waitServer() {
     ok(/11:00/.test(t), 'Verschlafen: neue Aufstehzeit 11:00 im Plan');
     await shot('verschlafen');
 
-    // ---- Neue Themen sichtbar und als Platzhalter gekennzeichnet ----
+    // ---- Neue Themen sichtbar, ohne Platzhalter ----
     await page.goto(URL + '#/lernen');
     t = await text();
     ok(/Gentleman & Charme/.test(t) && /Rhetorik & freies Sprechen/.test(t) && /Selbstorganisation & Zeitmanagement/.test(t) && /Kleidung & Stil/.test(t), 'Lernen zeigt die vier neuen Themen');
-    ok((await page.locator('.chip', { hasText: 'Platzhalter' }).count()) >= 4, 'Themen mit Platzhalter-Paketen sind gekennzeichnet');
+    ok((await page.locator('.chip', { hasText: 'Platzhalter' }).count()) === 0, 'Kein Thema ist mehr als Platzhalter gekennzeichnet');
     // ---- Weitere Screens ----
     for (const r of ['woche', 'lernen', 'settings', 'stundenplan', 'buecher', 'import']) {
       await page.goto(URL + '#/' + r);

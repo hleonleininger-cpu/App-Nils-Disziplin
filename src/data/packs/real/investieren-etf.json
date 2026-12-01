@@ -1,0 +1,249 @@
+{
+  "format": "disziplin-pack/1",
+  "id": "investieren-etf",
+  "topic": "investieren",
+  "level": 1,
+  "title": "ETF-Grundlagen",
+  "summary": "Ein ETF ist ein börsengehandelter Fonds, der meist einen Index wie den DAX oder den MSCI World nachbildet. Du kaufst damit viele Unternehmen auf einmal. Das senkt das Risiko einzelner Pleiten, aber nicht das Risiko schwankender Kurse. Das hier ist Wissen, keine Anlageempfehlung.",
+  "sources": [
+    {
+      "title": "BaFin (Bundesanstalt für Finanzdienstleistungsaufsicht): ETFs, was Sie wissen sollten",
+      "url": "https://www.bafin.de/DE/verbraucherinnen-verbraucher/themen-finanzprodukte/geldanlage/wertpapiere/etf/etf_node.html"
+    },
+    {
+      "title": "Investmentsteuergesetz (InvStG) § 20 Teilfreistellung",
+      "url": "https://www.gesetze-im-internet.de/invstg_2018/__20.html"
+    },
+    {
+      "title": "Einkommensteuergesetz (EStG) § 20 Abs. 9 Sparer-Pauschbetrag",
+      "url": "https://www.gesetze-im-internet.de/estg/__20.html"
+    },
+    {
+      "title": "Einkommensteuergesetz (EStG) § 32d Abgeltungsteuer (25 %)",
+      "url": "https://www.gesetze-im-internet.de/estg/__32d.html"
+    },
+    {
+      "title": "Exchange Traded Fund, Wikipedia",
+      "url": "https://de.wikipedia.org/wiki/Exchange_Traded_Fund"
+    }
+  ],
+  "uncertain": [
+    "Wie viel ein ETF genau kostet, unterscheidet sich je nach Anbieter. Die Angabe, breite Welt-ETFs seien oft deutlich billiger als aktive Fonds, ist eine allgemeine Einordnung.",
+    "Wie stark der Weltaktienmarkt in Krisen fällt, schwankt je nach Zeitraum. Der Verlust von einem Drittel und mehr in der Finanzkrise 2008 und im Corona-Crash 2020 ist eine grobe Größenordnung.",
+    "Das Steuerbeispiel ist stark vereinfacht. Es setzt voraus, dass es keine weiteren Kapitalerträge gibt, ein Freistellungsauftrag erteilt ist und die Vorabpauschale nicht berücksichtigt wird. Dazu kommen Solidaritätszuschlag und gegebenenfalls Kirchensteuer.",
+    "Ob du als Minderjähriger ein Depot haben kannst, hängt vom Anbieter ab. Meist brauchst du die Zustimmung deiner Eltern oder musst 18 sein."
+  ],
+  "explain": [
+    {
+      "heading": "Was ein ETF ist",
+      "text": "ETF steht für Exchange Traded Fund, auf Deutsch börsengehandelter Fonds. Die meisten ETFs bilden einen Index nach, zum Beispiel den DAX mit 40 deutschen Unternehmen oder den MSCI World mit Unternehmen aus Industrieländern. Wer einen ETF kauft, hält also ein Stück von vielen Firmen gleichzeitig. Du kaufst und verkaufst ETFs wie eine Aktie über die Börse.",
+      "refs": [
+        "BaFin"
+      ]
+    },
+    {
+      "heading": "Streuung schützt nur vor einem Teil des Risikos",
+      "text": "Wenn eine einzelne Firma pleitegeht, verlierst du bei einem breiten ETF nur einen kleinen Teil. Das nennt man Streuung. Die Schwankung des gesamten Marktes bleibt trotzdem: In der Finanzkrise 2008 und im Corona-Crash 2020 verlor der Weltaktienmarkt zeitweise ein Drittel und mehr. Auch bei ETFs können Klumpenrisiken entstehen, zum Beispiel wenn ein ETF nur eine Branche oder ein Land enthält, wie die BaFin warnt.",
+      "uncertain": true
+    },
+    {
+      "heading": "Kosten: laufende Kosten und Nebenkosten",
+      "text": "Die laufenden Kosten eines ETF (oft TER genannt, Gesamtkostenquote) werden jedes Jahr automatisch vom Fondsvermögen abgezogen. Dazu kommen Kosten beim Broker: Depotführung, Orderkosten, Sparplankosten. Die BaFin rät, vor allem auf die laufenden Kosten zu achten und ähnliche ETFs zu vergleichen. Schon kleine Unterschiede summieren sich über Jahrzehnte.",
+      "refs": [
+        "BaFin"
+      ]
+    },
+    {
+      "heading": "Steuern in Deutschland",
+      "text": "Gewinne aus Kapitalvermögen versteuerst du in der Regel mit 25 % Abgeltungsteuer (§ 32d EStG), dazu kommen Solidaritätszuschlag und gegebenenfalls Kirchensteuer. Der Sparer-Pauschbetrag von 1.000 Euro pro Jahr bleibt steuerfrei (§ 20 Abs. 9 EStG). Bei Aktienfonds sind zusätzlich 30 % der Erträge steuerfrei (Teilfreistellung, § 20 InvStG).\n\nVereinfachtes Beispiel: 1.500 Euro Ertrag aus einem Aktien-ETF. 30 % sind steuerfrei, bleiben 1.050 Euro. Abzüglich 1.000 Euro Pauschbetrag sind 50 Euro steuerpflichtig, davon 25 % sind 12,50 Euro Steuer (plus Soli).",
+      "refs": [
+        "EStG § 32d",
+        "EStG § 20",
+        "InvStG § 20"
+      ],
+      "uncertain": true
+    },
+    {
+      "heading": "Zeithorizont und Notgroschen",
+      "text": "Aktienkurse schwanken. Geld, das du in den nächsten Jahren brauchst, gehört deshalb nicht in einen Aktien-ETF. Zuerst kommt ein Notgroschen auf einem sicheren Konto. Erst danach kommt Geld, das du lange liegen lassen kannst. Verkaufst du in einem Crash in Panik, machst du aus einem Buchverlust einen echten Verlust."
+    }
+  ],
+  "terms": [
+    {
+      "term": "ETF",
+      "def": "Börsengehandelter Fonds, der meist einen Index nachbildet."
+    },
+    {
+      "term": "Index",
+      "def": "Eine Auswahl von Wertpapieren, deren Wertentwicklung zusammen gemessen wird, zum Beispiel der DAX."
+    },
+    {
+      "term": "TER (laufende Kosten)",
+      "def": "Jährliche Kosten des Fonds in Prozent, die direkt vom Fondsvermögen abgezogen werden."
+    },
+    {
+      "term": "Streuung (Diversifikation)",
+      "def": "Das Geld auf viele Anlagen verteilen, um das Risiko einzelner Ausfälle zu senken."
+    },
+    {
+      "term": "Klumpenrisiko",
+      "def": "Zu viel Geld steckt in einem Land, einer Branche oder einer Firma."
+    },
+    {
+      "term": "Sparer-Pauschbetrag",
+      "def": "1.000 Euro Kapitalerträge im Jahr, die steuerfrei bleiben."
+    },
+    {
+      "term": "Teilfreistellung",
+      "def": "Bei Aktienfonds sind 30 % der Erträge steuerfrei."
+    },
+    {
+      "term": "Notgroschen",
+      "def": "Rücklage für unerwartete Ausgaben, sicher und schnell verfügbar."
+    }
+  ],
+  "flashcards": [
+    {
+      "q": "Was ist ein ETF?",
+      "a": "Ein börsengehandelter Fonds, der meist einen Index nachbildet."
+    },
+    {
+      "q": "Wie hoch ist der Sparer-Pauschbetrag?",
+      "a": "1.000 Euro pro Jahr für Einzelpersonen (§ 20 Abs. 9 EStG)."
+    },
+    {
+      "q": "Wie hoch ist die Abgeltungsteuer auf Kapitalerträge?",
+      "a": "25 %, dazu kommen Solidaritätszuschlag und gegebenenfalls Kirchensteuer."
+    },
+    {
+      "q": "Wie viel der Erträge ist bei Aktienfonds steuerfrei?",
+      "a": "30 % (Teilfreistellung nach § 20 InvStG)."
+    },
+    {
+      "q": "Was ist ein Klumpenrisiko?",
+      "a": "Wenn zu viel Geld in einem Land, einer Branche oder einer Firma steckt."
+    },
+    {
+      "q": "Worauf rät die BaFin beim ETF-Kauf besonders zu achten?",
+      "a": "Auf die laufenden Kosten und auf die Kosten beim Broker."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Was ist ein ETF?",
+      "options": [
+        "Eine Anleihe des Staates",
+        "Ein Sparbuch mit hohen Zinsen",
+        "Ein börsengehandelter Fonds, der meist einen Index nachbildet",
+        "Eine Versicherung"
+      ],
+      "answer": 2,
+      "explain": "ETF steht für Exchange Traded Fund. Die meisten bilden einen Index nach."
+    },
+    {
+      "q": "Was bedeutet TER oder laufende Kosten?",
+      "options": [
+        "Die Steuer auf Gewinne",
+        "Die jährlichen Kosten des Fonds in Prozent",
+        "Die Kosten beim Kauf einer Aktie",
+        "Die Rendite im letzten Jahr"
+      ],
+      "answer": 1,
+      "explain": "Die laufenden Kosten werden jährlich vom Fondsvermögen abgezogen."
+    },
+    {
+      "q": "Ein ETF enthält nur Unternehmen aus einer einzigen Branche. Welches Risiko ist besonders hoch?",
+      "options": [
+        "Das Wechselkursrisiko",
+        "Das Zinsrisiko bei Anleihen",
+        "Das Klumpenrisiko",
+        "Kein Risiko, ETFs sind immer breit gestreut"
+      ],
+      "answer": 2,
+      "explain": "Bei einem Branchen-ETF hängt alles an einer Branche. Klumpenrisiken gibt es auch bei ETFs."
+    },
+    {
+      "q": "Wie hoch ist der Sparer-Pauschbetrag für eine Einzelperson?",
+      "options": [
+        "1.000 Euro",
+        "2.000 Euro",
+        "801 Euro",
+        "500 Euro"
+      ],
+      "answer": 0,
+      "explain": "Der Sparer-Pauschbetrag beträgt 1.000 Euro (§ 20 Abs. 9 EStG)."
+    },
+    {
+      "q": "Du brauchst in zwei Jahren Geld für den Führerschein. Wohin gehört es?",
+      "options": [
+        "Komplett in einen Aktien-ETF",
+        "Das ist egal",
+        "In eine einzelne Aktie, die gut läuft",
+        "Auf ein sicheres, jederzeit verfügbares Konto"
+      ],
+      "answer": 3,
+      "explain": "Geld, das du bald brauchst, sollte nicht schwanken. Aktien können in zwei Jahren im Minus sein."
+    }
+  ],
+  "questions": [
+    {
+      "q": "Warum schützt ein ETF vor der Pleite einer einzelnen Firma, aber nicht vor einem Börsencrash?",
+      "keyPoints": [
+        "Streuung",
+        "viele Firmen",
+        "gesamter Markt",
+        "Schwankung",
+        "Index"
+      ]
+    },
+    {
+      "q": "Warum ist der Zeithorizont bei Aktien-ETFs wichtig?",
+      "keyPoints": [
+        "Kurse schwanken",
+        "Notgroschen",
+        "langfristig",
+        "Panikverkauf",
+        "bald benötigtes Geld"
+      ]
+    }
+  ],
+  "teachBack": {
+    "prompt": "Erkläre einem Freund in drei Minuten, was ein ETF ist, was er kostet und warum das keine sichere Geldanlage ist.",
+    "mustInclude": [
+      "Index",
+      "Streuung",
+      "Kosten",
+      "Risiko"
+    ],
+    "followUps": [
+      "Was ist der Unterschied zwischen einem ETF und einer einzelnen Aktie?",
+      "Wann gehört Geld nicht in einen ETF?"
+    ]
+  },
+  "practice": {
+    "task": "Schau dir einen ETF-Steckbrief an und beantworte vier Fragen.",
+    "how": "Suche bei einem ETF-Anbieter oder auf einer Vergleichsseite das Informationsblatt zu einem breit gestreuten Welt-ETF. Notiere: Welcher Index wird nachgebildet? Wie hoch sind die laufenden Kosten pro Jahr? In welche Länder und Branchen ist er am stärksten investiert? Wie stark ist er in den schlechtesten Jahren gefallen?",
+    "check": "Du hast vier Antworten auf einem Zettel und kannst erklären, welches Risiko dieser ETF trotz Streuung hat."
+  },
+  "scenarios": [
+    {
+      "situation": "Ein Mitschüler sagt: Kauf diese eine Aktie, die hat sich dieses Jahr verdoppelt, das ist sicheres Geld. Was antwortest du?",
+      "options": [
+        {
+          "text": "Stimmt, ich kaufe sofort mit meinem ganzen Ersparten.",
+          "feedback": "Eine einzelne Aktie kann auch alles verlieren. Vergangene Gewinne sagen nichts über die Zukunft."
+        },
+        {
+          "text": "Eine einzelne Aktie ist riskant. Ich würde erst Notgroschen aufbauen und nur Geld investieren, das ich lange nicht brauche, am ehesten breit gestreut.",
+          "feedback": "Genau. Streuung, Zeithorizont und Notgroschen sind die Grundlagen.",
+          "best": true
+        },
+        {
+          "text": "Börse ist Glücksspiel, ich fasse nie etwas an.",
+          "feedback": "Zu pauschal. Das Risiko lässt sich durch Wissen, Streuung und Zeit begrenzen, aber nicht auf null bringen."
+        }
+      ]
+    }
+  ],
+  "cases": []
+}

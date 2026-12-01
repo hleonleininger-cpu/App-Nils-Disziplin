@@ -1,0 +1,243 @@
+{
+  "format": "disziplin-pack/1",
+  "id": "sherlock-beobachten",
+  "topic": "sherlock",
+  "level": 1,
+  "title": "Beobachten, Schließen, Prüfen",
+  "summary": "Gutes Denken trennt drei Schritte: genau beobachten, daraus mögliche Erklärungen ableiten und diese prüfen, statt die erste zu glauben. Du lernst die drei Schlussarten und die Denkfehler, die dabei am häufigsten passieren.",
+  "sources": [
+    {
+      "title": "Stanford Encyclopedia of Philosophy: Abduction",
+      "url": "https://plato.stanford.edu/entries/abduction/"
+    },
+    {
+      "title": "Arthur Conan Doyle: A Study in Scarlet (1887), Project Gutenberg",
+      "url": "https://www.gutenberg.org/ebooks/244"
+    },
+    {
+      "title": "Wason, P. C. (1960): On the failure to eliminate hypotheses in a conceptual task. Quarterly Journal of Experimental Psychology, 12(3), 129–140"
+    },
+    {
+      "title": "Kahneman, D. & Tversky, A. (1973): On the psychology of prediction. Psychological Review, 80(4), 237–251"
+    },
+    {
+      "title": "Bestätigungsfehler (Confirmation Bias), Wikipedia",
+      "url": "https://de.wikipedia.org/wiki/Confirmation_Bias"
+    }
+  ],
+  "uncertain": [
+    "Sherlock Holmes spricht von Deduktion. Philosophen ordnen seine Schlüsse meist als Abduktion ein, also als Schluss auf die beste Erklärung. Die Einordnung ist üblich, aber nicht in jedem Fall eindeutig."
+  ],
+  "explain": [
+    {
+      "heading": "Beobachtung und Schluss trennen",
+      "text": "Der wichtigste Trick: Schreibe erst auf, was du siehst, und erst dann, was du daraus schließt. Beobachtung: Die Schuhsohle ist abgelaufen, an der Jacke klebt Tierhaar, die Uhr zeigt 8:05. Schluss: Die Person läuft viel und hat vermutlich ein Haustier. Wer beides vermischt, sieht nur noch, was zum bereits gefassten Urteil passt. Frage dich bei jedem Schluss: Was davon ist gesehen, und was ist angenommen?"
+    },
+    {
+      "heading": "Drei Arten zu schließen",
+      "text": "Deduktion geht von einer allgemeinen Regel auf den Einzelfall und ist logisch zwingend: Alle Menschen sind sterblich, Sokrates ist ein Mensch, also ist Sokrates sterblich. Induktion geht von vielen Einzelfällen auf eine Regel und ist nur wahrscheinlich: Alle Schwäne, die ich bisher gesehen habe, waren weiß, also sind wohl alle Schwäne weiß (bis jemand einen schwarzen sieht). Abduktion schließt vom Befund auf die beste Erklärung: Der Rasen ist nass, die wahrscheinlichste Erklärung ist Regen in der Nacht. Sie ist die Schlussart der Detektive und der Ärzte, aber sie liefert Vermutungen, die man prüfen muss.",
+      "refs": [
+        "Stanford Encyclopedia of Philosophy: Abduction"
+      ]
+    },
+    {
+      "heading": "Hypothesen prüfen, nicht nur bestätigen",
+      "text": "Peter Wason ließ Probanden 1960 eine Zahlenregel erraten. Die meisten testeten nur Beispiele, die ihre Vermutung bestätigten, und kamen deshalb oft nicht auf die richtige Regel. Das ist der Bestätigungsfehler. Gegenmittel: Suche aktiv nach etwas, das deine Vermutung widerlegen würde. Frage: Was müsste ich sehen, wenn ich falsch läge? Und: Welche anderen Erklärungen passen auch?",
+      "refs": [
+        "Wason 1960"
+      ]
+    },
+    {
+      "heading": "Basisraten: wie häufig ist etwas überhaupt?",
+      "text": "Menschen vergessen gern, wie häufig etwas an sich ist. Beispiel: Eine Krankheit trifft 1 von 100 Menschen. Ein Test erkennt Kranke zu 90 % und schlägt bei 10 % der Gesunden fälschlich an. Du testest positiv. Wie wahrscheinlich bist du krank? Rechne mit 1.000 Menschen: 10 sind krank, davon testen 9 positiv. 990 sind gesund, davon testen 99 fälschlich positiv. Von 108 positiven Tests sind nur 9 wirklich krank, das sind etwa 8 %. Wer die Basisrate ignoriert, schätzt die Wahrscheinlichkeit viel zu hoch. Kahneman und Tversky haben diesen Fehler 1973 untersucht.",
+      "refs": [
+        "Kahneman und Tversky 1973"
+      ]
+    },
+    {
+      "heading": "Die Methode in vier Fragen",
+      "text": "1. Was sehe ich genau? 2. Welche Erklärungen passen dazu (mindestens drei)? 3. Was würde die einzelnen Erklärungen unterscheiden, also was kann ich prüfen? 4. Was spricht gegen meine Lieblingserklärung? Erst wenn du diese Fragen beantwortet hast, legst du dich fest, und auch dann bleibst du offen für neue Fakten."
+    }
+  ],
+  "terms": [
+    {
+      "term": "Deduktion",
+      "def": "Schluss von einer allgemeinen Regel auf den Einzelfall, logisch zwingend."
+    },
+    {
+      "term": "Induktion",
+      "def": "Schluss von vielen Einzelfällen auf eine allgemeine Regel, wahrscheinlich, aber nicht sicher."
+    },
+    {
+      "term": "Abduktion",
+      "def": "Schluss auf die beste Erklärung für eine Beobachtung."
+    },
+    {
+      "term": "Hypothese",
+      "def": "Eine Vermutung, die man prüfen kann."
+    },
+    {
+      "term": "Bestätigungsfehler",
+      "def": "Die Neigung, vor allem das zu beachten, was die eigene Vermutung stützt."
+    },
+    {
+      "term": "Basisrate",
+      "def": "Wie häufig etwas in der Gesamtheit vorkommt."
+    },
+    {
+      "term": "Falsifikation",
+      "def": "Der Versuch, eine Vermutung zu widerlegen."
+    }
+  ],
+  "flashcards": [
+    {
+      "q": "Was ist der erste Schritt der Methode?",
+      "a": "Beobachtung und Schluss trennen: erst aufschreiben, was ich sehe."
+    },
+    {
+      "q": "Was ist der Unterschied zwischen Deduktion und Induktion?",
+      "a": "Deduktion schließt zwingend von der Regel auf den Einzelfall. Induktion schließt von Einzelfällen auf eine wahrscheinliche Regel."
+    },
+    {
+      "q": "Was ist Abduktion?",
+      "a": "Der Schluss auf die beste Erklärung für eine Beobachtung."
+    },
+    {
+      "q": "Was ist der Bestätigungsfehler?",
+      "a": "Dass man vor allem nach dem sucht, was die eigene Meinung bestätigt."
+    },
+    {
+      "q": "Wie begegnest du dem Bestätigungsfehler?",
+      "a": "Suche aktiv nach etwas, das deine Vermutung widerlegen würde, und überlege andere Erklärungen."
+    },
+    {
+      "q": "Was ist eine Basisrate?",
+      "a": "Die Grundhäufigkeit, mit der etwas insgesamt vorkommt."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Alle Menschen sind sterblich. Sokrates ist ein Mensch. Also ist Sokrates sterblich. Welche Schlussart ist das?",
+      "options": [
+        "Induktion",
+        "Deduktion",
+        "Abduktion",
+        "Raten"
+      ],
+      "answer": 1,
+      "explain": "Von der allgemeinen Regel auf den Einzelfall, zwingend."
+    },
+    {
+      "q": "Der Rasen ist nass. Du folgerst: Es hat nachts geregnet. Welche Schlussart ist das?",
+      "options": [
+        "Abduktion",
+        "Deduktion",
+        "Induktion",
+        "Beobachtung"
+      ],
+      "answer": 0,
+      "explain": "Vom Befund auf die beste Erklärung. Sie muss geprüft werden, es könnte auch der Rasensprenger gewesen sein."
+    },
+    {
+      "q": "Was ist die beste Gegenmaßnahme gegen den Bestätigungsfehler?",
+      "options": [
+        "Nur Quellen lesen, die mir zustimmen",
+        "Auf mein Bauchgefühl vertrauen",
+        "Schneller entscheiden",
+        "Gezielt nach Hinweisen suchen, die meine Vermutung widerlegen könnten"
+      ],
+      "answer": 3,
+      "explain": "Nur wenn du versuchst, deine Vermutung zu widerlegen, merkst du, ob sie hält."
+    },
+    {
+      "q": "Eine Krankheit kommt bei 1 von 100 Menschen vor. Ein Test erkennt Kranke zu 90 % und schlägt bei 10 % der Gesunden an. Du bist positiv. Wie hoch ist die Wahrscheinlichkeit, krank zu sein, ungefähr?",
+      "options": [
+        "90 %",
+        "50 %",
+        "etwa 8 %",
+        "1 %"
+      ],
+      "answer": 2,
+      "explain": "Von 1.000 Menschen sind 10 krank (9 positiv), 990 gesund (99 fälschlich positiv). 9 von 108 sind etwa 8 %."
+    },
+    {
+      "q": "Was gehört in die Spalte Beobachtung?",
+      "options": [
+        "Er ist nervös.",
+        "Er hat die Hände in den Taschen und spricht leise.",
+        "Er hat etwas zu verbergen.",
+        "Er mag mich nicht."
+      ],
+      "answer": 1,
+      "explain": "Beobachtung ist das, was man sieht oder hört. Nervös, verbergen und mögen sind Schlüsse."
+    }
+  ],
+  "questions": [
+    {
+      "q": "Warum ist es wichtig, Beobachtung und Schlussfolgerung zu trennen?",
+      "keyPoints": [
+        "Beobachtung",
+        "Schluss",
+        "Vermischung",
+        "Annahmen",
+        "prüfen"
+      ]
+    },
+    {
+      "q": "Wie gehst du mit deiner Lieblingserklärung um?",
+      "keyPoints": [
+        "Alternativen",
+        "widerlegen",
+        "Hypothese",
+        "prüfen",
+        "Bestätigungsfehler"
+      ]
+    }
+  ],
+  "teachBack": {
+    "prompt": "Erkläre einem Freund in drei Minuten, wie man wie ein Detektiv denkt, ohne sich von der ersten Idee täuschen zu lassen.",
+    "mustInclude": [
+      "Beobachtung",
+      "Hypothese",
+      "Bestätigungsfehler"
+    ],
+    "followUps": [
+      "Welche Schlussart benutzt ein Arzt bei der Diagnose?",
+      "Warum ist eine gute Erklärung nicht automatisch richtig?"
+    ]
+  },
+  "practice": {
+    "task": "Beschreibe heute eine Person oder einen Raum erst als Beobachtung, dann als Schlüsse.",
+    "how": "Wähle in der Schule, im Bus oder zu Hause eine Situation. Schreibe in zwei Spalten: links nur, was du siehst und hörst, rechts drei mögliche Erklärungen. Markiere die, die du prüfen könntest, und prüfe sie (zum Beispiel durch eine freundliche Frage).",
+    "check": "Links stehen nur Tatsachen, rechts mindestens drei Erklärungen, und du hast eine davon überprüft."
+  },
+  "scenarios": [
+    {
+      "situation": "Ein Freund ist heute still und hat dir nicht auf die Nachricht geantwortet. Du denkst: Der ist sauer auf mich. Was machst du?",
+      "options": [
+        {
+          "text": "Du bist dir sicher und gehst ihm aus dem Weg.",
+          "feedback": "Du handelst auf eine ungeprüfte Vermutung."
+        },
+        {
+          "text": "Du sammelst mögliche Erklärungen (müde, Stress, Handy leer, sauer) und fragst ihn direkt, wie es ihm geht.",
+          "feedback": "Mehrere Erklärungen und eine Prüfung statt einer vorschnellen Festlegung.",
+          "best": true
+        },
+        {
+          "text": "Du fragst die anderen, ob sie auch glauben, dass er sauer ist.",
+          "feedback": "Dann sammelst du nur Bestätigung. Die direkte Frage ist besser."
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "type": "fall",
+      "title": "Der nasse Schirm",
+      "story": "Ein Kollege betritt morgens das Büro. Sein Schirm ist trocken, aber seine Schuhe sind nass bis zum Knöchel, die Hose ist an den unteren Rändern dunkel, die Haare sind trocken. Draußen ist es sonnig.",
+      "question": "Was kannst du beobachten, was kannst du schließen, und was müsstest du prüfen?",
+      "solution": "Beobachtet: nasse Schuhe und Hosenränder, trockene Haare, trockener Schirm, sonniges Wetter. Mögliche Erklärungen: Er ist durch nasses Gras oder Pfützen gelaufen (es hat nachts geregnet), er ist in eine Pfütze getreten, er hat Wasser verschüttet. Dass es heute nicht regnet, spricht gegen akuten Regen. Prüfbar: Frag ihn, wie er hergekommen ist, schau, ob die Straße noch nass ist. Festlegen solltest du dich erst nach der Prüfung."
+    }
+  ]
+}

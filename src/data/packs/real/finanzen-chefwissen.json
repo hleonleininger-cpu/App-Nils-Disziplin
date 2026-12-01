@@ -1,0 +1,244 @@
+{
+  "format": "disziplin-pack/1",
+  "id": "finanzen-chefwissen",
+  "topic": "finanzen",
+  "level": 2,
+  "title": "Chefwissen: Marge, Deckungsbeitrag, Liquidität",
+  "summary": "Ein Unternehmen lebt nicht vom Umsatz, sondern davon, was nach den Kosten übrig bleibt, und davon, dass es jederzeit zahlen kann. Marge, Deckungsbeitrag und Liquidität sind die drei Zahlen, die jeder Chef im Kopf haben sollte.",
+  "sources": [
+    {
+      "title": "Insolvenzordnung (InsO) § 17 Zahlungsunfähigkeit",
+      "url": "https://www.gesetze-im-internet.de/inso/__17.html"
+    },
+    {
+      "title": "Insolvenzordnung (InsO) § 19 Überschuldung",
+      "url": "https://www.gesetze-im-internet.de/inso/__19.html"
+    },
+    {
+      "title": "Umsatzsteuergesetz (UStG) § 12 Steuersätze",
+      "url": "https://www.gesetze-im-internet.de/ustg_1980/__12.html"
+    },
+    {
+      "title": "Gewinnmarge, Wikipedia",
+      "url": "https://de.wikipedia.org/wiki/Gewinnmarge"
+    },
+    {
+      "title": "Deckungsbeitragsrechnung, Wikipedia",
+      "url": "https://de.wikipedia.org/wiki/Deckungsbeitragsrechnung"
+    }
+  ],
+  "uncertain": [
+    "Richtwerte für Liquiditätskennzahlen, etwa 100 % beim Grad 2, sind Daumenregeln und unterscheiden sich je nach Branche.",
+    "Die Begriffe Marge, Spanne und Aufschlag werden im Alltag unterschiedlich benutzt. Lege vorher fest, worauf sich die Prozentzahl bezieht (Verkaufspreis oder Einkaufspreis)."
+  ],
+  "explain": [
+    {
+      "heading": "Umsatz ist nicht Gewinn",
+      "text": "Umsatz ist alles, was Kunden bezahlen. Gewinn ist das, was nach Abzug aller Kosten übrig bleibt. Die Gewinnmarge setzt beides ins Verhältnis: Gewinn geteilt durch Umsatz. Bei 200.000 Euro Umsatz und 10.000 Euro Gewinn sind es 5 %. Ein Laden mit viel Umsatz und winziger Marge ist anfällig, schon kleine Preissprünge oder Ausfälle drehen den Gewinn ins Minus."
+    },
+    {
+      "heading": "Aufschlag und Spanne beim Handel",
+      "text": "Du kaufst ein Produkt für 40 Euro netto ein und verkaufst es für 100 Euro netto. Der Rohgewinn beträgt 60 Euro. Bezogen auf den Verkaufspreis sind das 60 % (Handelsspanne). Bezogen auf den Einkaufspreis sind es 150 % (Kalkulationszuschlag). Beides ist richtig, nur die Bezugsgröße ist eine andere. Davon gehen noch Miete, Gehälter und Werbung ab.",
+      "uncertain": false
+    },
+    {
+      "heading": "Netto, brutto und Umsatzsteuer",
+      "text": "Preise für Endkunden sind brutto, also inklusive Umsatzsteuer. Der Regelsatz beträgt 19 %, der ermäßigte Satz 7 % (§ 12 UStG). Aus 100 Euro netto werden bei 19 % brutto 119 Euro. Umgekehrt sind 119 Euro brutto geteilt durch 1,19 wieder 100 Euro netto. Die Umsatzsteuer gehört dem Finanzamt und nicht dem Unternehmen, sie darf nicht in die Gewinnrechnung."
+    },
+    {
+      "heading": "Deckungsbeitrag und Break-even",
+      "text": "Der Deckungsbeitrag ist das, was ein verkauftes Stück zur Deckung der Fixkosten beiträgt: Preis minus variable Kosten. Variable Kosten fallen nur an, wenn du etwas verkaufst (Material, Verpackung). Fixkosten fallen immer an (Miete, Gehälter).\n\nBeispiel: Preis 25 Euro, variable Kosten 10 Euro, also 15 Euro Deckungsbeitrag pro Stück. Bei 6.000 Euro Fixkosten im Monat liegt die Gewinnschwelle (Break-even) bei 6.000 geteilt durch 15, also 400 Stück. Alles darüber ist Gewinn.",
+      "refs": [
+        "Wikipedia: Deckungsbeitragsrechnung"
+      ]
+    },
+    {
+      "heading": "Liquidität: Gewinn ist nicht Geld auf dem Konto",
+      "text": "Liquidität heißt, dass du fällige Rechnungen bezahlen kannst. Ein Unternehmen kann auf dem Papier Gewinn machen und trotzdem pleitegehen: Du lieferst heute, der Kunde zahlt erst in 60 Tagen, deine Lieferanten und Mitarbeiter wollen ihr Geld aber früher. Liquidität 1. Grades ist flüssige Mittel geteilt durch kurzfristige Verbindlichkeiten. Bei 12.000 Euro auf dem Konto und 20.000 Euro Rechnungen in den nächsten Wochen sind es 60 %.\n\nDas Gesetz nennt als Insolvenzgrund die Zahlungsunfähigkeit: Der Schuldner kann die fälligen Zahlungspflichten nicht erfüllen (§ 17 InsO). Bei juristischen Personen wie der GmbH kommt die Überschuldung dazu: Das Vermögen deckt die Schulden nicht mehr, es sei denn, die Fortführung in den nächsten zwölf Monaten ist überwiegend wahrscheinlich (§ 19 InsO).",
+      "refs": [
+        "InsO § 17",
+        "InsO § 19"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "Gewinnmarge",
+      "def": "Gewinn geteilt durch Umsatz, meist in Prozent."
+    },
+    {
+      "term": "Handelsspanne",
+      "def": "Rohgewinn geteilt durch den Verkaufspreis."
+    },
+    {
+      "term": "Kalkulationszuschlag",
+      "def": "Rohgewinn geteilt durch den Einkaufspreis."
+    },
+    {
+      "term": "Deckungsbeitrag",
+      "def": "Verkaufspreis minus variable Kosten pro Stück."
+    },
+    {
+      "term": "Fixkosten",
+      "def": "Kosten, die unabhängig von der verkauften Menge anfallen."
+    },
+    {
+      "term": "variable Kosten",
+      "def": "Kosten, die mit jedem verkauften Stück entstehen."
+    },
+    {
+      "term": "Break-even",
+      "def": "Die Absatzmenge, ab der die Fixkosten gedeckt sind und Gewinn entsteht."
+    },
+    {
+      "term": "Liquidität",
+      "def": "Die Fähigkeit, fällige Zahlungen jederzeit zu leisten."
+    },
+    {
+      "term": "Zahlungsunfähigkeit",
+      "def": "Der Schuldner kann die fälligen Zahlungspflichten nicht erfüllen (§ 17 InsO)."
+    }
+  ],
+  "flashcards": [
+    {
+      "q": "Wie berechnest du die Gewinnmarge?",
+      "a": "Gewinn geteilt durch Umsatz."
+    },
+    {
+      "q": "Wie berechnest du den Deckungsbeitrag pro Stück?",
+      "a": "Verkaufspreis minus variable Kosten."
+    },
+    {
+      "q": "Wie berechnest du die Break-even-Menge?",
+      "a": "Fixkosten geteilt durch Deckungsbeitrag pro Stück."
+    },
+    {
+      "q": "Warum kann ein Unternehmen mit Gewinn pleitegehen?",
+      "a": "Wenn das Geld nicht rechtzeitig auf dem Konto ist und fällige Rechnungen nicht bezahlt werden können (Liquiditätsproblem)."
+    },
+    {
+      "q": "Wie hoch sind die Umsatzsteuersätze in Deutschland?",
+      "a": "19 % Regelsatz und 7 % ermäßigter Satz (§ 12 UStG)."
+    },
+    {
+      "q": "Was ist Zahlungsunfähigkeit laut Gesetz?",
+      "a": "Nicht in der Lage sein, die fälligen Zahlungspflichten zu erfüllen (§ 17 InsO)."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Ein Betrieb macht 80.000 Euro Umsatz und 4.000 Euro Gewinn. Wie hoch ist die Gewinnmarge?",
+      "options": [
+        "0,5 %",
+        "50 %",
+        "20 %",
+        "5 %"
+      ],
+      "answer": 3,
+      "explain": "4.000 geteilt durch 80.000 sind 0,05, also 5 %."
+    },
+    {
+      "q": "Preis 25 Euro, variable Kosten 10 Euro, Fixkosten 6.000 Euro. Ab wie vielen Stück machst du Gewinn?",
+      "options": [
+        "240",
+        "600",
+        "400",
+        "150"
+      ],
+      "answer": 2,
+      "explain": "Der Deckungsbeitrag beträgt 15 Euro. 6.000 geteilt durch 15 sind 400 Stück."
+    },
+    {
+      "q": "Wann ist ein Schuldner nach § 17 InsO zahlungsunfähig?",
+      "options": [
+        "Wenn er Verlust gemacht hat.",
+        "Wenn er die fälligen Zahlungspflichten nicht erfüllen kann.",
+        "Wenn er Kredite aufgenommen hat.",
+        "Wenn er weniger Umsatz als im Vorjahr hat."
+      ],
+      "answer": 1,
+      "explain": "Entscheidend ist, ob die fälligen Zahlungen geleistet werden können, nicht der Gewinn."
+    },
+    {
+      "q": "Kann ein Unternehmen Gewinn machen und trotzdem zahlungsunfähig werden?",
+      "options": [
+        "Nur bei sehr kleinen Betrieben.",
+        "Nein, Gewinn schützt immer vor Zahlungsunfähigkeit.",
+        "Ja, wenn das Geld zu spät eingeht und fällige Rechnungen nicht bezahlt werden können.",
+        "Nur wenn Umsatzsteuer erhoben wird."
+      ],
+      "answer": 2,
+      "explain": "Gewinn steht in der Rechnung, Liquidität auf dem Konto. Beides ist nicht dasselbe."
+    },
+    {
+      "q": "Ein Kunde zahlt 119 Euro brutto bei 19 % Umsatzsteuer. Wie hoch ist der Nettobetrag?",
+      "options": [
+        "100,00 Euro",
+        "81,00 Euro",
+        "95,00 Euro",
+        "112,00 Euro"
+      ],
+      "answer": 0,
+      "explain": "119 geteilt durch 1,19 sind 100 Euro netto."
+    }
+  ],
+  "questions": [
+    {
+      "q": "Erkläre den Unterschied zwischen Umsatz, Gewinn und Liquidität an einem Beispiel.",
+      "keyPoints": [
+        "Umsatz",
+        "Gewinn",
+        "Kosten",
+        "Konto",
+        "fällige Rechnungen"
+      ]
+    },
+    {
+      "q": "Wie ermittelst du, wie viele Stück du verkaufen musst, um keinen Verlust zu machen?",
+      "keyPoints": [
+        "Deckungsbeitrag",
+        "Fixkosten",
+        "variable Kosten",
+        "Break-even"
+      ]
+    }
+  ],
+  "teachBack": {
+    "prompt": "Erkläre einem Freund, der einen kleinen Laden aufmachen will, in drei Minuten, worauf er bei Preis, Kosten und Zahlungsfristen achten muss.",
+    "mustInclude": [
+      "Marge",
+      "Deckungsbeitrag",
+      "Liquidität"
+    ],
+    "followUps": [
+      "Was passiert, wenn Kunden spät zahlen?",
+      "Wie ändert sich der Break-even, wenn die Miete steigt?"
+    ]
+  },
+  "practice": {
+    "task": "Rechne eine eigene Mini-Kalkulation durch.",
+    "how": "Denk dir ein Produkt aus (zum Beispiel ein Produkt aus deinem Projekt oder aus dem Laden, den du kennst). Lege Verkaufspreis netto, Einkaufspreis oder variable Kosten und monatliche Fixkosten fest. Rechne Handelsspanne, Deckungsbeitrag und Break-even aus.",
+    "check": "Du hast drei Zahlen auf Papier und kannst erklären, ab welcher Menge Gewinn entsteht."
+  },
+  "scenarios": [
+    {
+      "situation": "Du führst ein kleines Geschäft. Ein Großkunde bestellt viel, will aber erst in 90 Tagen zahlen. Deine Lieferanten wollen in 14 Tagen Geld. Was tust du?",
+      "options": [
+        {
+          "text": "Zusagen, der Umsatz ist ja gut.",
+          "feedback": "Umsatz ohne Geld auf dem Konto kann dich zahlungsunfähig machen."
+        },
+        {
+          "text": "Zahlungsziel verhandeln, Anzahlung verlangen und prüfen, ob die Liquidität bis zur Zahlung reicht, bevor du zusagst.",
+          "feedback": "Richtig. Bevor du ein großes Geschäft annimmst, rechnest du, ob das Geld für die Zwischenzeit reicht.",
+          "best": true
+        },
+        {
+          "text": "Ablehnen, große Kunden sind immer riskant.",
+          "feedback": "Vorschnelles Ablehnen kann gutes Geschäft kosten. Besser rechnen und verhandeln."
+        }
+      ]
+    }
+  ],
+  "cases": []
+}

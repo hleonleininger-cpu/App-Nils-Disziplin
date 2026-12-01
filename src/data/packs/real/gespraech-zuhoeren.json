@@ -1,0 +1,234 @@
+{
+  "format": "disziplin-pack/1",
+  "id": "gespraech-zuhoeren",
+  "topic": "gespraech",
+  "level": 1,
+  "title": "Aktiv zuhören, gute Fragen, fair verhandeln",
+  "summary": "Gute Gespräche und gute Verhandlungen beginnen mit Zuhören. Du lernst aktives Zuhören, die vier Seiten einer Nachricht und die vier Grundsätze des Harvard-Konzepts, mit denen man Einigungen findet, ohne dass einer verliert.",
+  "sources": [
+    {
+      "title": "Friedemann Schulz von Thun Institut: Das Kommunikationsquadrat (Vier-Seiten-Modell)",
+      "url": "https://www.schulz-von-thun.de/die-modelle/das-kommunikationsquadrat"
+    },
+    {
+      "title": "Aktives Zuhören, Wikipedia",
+      "url": "https://de.wikipedia.org/wiki/Aktives_Zuh%C3%B6ren"
+    },
+    {
+      "title": "Harvard-Konzept, Wikipedia",
+      "url": "https://de.wikipedia.org/wiki/Harvard-Konzept"
+    },
+    {
+      "title": "Roger Fisher, William Ury, Bruce Patton: Getting to Yes, 1981 (deutsch: Das Harvard-Konzept)"
+    },
+    {
+      "title": "Carl R. Rogers, Richard E. Farson: Active Listening, University of Chicago, Industrial Relations Center, 1957"
+    }
+  ],
+  "uncertain": [
+    "Welche Technik in welcher Situation am besten funktioniert, hängt vom Gegenüber ab. Die Techniken sind Hilfen, kein Rezept, das immer wirkt."
+  ],
+  "explain": [
+    {
+      "heading": "Aktives Zuhören",
+      "text": "Aktives Zuhören geht auf den Psychologen Carl Rogers zurück. Du hörst nicht, um zu antworten, sondern um zu verstehen. Dazu gehören: Blickkontakt, nicken, nicht unterbrechen, Handy weg. Dann gibst du wieder, was du verstanden hast (Paraphrasieren): Du meinst also, dass dir die Absprache wichtiger war als der Termin? Wenn es um Gefühle geht, benennst du sie vorsichtig: Das hat dich geärgert, kann das sein?\n\nDas Gegenüber korrigiert dich, wenn du falsch lagst. Genau dafür ist es da.",
+      "refs": [
+        "Rogers und Farson 1957",
+        "Wikipedia: Aktives Zuhören"
+      ]
+    },
+    {
+      "heading": "Offene Fragen",
+      "text": "Geschlossene Fragen lassen sich mit Ja oder Nein beantworten: Hat es dir gefallen? Offene Fragen beginnen mit Wie, Was, Wann, Wozu und laden zum Erzählen ein: Wie hast du das erlebt? Was war dabei schwierig? Mit Warum-Fragen musst du aufpassen, sie klingen schnell nach Vorwurf. Frage lieber Wozu oder Was hat dazu geführt.",
+      "uncertain": false
+    },
+    {
+      "heading": "Vier Seiten einer Nachricht",
+      "text": "Nach Friedemann Schulz von Thun hat jede Nachricht vier Seiten: den Sachinhalt (worüber ich informiere), die Selbstoffenbarung (was ich von mir zeige), die Beziehung (was ich von dir halte und wie wir zueinander stehen) und den Appell (was ich bei dir erreichen will). Der Satz Es ist grün sagt auf der Sachebene etwas über die Ampel, kann aber heißen: Fahr endlich los. Viele Streitigkeiten entstehen, weil Sender und Empfänger auf unterschiedlichen Seiten sprechen oder hören.",
+      "refs": [
+        "Schulz von Thun Institut"
+      ]
+    },
+    {
+      "heading": "Fair verhandeln: das Harvard-Konzept",
+      "text": "Das Harvard-Konzept von Fisher und Ury hat vier Grundsätze. Erstens: Menschen und Probleme getrennt behandeln, also hart in der Sache und fair zur Person bleiben. Zweitens: auf Interessen konzentrieren, nicht auf Positionen. Wer 100 Euro fordert (Position), will vielleicht nur einen Ausgleich für Mehraufwand (Interesse). Drittens: Entscheidungsmöglichkeiten entwickeln, bevor man entscheidet, damit mehr herauskommt als ein Kompromiss in der Mitte. Viertens: auf objektiven Kriterien bestehen, zum Beispiel Marktpreise oder Vergleichswerte.\n\nVor der Verhandlung überlegst du dir deine beste Alternative, falls es keine Einigung gibt (BATNA, Best Alternative to a Negotiated Agreement). Sie gibt dir Sicherheit, denn du musst nicht um jeden Preis abschließen.",
+      "refs": [
+        "Fisher, Ury, Patton: Getting to Yes",
+        "Wikipedia: Harvard-Konzept"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "Aktives Zuhören",
+      "def": "Zuhören mit dem Ziel zu verstehen, inklusive Wiedergabe und Nachfragen."
+    },
+    {
+      "term": "Paraphrasieren",
+      "def": "Das Gesagte mit eigenen Worten wiedergeben, um zu prüfen, ob man es richtig verstanden hat."
+    },
+    {
+      "term": "offene Frage",
+      "def": "Eine Frage, die sich nicht mit Ja oder Nein beantworten lässt."
+    },
+    {
+      "term": "Kommunikationsquadrat",
+      "def": "Modell von Schulz von Thun: Sachinhalt, Selbstoffenbarung, Beziehung, Appell."
+    },
+    {
+      "term": "Position",
+      "def": "Das, was jemand fordert."
+    },
+    {
+      "term": "Interesse",
+      "def": "Der Grund, warum jemand etwas will."
+    },
+    {
+      "term": "BATNA",
+      "def": "Die beste Alternative, falls die Verhandlung scheitert."
+    }
+  ],
+  "flashcards": [
+    {
+      "q": "Welche vier Seiten hat eine Nachricht nach Schulz von Thun?",
+      "a": "Sachinhalt, Selbstoffenbarung, Beziehung, Appell."
+    },
+    {
+      "q": "Was bedeutet Paraphrasieren?",
+      "a": "Wiedergeben, was du verstanden hast, in eigenen Worten."
+    },
+    {
+      "q": "Welche Frage ist offen: Hat es geschmeckt? oder Was hat dir am besten geschmeckt?",
+      "a": "Was hat dir am besten geschmeckt? Sie lässt sich nicht mit Ja oder Nein beantworten."
+    },
+    {
+      "q": "Was sind die vier Grundsätze des Harvard-Konzepts?",
+      "a": "Menschen und Probleme trennen, Interessen statt Positionen, Optionen entwickeln, objektive Kriterien."
+    },
+    {
+      "q": "Was ist der Unterschied zwischen Position und Interesse?",
+      "a": "Die Position ist, was jemand fordert. Das Interesse ist der Grund dahinter."
+    },
+    {
+      "q": "Wofür steht BATNA?",
+      "a": "Best Alternative to a Negotiated Agreement, die beste Alternative zur Einigung."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Welche Antwort ist aktives Zuhören?",
+      "options": [
+        "Du meinst also, dass dich die kurzfristige Absage geärgert hat?",
+        "Das kenne ich, bei mir war das auch so.",
+        "Du solltest einfach nicht so empfindlich sein.",
+        "Okay, und was gibt es zum Essen?"
+      ],
+      "answer": 0,
+      "explain": "Paraphrasieren gibt wieder, was du verstanden hast, und lässt dem anderen Raum zu korrigieren."
+    },
+    {
+      "q": "Welche Frage ist offen?",
+      "options": [
+        "Hat es dir gefallen?",
+        "Warst du da?",
+        "Kommst du mit?",
+        "Wie war der Tag für dich?"
+      ],
+      "answer": 3,
+      "explain": "Eine Wie-Frage lässt sich nicht mit Ja oder Nein beantworten."
+    },
+    {
+      "q": "Ein Mitschüler sagt: Du bist heute wieder spät. Welche Seite ist dabei wahrscheinlich die wichtigste?",
+      "options": [
+        "Nur der Sachinhalt, er nennt die Uhrzeit.",
+        "Die Beziehungsseite und der Appell, er ärgert sich und will, dass du pünktlicher bist.",
+        "Keine, es ist reine Information.",
+        "Die Selbstoffenbarung, er will mir sagen, dass er Hunger hat."
+      ],
+      "answer": 1,
+      "explain": "Hinter dem Sachinhalt stecken oft Beziehung und Appell."
+    },
+    {
+      "q": "Du verhandelst mit einem Kunden. Er will 20 % Rabatt (Position). Was fragst du zuerst?",
+      "options": [
+        "Was ist dir an diesem Rabatt wichtig, worum geht es dir dabei?",
+        "Dann kriegst du 0 %.",
+        "Dann machen wir 10 %, in der Mitte.",
+        "Dann gehe ich eben zur Konkurrenz."
+      ],
+      "answer": 0,
+      "explain": "Nach dem Interesse zu fragen öffnet Lösungen, die nicht nur im Prozentsatz liegen, zum Beispiel Zahlungsziel oder Menge."
+    },
+    {
+      "q": "Wozu dient die BATNA?",
+      "options": [
+        "Zum Gewinnen um jeden Preis.",
+        "Sie ersetzt die Verhandlung.",
+        "Um den anderen unter Druck zu setzen.",
+        "Um zu wissen, was du tust, falls es zu keiner Einigung kommt, und dadurch sicherer zu verhandeln."
+      ],
+      "answer": 3,
+      "explain": "Die beste Alternative zeigt dir, ab wann ein Angebot schlechter ist als Nichteinigung."
+    }
+  ],
+  "questions": [
+    {
+      "q": "Wie gehst du vor, wenn du in einem Gespräch wirklich verstehen willst, was jemand meint?",
+      "keyPoints": [
+        "zuhören",
+        "nicht unterbrechen",
+        "paraphrasieren",
+        "offene Fragen",
+        "nachfragen"
+      ]
+    },
+    {
+      "q": "Erkläre den Unterschied zwischen Positionen und Interessen an einem Beispiel.",
+      "keyPoints": [
+        "Position",
+        "Interesse",
+        "Grund dahinter",
+        "Lösungen",
+        "Beispiel"
+      ]
+    }
+  ],
+  "teachBack": {
+    "prompt": "Erkläre einem Freund in drei Minuten, wie man zuhört, ohne nur auf die eigene Antwort zu warten, und wie man bei Meinungsverschiedenheiten zu einer fairen Einigung kommt.",
+    "mustInclude": [
+      "Paraphrasieren",
+      "offene Frage",
+      "Interesse"
+    ],
+    "followUps": [
+      "Wann ist eine Warum-Frage ungünstig?",
+      "Warum lohnt es sich, eine BATNA zu kennen?"
+    ]
+  },
+  "practice": {
+    "task": "Führe heute ein Gespräch mit mindestens drei offenen Fragen und einer Paraphrase.",
+    "how": "Such dir jemanden (Familie, Mitschüler, Teamkollege) und frag nach etwas, das die Person beschäftigt. Stelle mindestens drei offene Fragen. Fasse an einer Stelle mit eigenen Worten zusammen: Du meinst also, dass ...",
+    "check": "Die Person hat mehr erzählt als sonst, und du hast mindestens einmal gehört: Ja, genau, oder eine Korrektur bekommen."
+  },
+  "scenarios": [
+    {
+      "situation": "Dein Teamkollege kommt wütend an und sagt: Immer machst du die Absprachen kaputt! Wie reagierst du?",
+      "options": [
+        {
+          "text": "Das stimmt gar nicht, du bist doch selbst ständig zu spät.",
+          "feedback": "Das ist ein Gegenangriff und verschärft den Streit."
+        },
+        {
+          "text": "Ich merke, dass dich das richtig ärgert. Kannst du mir an einem Beispiel sagen, was genau schiefgelaufen ist?",
+          "feedback": "Du nimmst das Gefühl ernst und fragst offen nach dem Sachverhalt.",
+          "best": true
+        },
+        {
+          "text": "Du beruhigst dich jetzt erst mal.",
+          "feedback": "Das klingt wie ein Befehl und stellt den anderen nicht ernst."
+        }
+      ]
+    }
+  ],
+  "cases": []
+}

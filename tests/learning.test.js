@@ -237,13 +237,13 @@ describe('Import: Quellen, unsicher, Praxisaufgabe', () => {
 import { PROMPT_TEMPLATE } from '../src/data/texts.js';
 import { PACK_SPEC } from '../src/engine/importer.js';
 describe('Neue Themen und Auftrag', () => {
-  it('vier neue Themen mit Platzhalter-Paketen und Praxisaufgabe', () => {
+  it('vier neue Themen mit echten Paketen und Praxisaufgabe', () => {
     for (const id of ['gentleman', 'rhetorik', 'selbstorganisation', 'kleidung']) {
       expect(DEFAULT_TOPICS.find((t) => t.id === id), id).toBeDefined();
       const ps = packsFor(id, BUILTIN_PACKS);
       expect(ps.length, id).toBeGreaterThan(0);
       for (const p of ps) {
-        expect(p.placeholder).toBe(true);
+        expect(p.placeholder).toBe(false);
         expect(p.practice?.task, p.id).toBeTruthy();
         expect(p.flashcards.length).toBeGreaterThanOrEqual(3);
         expect(p.quiz.length).toBeGreaterThanOrEqual(2);
