@@ -5,7 +5,7 @@ import * as disc from '../engine/discipline.js';
 import { VATERUNSER } from '../data/texts.js';
 import { todayStr, nowMin } from '../lib/clock.js';
 import { addDays, fmt, niceDate } from '../lib/dates.js';
-import { esc, copyText } from '../lib/util.js';
+import { esc, copyText, nameOf } from '../lib/util.js';
 import { runItems } from './itemrunner.js';
 import { icon } from './icons.js';
 import { ring } from './components.js';
@@ -54,7 +54,7 @@ function show() {
     const st = A.statsFor(date);
     const left = A.leftoverPreview(date);
     root.innerHTML = `<div class="row sp"><a class="back" href="#/heute">‹</a><small>${niceDate(date)}</small></div>${progress()}
-    <div class="big-msg"><div class="cap">Abendcheck</div><h2 style="font-size:26px;margin-top:4px">Rückblick, ${esc(S.name)}</h2></div>
+    <div class="big-msg"><div class="cap">Abendcheck</div><h2 style="font-size:26px;margin-top:4px">${nameOf(S) ? `Rückblick, ${esc(nameOf(S))}` : 'Rückblick'}</h2></div>
     <div class="card"><div class="row"><div>${ring(st.frac, { size: 86, stroke: 9, label: Math.round(st.frac * 100) + '%', sub: 'Ziele' })}</div><div class="grow"><b>${Math.round(st.learnMin)} Min gelernt</b><br><small>${st.goals.filter((g) => g.frac >= 1).length} von ${st.goals.length} Zielen erreicht · +${D.points || 0} Punkte heute</small></div></div>
       ${st.goals.map((g) => `<div class="list-item">${icon(g.icon, 20)}<div class="grow"><b>${g.label}</b></div><small>${g.text}</small>${g.frac >= 1 ? icon('check', 18) : ''}</div>`).join('')}</div>
     ${left.length ? `<div class="card tight"><b>Bleibt liegen</b><p class="muted">${left.map((l) => `${l.kind === 'learn' ? 'Lernen' : l.kind === 'read' ? 'Lesen' : l.kind === 'sd' ? 'Selbstverteidigung' : 'Sport'} (${l.min} Min)`).join(', ')}. Das wird auf die nächsten Tage verteilt.</p></div>` : '<div class="card tight ok">Nichts bleibt liegen.</div>'}
@@ -93,7 +93,7 @@ function show() {
     }
     const tomorrow = A.topicFor(addDays(date, 1));
     const book = A.currentBook();
-    root.innerHTML = `<div class="big-msg" style="margin-top:20px"><div class="big-ic">${icon('moon', 30)}</div><h2>Feierabend, ${esc(S.name)}.</h2><p>Handy aus. <b>Jetzt lesen.</b></p>${book ? `<p class="muted">${esc(book.title)} · Seite ${book.page || 0}</p>` : ''}</div>
+    root.innerHTML = `<div class="big-msg" style="margin-top:20px"><div class="big-ic">${icon('moon', 30)}</div><h2>Feierabend${nameOf(S) ? `, ${esc(nameOf(S))}` : ''}.</h2><p>Handy aus. <b>Jetzt lesen.</b></p>${book ? `<p class="muted">${esc(book.title)} · Seite ${book.page || 0}</p>` : ''}</div>
     <div class="card"><b>Morgen: ${tomorrow ? esc(tomorrow.name) : ''}</b><p class="muted" style="margin:6px 0">Willst du, dass Claude das Thema vorab recherchiert? Auftrag kopieren und in Claude Code einfügen.</p><div class="btns"><button class="btn" data-act="l-copy" data-topic="${esc(tomorrow?.id || '')}">${icon('clip', 16)} Auftrag kopieren</button><a class="btn" href="#/import">${icon('download', 16)} Importieren</a></div></div>
     <div class="btns"><a class="btn" href="#/heute">Zurück zu Heute</a></div>
     <p class="muted" style="text-align:center;margin-top:10px;font-size:12px">Das Lesen ist nur eine Erinnerung, kein Pflichtfeld.</p>`;

@@ -1,0 +1,252 @@
+{
+  "format": "disziplin-pack/1",
+  "id": "selbstverteidigung-deeskalation",
+  "topic": "selbstverteidigung",
+  "level": 1,
+  "title": "Distanz, Stand, Deeskalation, Notwehr",
+  "summary": "Die beste Selbstverteidigung ist, gar nicht erst in einen Kampf zu geraten: Abstand halten, ruhig bleiben, weggehen, Hilfe holen. Wenn es nicht vermeidbar ist, erlaubt das Gesetz die Verteidigung, die erforderlich ist, um einen gegenwärtigen rechtswidrigen Angriff abzuwehren. Das ist kein Freibrief und keine Rechtsberatung.",
+  "sources": [
+    {
+      "title": "Strafgesetzbuch (StGB) § 32 Notwehr",
+      "url": "https://www.gesetze-im-internet.de/stgb/__32.html"
+    },
+    {
+      "title": "Strafgesetzbuch (StGB) § 33 Überschreitung der Notwehr",
+      "url": "https://www.gesetze-im-internet.de/stgb/__33.html"
+    },
+    {
+      "title": "Polizeiliche Kriminalprävention: Zivilcourage",
+      "url": "https://www.polizei-beratung.de/themen-und-tipps/zivilcourage/"
+    },
+    {
+      "title": "Notwehr (Deutschland), Wikipedia (Überblick zu Erforderlichkeit und Grenzen)",
+      "url": "https://de.wikipedia.org/wiki/Notwehr_(Deutschland)"
+    },
+    {
+      "title": "Deeskalation, Wikipedia",
+      "url": "https://de.wikipedia.org/wiki/Deeskalation"
+    }
+  ],
+  "uncertain": [
+    "Die Verhaltenshinweise zur Deeskalation und zur Hilfe für andere fassen verbreitete Empfehlungen der Kriminalprävention zusammen. Den genauen Wortlaut der Seite der Polizei konnte ich nicht abrufen.",
+    "Wie die Gerichte Erforderlichkeit und Grenzen der Notwehr im Einzelfall beurteilen (zum Beispiel bei Provokation oder starkem Missverhältnis), hängt vom Fall ab. Das Paket erklärt nur den Grundgedanken. Für einen echten Fall brauchst du Rechtsrat."
+  ],
+  "explain": [
+    {
+      "heading": "Vermeiden schlägt kämpfen",
+      "text": "Konflikte gehen selten gut aus, auch für den Gewinner nicht: Verletzungen, Strafanzeige, Ärger in der Schule. Deshalb gilt die Reihenfolge: erkennen, Abstand halten, ruhig bleiben, weggehen, Hilfe holen. Körperliche Verteidigung ist der letzte Schritt, nicht der erste. Gehe abends belebte, beleuchtete Wege, sei mit dem Handy nicht abgelenkt und höre nicht mit Kopfhörern auf voller Lautstärke."
+    },
+    {
+      "heading": "Distanz und Stand",
+      "text": "Halte mindestens eine Armlänge Abstand. Das gibt dir Zeit zu reagieren. Stelle dich schulterbreit hin, ein Fuß leicht vor dem anderen, Knie locker, Gewicht auf den Ballen. Die Hände bleiben sichtbar auf Brusthöhe, offen und nicht zur Faust geballt. Sie wirken beschwichtigend und sind gleichzeitig bereit zum Schutz des Gesichts. Der Stand verhindert, dass du leicht umgeschubst wirst."
+    },
+    {
+      "heading": "Deeskalation mit Worten",
+      "text": "Sprich ruhig, klar und etwas tiefer, nicht schreiend. Nimm Tempo raus. Sage kurze Sätze: Ich will keinen Streit. Lass uns das klären. Ich gehe jetzt. Vermeide Beleidigungen, Drohungen und Sprüche vor Publikum, denn wer sein Gesicht vor anderen verlieren würde, eskaliert eher. Gib dem Gegenüber einen Ausweg, zum Beispiel: Du hast recht, ich verstehe, dass dich das geärgert hat. Beobachte Fluchtwege und zieh dich zurück, sobald es geht.",
+      "refs": [
+        "Wikipedia: Deeskalation"
+      ],
+      "uncertain": true
+    },
+    {
+      "heading": "Notwehr nach § 32 StGB",
+      "text": "§ 32 StGB lautet in Absatz 1: Wer eine Tat begeht, die durch Notwehr geboten ist, handelt nicht rechtswidrig. Absatz 2: Notwehr ist die Verteidigung, die erforderlich ist, um einen gegenwärtigen rechtswidrigen Angriff von sich oder einem anderen abzuwenden. Daraus ergeben sich die Bausteine.\n\nAngriff: Eine Bedrohung durch menschliches Verhalten, zum Beispiel ein Schlag. Gegenwärtig: Der Angriff steht unmittelbar bevor, läuft gerade oder dauert noch an. Wer dich gestern geschlagen hat, greift heute nicht gegenwärtig an. Rechtswidrig: Der Angriff ist nicht erlaubt. Erforderlich: Die Verteidigung muss geeignet sein und das mildeste gleich wirksame Mittel, also nicht mehr Gewalt als nötig. Auch fremde Hilfe (Nothilfe) ist erfasst: Das Gesetz sagt von sich oder einem anderen.\n\nNach dem Ende des Angriffs endet auch das Recht zur Verteidigung. Was danach passiert, ist Rache und kann strafbar sein.",
+      "refs": [
+        "StGB § 32"
+      ]
+    },
+    {
+      "heading": "Wenn man es übertreibt: § 33 StGB",
+      "text": "Überschreitet der Täter die Grenzen der Notwehr aus Verwirrung, Furcht oder Schrecken, so wird er nicht bestraft (§ 33 StGB). Das gilt für echte Schreckmomente, nicht für Wut oder Rache. Wie das im Einzelfall beurteilt wird, entscheidet das Gericht. Wichtig für dich: Auch erlaubte Verteidigung sollte so kurz und so maßvoll wie möglich sein, danach weg, Hilfe rufen (Polizei: 110) und dich als Zeuge zur Verfügung halten.",
+      "refs": [
+        "StGB § 33"
+      ],
+      "uncertain": true
+    },
+    {
+      "heading": "Anderen helfen, ohne dich zu gefährden",
+      "text": "Wenn jemand anderes angegriffen wird, hilfst du am besten so: Ruf 110, sprich andere Passanten direkt an (Sie da, helfen Sie mir, rufen Sie die Polizei), halte Abstand zum Täter, rede laut und beruhigend, präge dir Aussehen, Kleidung und Fluchtrichtung ein und kümmere dich um das Opfer. Bring dich nicht selbst in Gefahr.",
+      "refs": [
+        "Polizeiliche Kriminalprävention: Zivilcourage"
+      ],
+      "uncertain": true
+    }
+  ],
+  "terms": [
+    {
+      "term": "Deeskalation",
+      "def": "Eine Situation beruhigen statt anheizen."
+    },
+    {
+      "term": "Distanz",
+      "def": "Abstand zum Gegenüber, der Reaktionszeit gibt."
+    },
+    {
+      "term": "Notwehr",
+      "def": "Erforderliche Verteidigung gegen einen gegenwärtigen rechtswidrigen Angriff (§ 32 StGB)."
+    },
+    {
+      "term": "gegenwärtig",
+      "def": "Unmittelbar bevorstehend, gerade stattfindend oder noch andauernd."
+    },
+    {
+      "term": "Erforderlichkeit",
+      "def": "Das mildeste gleich wirksame Mittel zur Abwehr."
+    },
+    {
+      "term": "Nothilfe",
+      "def": "Notwehr zugunsten eines anderen."
+    },
+    {
+      "term": "Notwehrüberschreitung",
+      "def": "Zu weit gehende Verteidigung aus Verwirrung, Furcht oder Schrecken, die nicht bestraft wird (§ 33 StGB)."
+    },
+    {
+      "term": "Zivilcourage",
+      "def": "Mut, anderen in einer Notlage zu helfen, ohne sich selbst unnötig zu gefährden."
+    }
+  ],
+  "flashcards": [
+    {
+      "q": "Was ist die erste Wahl in einer Konfrontation?",
+      "a": "Vermeiden, deeskalieren, weggehen."
+    },
+    {
+      "q": "Welchen Abstand hältst du mindestens?",
+      "a": "Mindestens eine Armlänge."
+    },
+    {
+      "q": "Wie lautet die Definition von Notwehr in § 32 Abs. 2 StGB?",
+      "a": "Die Verteidigung, die erforderlich ist, um einen gegenwärtigen rechtswidrigen Angriff von sich oder einem anderen abzuwenden."
+    },
+    {
+      "q": "Was bedeutet gegenwärtiger Angriff?",
+      "a": "Er steht unmittelbar bevor, läuft gerade oder dauert noch an."
+    },
+    {
+      "q": "Was sagt § 33 StGB?",
+      "a": "Wer die Grenzen der Notwehr aus Verwirrung, Furcht oder Schrecken überschreitet, wird nicht bestraft."
+    },
+    {
+      "q": "Welche Nummer wählst du bei einem Angriff?",
+      "a": "110 (Polizei)."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Jemand pöbelt dich an, ist aber noch drei Meter entfernt. Was ist am besten?",
+      "options": [
+        "Zuerst zuschlagen",
+        "Zurückpöbeln",
+        "Abstand halten, ruhig sprechen, einen Weg suchen und weggehen",
+        "Stehen bleiben und anstarren"
+      ],
+      "answer": 2,
+      "explain": "Deeskalation und Rückzug gehen immer vor."
+    },
+    {
+      "q": "Welche Bedingung gehört zur Notwehr nach § 32 StGB?",
+      "options": [
+        "Eine Beleidigung von gestern",
+        "Ein gegenwärtiger rechtswidriger Angriff",
+        "Wut auf den anderen",
+        "Zuschauer in der Nähe"
+      ],
+      "answer": 1,
+      "explain": "Der Angriff muss gegenwärtig und rechtswidrig sein."
+    },
+    {
+      "q": "Ein Mitschüler hat dich gestern geschlagen und sitzt heute neben dir. Darfst du dich nach § 32 StGB jetzt wehren, indem du zurückschlägst?",
+      "options": [
+        "Ja, er hat angefangen.",
+        "Ja, wenn andere zusehen.",
+        "Nein, der Angriff ist nicht mehr gegenwärtig, das wäre Rache.",
+        "Ja, aber nur zweimal."
+      ],
+      "answer": 2,
+      "explain": "Notwehr setzt einen gegenwärtigen Angriff voraus. Danach wäre es Rache."
+    },
+    {
+      "q": "Was bedeutet Erforderlichkeit?",
+      "options": [
+        "Das mildeste gleich wirksame Mittel",
+        "So viel Gewalt wie möglich",
+        "Möglichst schnell eine Waffe holen",
+        "Erst abwarten, bis man getroffen wurde"
+      ],
+      "answer": 0,
+      "explain": "Nur die Verteidigung, die zur Abwehr nötig ist, ist erlaubt."
+    },
+    {
+      "q": "Du siehst, wie jemand an der Haltestelle angegriffen wird. Was ist die beste Reaktion?",
+      "options": [
+        "Wegschauen",
+        "Ein Video drehen und weitergehen",
+        "Dich mit dem Angreifer prügeln",
+        "110 rufen, andere ansprechen, Abstand halten und dich nicht selbst in Gefahr bringen"
+      ],
+      "answer": 3,
+      "explain": "Hilfe holen, andere einbeziehen und sich nicht selbst gefährden ist die sichere Form der Zivilcourage."
+    }
+  ],
+  "questions": [
+    {
+      "q": "Welche Schritte gehst du in einer bedrohlichen Situation, bevor es zu Körperkontakt kommt?",
+      "keyPoints": [
+        "Abstand",
+        "ruhige Stimme",
+        "Hände sichtbar",
+        "Fluchtweg",
+        "Hilfe holen"
+      ]
+    },
+    {
+      "q": "Was bedeutet gegenwärtig und erforderlich bei der Notwehr?",
+      "keyPoints": [
+        "gegenwärtig",
+        "Angriff läuft",
+        "mildestes Mittel",
+        "Rache",
+        "§ 32"
+      ]
+    }
+  ],
+  "teachBack": {
+    "prompt": "Erkläre einem Freund in drei Minuten, wie man brenzlige Situationen entschärft und was Notwehr rechtlich bedeutet.",
+    "mustInclude": [
+      "Deeskalation",
+      "Distanz",
+      "Notwehr"
+    ],
+    "followUps": [
+      "Wann endet das Recht auf Notwehr?",
+      "Was ist der Unterschied zwischen Notwehr und Rache?"
+    ]
+  },
+  "practice": {
+    "task": "Übe Stand, Abstand und einen ruhigen Satz vor dem Spiegel.",
+    "how": "Drei Minuten: schulterbreiter Stand, Hände sichtbar auf Brusthöhe, ein Satz mit fester Stimme: Stopp, ich will keinen Streit. Wiederhole mit unterschiedlicher Lautstärke und achte auf einen ruhigen Atem.",
+    "check": "Du stehst stabil, die Hände sind offen und sichtbar, der Satz klingt klar und laut genug, ohne zu schreien."
+  },
+  "scenarios": [
+    {
+      "situation": "Du gehst abends an einer Gruppe vorbei, einer ruft dir etwas Aggressives hinterher.",
+      "options": [
+        {
+          "text": "Umdrehen und zurückschreien.",
+          "feedback": "Das heizt an und bringt dich in Gefahr."
+        },
+        {
+          "text": "Weitergehen, Abstand halten, eine belebte Straße wählen, notfalls 110 rufen.",
+          "feedback": "Vermeiden und Distanz sind die beste Verteidigung.",
+          "best": true
+        },
+        {
+          "text": "Hingehen und klären.",
+          "feedback": "Riskant und ohne Nutzen. Es gibt nichts zu gewinnen."
+        }
+      ]
+    }
+  ],
+  "cases": []
+}

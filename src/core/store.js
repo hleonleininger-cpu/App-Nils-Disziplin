@@ -3,37 +3,129 @@
 import { DEFAULT_SETTINGS, DEFAULT_META, DEFAULT_LEARN } from './defaults.js';
 import { DEFAULT_TIMETABLE } from '../data/timetable.js';
 import { clone } from '../lib/util.js';
+import { reportError } from '../lib/errlog.js';
 
-const LS = 'disziplin.v1';
+import { isSimulated } from '../lib/clock.js';
+
+// Echte Daten liegen unter disziplin.v1. Während einer Simulation (Test-Uhr) arbeitet die App in einer
+// getrennten Kopie (Sandbox), damit simulierte Tage nie in die echten Daten oder in die Cloud gelangen.
+export const REAL_KEY = 'disziplin.v1';
+export const SANDBOX_KEY = 'disziplin.sandbox.v1';
+const LS = isSimulated() ? SANDBOX_KEY : REAL_KEY;
+export const inSandbox = () => LS === SANDBOX_KEY;
 let data = {}; // key -> { v, u }
 let dirty = new Set();
 let lastPull = 0;
 const subs = new Set();
 let saveTimer = null;
+let saveFailed = false;
 
-function load() {
-  try {
-    const j = JSON.parse(localStorage.getItem(LS) || 'null');
-    if (j) {
-      data = j.data || {};
-      dirty = new Set(j.dirty || []);
-      lastPull = j.lastPull || 0;
-    }
-  } catch {}
+function readStored() {
+  const j = JSON.parse(localStorage.getItem(LS) || 'null');
+  return j ? { data: j.data || {}, dirty: new Set(j.dirty || []), lastPull: j.lastPull || 0 } : null;
 }
+function load() {
+  if (typeof localStorage === 'undefined') return; // z. B. in Tests ohne Browser
+  try {
+    if (LS === SANDBOX_KEY && localStorage.getItem(SANDBOX_KEY) == null) {
+      // Sandbox beginnt als Kopie der echten Daten, ohne ungesyncte Markierungen
+      const real = JSON.parse(localStorage.getItem(REAL_KEY) || 'null');
+      localStorage.setItem(SANDBOX_KEY, JSON.stringify({ data: real?.data || {}, dirty: [], lastPull: real?.lastPull || 0 }));
+    }
+    const j = readStored();
+    if (j) {
+      data = j.data;
+      dirty = j.dirty;
+      lastPull = j.lastPull;
+    }
+  } catch (e) {
+    reportError('Gespeicherte Daten konnten nicht gelesen werden', e);
+  }
+}
+
+/**
+ * Führt einen fremden Stand (anderer Tab) mit dem eigenen zusammen, pro Schlüssel nach Zeitstempel.
+ * Gewinnt der fremde Eintrag, übernehmen wir auch dessen "ungesynct"-Markierung.
+ * Rückgabe: Liste der Schlüssel, die sich bei uns geändert haben.
+ */
+export function mergeStored(other) {
+  const changed = [];
+  if (!other) return changed;
+  for (const [k, e] of Object.entries(other.data)) {
+    const cur = data[k];
+    if (!cur || (e && e.u > cur.u)) {
+      data[k] = e;
+      if (other.dirty.has(k)) dirty.add(k);
+      else dirty.delete(k);
+      changed.push(k);
+    }
+  }
+  lastPull = Math.max(lastPull, other.lastPull || 0);
+  return changed;
+}
+
 function persist() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(flush, 150);
 }
+
+/** Schreibt den Stand, vorher wird mit dem aktuellen Speicher zusammengeführt (nie blind überschreiben). */
 export function flush() {
+  clearTimeout(saveTimer);
+  if (typeof localStorage === 'undefined') return;
+  let changed = [];
+  try {
+    changed = mergeStored(readStored());
+  } catch (e) {
+    reportError('Gespeicherte Daten konnten nicht gelesen werden', e);
+  }
   try {
     localStorage.setItem(LS, JSON.stringify({ data, dirty: [...dirty], lastPull }));
+    saveFailed = false;
   } catch (e) {
-    console.warn('Speichern fehlgeschlagen', e);
+    saveFailed = true;
+    reportError('Speichern fehlgeschlagen', e, { visible: true });
   }
+  if (changed.length) notify('*');
 }
 load();
-if (typeof window !== 'undefined') window.addEventListener('pagehide', flush);
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', flush);
+  // Ein anderer Tab hat gespeichert: dessen neuere Einträge übernehmen.
+  window.addEventListener('storage', (ev) => {
+    if (ev.key !== LS || !ev.newValue) return;
+    try {
+      const j = JSON.parse(ev.newValue);
+      const changed = mergeStored({ data: j.data || {}, dirty: new Set(j.dirty || []), lastPull: j.lastPull || 0 });
+      if (changed.length) notify('*');
+    } catch (e) {
+      reportError('Stand aus anderem Tab nicht lesbar', e);
+    }
+  });
+}
+// Abweichung der Geräteuhr zur Serverzeit (ms). Wird beim Sync bestimmt und auf neue Zeitstempel angewendet,
+// damit eine falsch gehende Uhr keine neueren Daten überschreibt.
+const SKEW = 'disziplin.skew';
+let skew = 0;
+try {
+  skew = Number(localStorage.getItem(SKEW)) || 0;
+} catch {
+  skew = 0;
+}
+export const getSkew = () => skew;
+export function setSkew(ms) {
+  skew = Math.abs(ms) < 2000 ? 0 : Math.round(ms); // kleine Abweichungen sind Messrauschen
+  if (typeof localStorage === 'undefined') return;
+  try {
+    if (skew) localStorage.setItem(SKEW, String(skew));
+    else localStorage.removeItem(SKEW);
+  } catch (e) {
+    reportError('Uhr-Abweichung konnte nicht gespeichert werden', e);
+  }
+}
+export const stampNow = () => Date.now() + skew;
+
+export const lastSaveFailed = () => saveFailed;
 
 export function onChange(fn) {
   subs.add(fn);
@@ -58,13 +150,13 @@ export function has(key) {
   return !!data[key] && data[key].v != null;
 }
 export function set(key, v, opts = {}) {
-  data[key] = { v: clone(v), u: opts.u ?? Date.now() };
+  data[key] = { v: clone(v), u: opts.u ?? stampNow() };
   if (!opts.fromRemote) dirty.add(key);
   persist();
   if (!opts.silent) notify(key);
 }
 export function remove(key) {
-  data[key] = { v: null, u: Date.now() };
+  data[key] = { v: null, u: stampNow() };
   dirty.add(key);
   persist();
   notify(key);

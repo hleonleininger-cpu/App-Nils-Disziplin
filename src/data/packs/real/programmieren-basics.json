@@ -1,0 +1,239 @@
+{
+  "format": "disziplin-pack/1",
+  "id": "programmieren-basics",
+  "topic": "programmieren",
+  "level": 1,
+  "title": "Variablen, Bedingungen, Schleifen, Funktionen",
+  "summary": "Fast jedes Programm besteht aus denselben Bausteinen: Werte merken (Variablen), Entscheidungen treffen (Bedingungen), etwas wiederholen (Schleifen) und Code bündeln (Funktionen). Die Beispiele sind in Python, die Ideen gelten in jeder Sprache.",
+  "sources": [
+    {
+      "title": "Python-Dokumentation: Tutorial, Eine informelle Einführung (Zahlen, Text, Listen)",
+      "url": "https://docs.python.org/3/tutorial/introduction.html"
+    },
+    {
+      "title": "Python-Dokumentation: Tutorial, Mehr zu Kontrollfluss (if, for, range, Funktionen)",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html"
+    },
+    {
+      "title": "Python-Dokumentation: Tutorial, Datenstrukturen (Listen)",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html"
+    },
+    {
+      "title": "MDN Web Docs (Deutsch): Variablen in JavaScript",
+      "url": "https://developer.mozilla.org/de/docs/Learn_web_development/Core/Scripting/Variables"
+    }
+  ],
+  "uncertain": [],
+  "explain": [
+    {
+      "heading": "Variablen: Werte benennen",
+      "text": "Eine Variable ist ein Name für einen Wert. In Python schreibst du name = 'Nils' oder punkte = 10. Mit punkte = punkte + 5 rechnest du mit dem alten Wert und speicherst das Ergebnis unter demselben Namen, danach ist punkte 15. Wichtige Typen sind ganze Zahlen (int), Kommazahlen (float), Text (str) und Wahrheitswerte (bool, also True oder False).",
+      "refs": [
+        "Python-Tutorial: Informelle Einführung"
+      ]
+    },
+    {
+      "heading": "Bedingungen: if und else",
+      "text": "Mit if prüft ein Programm eine Aussage und führt Code nur aus, wenn sie stimmt:\n\nif alter >= 18:\n    print('volljährig')\nelse:\n    print('minderjährig')\n\nIn Python gehört die Einrückung zum Code. Vergleiche sind == (gleich), != (ungleich), <, >, <= und >=. Ein einzelnes = ist keine Prüfung, sondern eine Zuweisung.",
+      "refs": [
+        "Python-Tutorial: if-Anweisungen"
+      ]
+    },
+    {
+      "heading": "Schleifen: Wiederholen statt Kopieren",
+      "text": "Mit for wiederholst du Code für jedes Element oder eine feste Anzahl:\n\nfor i in range(3):\n    print(i)\n\nDas gibt 0, 1 und 2 aus, denn range(3) fängt bei 0 an und hört vor der 3 auf. Eine while-Schleife läuft, solange eine Bedingung stimmt:\n\nzahl = 1\nwhile zahl < 100:\n    zahl = zahl * 2\n\nÄndert sich in einer while-Schleife nie etwas an der Bedingung, läuft sie endlos.",
+      "refs": [
+        "Python-Tutorial: for und range"
+      ]
+    },
+    {
+      "heading": "Funktionen: Code mit Namen",
+      "text": "Eine Funktion bündelt Code, den du mehrfach brauchst. Sie nimmt Parameter entgegen und gibt mit return ein Ergebnis zurück:\n\ndef quadrat(n):\n    return n * n\n\nquadrat(4) ergibt dann 16. Ohne return gibt eine Funktion in Python None zurück, also nichts Brauchbares. Funktionen machen Programme kürzer, lesbarer und leichter zu testen.",
+      "refs": [
+        "Python-Tutorial: Funktionen definieren"
+      ]
+    },
+    {
+      "heading": "Listen und Fehler suchen",
+      "text": "Eine Liste speichert mehrere Werte: zahlen = [4, 8, 15]. Gezählt wird ab 0, zahlen[0] ist also 4 und zahlen[2] ist 15. Mit len(zahlen) bekommst du die Länge, mit zahlen.append(16) hängst du etwas an.\n\nFehler (Bugs) gehören dazu. Lies die Fehlermeldung von unten nach oben: Die letzte Zeile sagt, was schiefging, die Zeile darüber, wo. Prüfe Annahmen mit print() oder einem kleinen Test und ändere immer nur eine Sache auf einmal."
+    }
+  ],
+  "terms": [
+    {
+      "term": "Variable",
+      "def": "Ein Name für einen gespeicherten Wert."
+    },
+    {
+      "term": "Bedingung",
+      "def": "Eine Aussage, die wahr oder falsch ist und den Ablauf steuert."
+    },
+    {
+      "term": "Schleife",
+      "def": "Anweisung, einen Codeblock mehrfach auszuführen."
+    },
+    {
+      "term": "Funktion",
+      "def": "Ein benannter Codeblock, den man mit Parametern aufrufen kann."
+    },
+    {
+      "term": "Parameter",
+      "def": "Wert, den du einer Funktion beim Aufruf übergibst."
+    },
+    {
+      "term": "Rückgabewert",
+      "def": "Das Ergebnis, das eine Funktion mit return liefert."
+    },
+    {
+      "term": "Liste",
+      "def": "Geordnete Sammlung von Werten. Der erste Index ist 0."
+    },
+    {
+      "term": "Bug",
+      "def": "Ein Fehler im Programm."
+    }
+  ],
+  "flashcards": [
+    {
+      "q": "Was gibt for i in range(3): print(i) aus?",
+      "a": "0, 1 und 2."
+    },
+    {
+      "q": "Was ist der Unterschied zwischen = und == in Python?",
+      "a": "= weist einen Wert zu, == vergleicht zwei Werte."
+    },
+    {
+      "q": "Wie lautet der Index des ersten Elements einer Liste?",
+      "a": "0."
+    },
+    {
+      "q": "Wann läuft eine while-Schleife endlos?",
+      "a": "Wenn die Bedingung nie falsch wird, zum Beispiel weil sich die Variable darin nicht ändert."
+    },
+    {
+      "q": "Was liefert eine Python-Funktion ohne return zurück?",
+      "a": "None."
+    },
+    {
+      "q": "Wie liest du eine Python-Fehlermeldung am besten?",
+      "a": "Die letzte Zeile zeigt die Art des Fehlers, die Zeilen darüber zeigen, wo er auftrat."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Welche Ausgabe erzeugt: for i in range(3): print(i)?",
+      "options": [
+        "3 2 1",
+        "1 2 3",
+        "0 1 2 3",
+        "0 1 2"
+      ],
+      "answer": 3,
+      "explain": "range(3) beginnt bei 0 und endet vor 3."
+    },
+    {
+      "q": "x = 5, danach x = x + 2. Welchen Wert hat x?",
+      "options": [
+        "5",
+        "2",
+        "7",
+        "52"
+      ],
+      "answer": 2,
+      "explain": "Rechts wird mit dem alten Wert gerechnet: 5 + 2 = 7. Das Ergebnis kommt wieder in x."
+    },
+    {
+      "q": "def quadrat(n): return n * n. Was liefert quadrat(4)?",
+      "options": [
+        "8",
+        "16",
+        "4",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "4 mal 4 ist 16, und return gibt den Wert zurück."
+    },
+    {
+      "q": "zahlen = [4, 8, 15]. Was ist zahlen[0]?",
+      "options": [
+        "8",
+        "15",
+        "4",
+        "0"
+      ],
+      "answer": 2,
+      "explain": "Python zählt ab 0, also ist zahlen[0] das erste Element."
+    },
+    {
+      "q": "while zahl < 100: print(zahl). Die Variable zahl wird in der Schleife nie verändert. Was passiert?",
+      "options": [
+        "Die Schleife läuft endlos.",
+        "Das Programm bricht nach einmal ab.",
+        "Python zeigt 100 an.",
+        "Nichts, die Schleife startet gar nicht."
+      ],
+      "answer": 0,
+      "explain": "Die Bedingung bleibt wahr, solange zahl kleiner als 100 ist. Ohne Änderung endet die Schleife nie."
+    }
+  ],
+  "questions": [
+    {
+      "q": "Erkläre in eigenen Worten, wozu du Funktionen brauchst und wie sie Wiederholung vermeiden.",
+      "keyPoints": [
+        "Code bündeln",
+        "Parameter",
+        "return",
+        "wiederverwenden",
+        "lesbar"
+      ]
+    },
+    {
+      "q": "Wie gehst du vor, wenn dein Programm einen Fehler zeigt?",
+      "keyPoints": [
+        "Fehlermeldung lesen",
+        "letzte Zeile",
+        "print",
+        "eine Änderung auf einmal",
+        "Annahmen prüfen"
+      ]
+    }
+  ],
+  "teachBack": {
+    "prompt": "Erkläre einem Freund, der noch nie programmiert hat, in drei Minuten, was Variablen, Bedingungen, Schleifen und Funktionen sind. Nimm Beispiele aus dem Alltag.",
+    "mustInclude": [
+      "Variable",
+      "Schleife",
+      "Funktion",
+      "Bedingung"
+    ],
+    "followUps": [
+      "Was passiert, wenn die Bedingung in einer while-Schleife immer wahr bleibt?",
+      "Warum fängt eine Liste bei Index 0 an?"
+    ]
+  },
+  "practice": {
+    "task": "Schreibe eine kleine Funktion mit Schleife.",
+    "how": "Öffne einen Online-Python-Editor oder dein Python. Schreibe eine Funktion summe(n), die die Zahlen von 1 bis n addiert (mit for und range(1, n + 1)) und das Ergebnis mit return zurückgibt. Rufe sie mit print(summe(10)) auf.",
+    "check": "Das Programm gibt 55 aus. Du kannst erklären, warum range(1, n + 1) und nicht range(1, n) nötig ist."
+  },
+  "scenarios": [
+    {
+      "situation": "Dein Programm gibt statt 55 die Zahl 45 aus. Du hast for i in range(1, n) geschrieben, n ist 10. Was ist der beste nächste Schritt?",
+      "options": [
+        {
+          "text": "Den ganzen Code löschen und neu anfangen.",
+          "feedback": "Das wirft auch die richtigen Teile weg. Besser den Fehler eingrenzen."
+        },
+        {
+          "text": "Mit print(i) in der Schleife prüfen, welche Werte i annimmt, und merken, dass die 10 fehlt, weil range vor n aufhört.",
+          "feedback": "Genau. Annahmen prüfen und eine Sache gezielt ändern (range(1, n + 1)).",
+          "best": true
+        },
+        {
+          "text": "Das Ergebnis im Code einfach durch 55 ersetzen.",
+          "feedback": "Dann stimmt es nur für n = 10 und ist kein Programm mehr."
+        }
+      ]
+    }
+  ],
+  "cases": []
+}

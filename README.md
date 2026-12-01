@@ -94,7 +94,7 @@ src/
              notify.js (Erinnerungen), defaults.js, events.js
   engine/    plan.js (Tagesplan), discipline.js (Streak, Punkte, Ziele), learning.js (Themen, Sitzungen),
              importer.js (JSON/Markdown-Import mit Prüfung)
-  data/      timetable.js (Stundenplan A/B), topics.js, texts.js, packs/index.js (Platzhalter-Inhalte)
+  data/      timetable.js (Stundenplan A/B), topics.js, texts.js, packs/index.js und packs/real/*.json (die 16 fertigen Pakete)
   ui/        app.js (Router), heute.js, bock.js, lernen.js, session.js, itemrunner.js, plan.js, abend.js,
              woche.js, settings.js, stundenplan.js, buecher.js, import.js, auth.js, mascot.js, fx.js
 public/      manifest, Service Worker, Icons
@@ -134,7 +134,7 @@ Ein Paket (JSON) enthält: `topic`, `title`, `level`, `summary`, `sources`, `unc
 
 **Themen:** Finanzen & Wirtschaft, Investieren, Programmieren, Verhandeln & Gesprächsführung, Menschen lesen, Sherlock-Denken, Bücher, Schule, Selbstverteidigung und neu **Gentleman & Charme**, **Rhetorik & freies Sprechen**, **Selbstorganisation & Zeitmanagement**, **Kleidung & Stil**. Jedes Thema hat Pakete mit Erklärung, Karten, Quiz und einer Praxisaufgabe am Ende der Lektion. Zukunftswissen umfasst weiter Schule und Finanzen.
 
-**Platzhalter:** Die 16 mitgelieferten Pakete sind Platzhalter und nicht quellengeprüft. Sie sind sichtbar gekennzeichnet (Kennzeichen „Platzhalter“ bei jedem Thema und in jeder Lektion), bis ein importiertes Paket mit Quellen sie ersetzt. Ein Paket mit derselben ID ersetzt das Platzhalter-Paket.
+**Mitgelieferte Pakete:** Die App bringt 16 fertige Pakete mit, je eines oder zwei pro Thema. Jedes nennt seine Quellen (Gesetzestexte, Statistisches Bundesamt, EZB, BaFin, Fachartikel, Dokumentationen) am Ende der Lektion. Was sich nicht sicher belegen lässt, steht in der Box „Unsichere Aussagen“. Ein Test (`tests/packs.test.js`) prüft jedes Paket wie beim Import: Quellen vorhanden, Quiz gültig, Szenarien mit einer besten Option. Ein importiertes Paket mit derselben ID ersetzt das mitgelieferte.
 
 Menschen lesen, Gesprächsführung, Gentleman und Rhetorik sind ausschließlich als ehrliche Kommunikation angelegt. Keine Anleitungen zum Manipulieren.
 
@@ -177,7 +177,7 @@ Der Fokus der App heißt „Disziplin“, der iPhone-Kurzbefehl „Fokus Diszipl
 - **Echte App-Sperre** gibt es nicht (nur der Fokus-Kurzbefehl). Dafür braucht es die native App.
 - **Mündliche Abfrage** nutzt die Spracherkennung des Browsers. In der Homescreen-App ist sie unzuverlässig. Fallback: Diktierfunktion der Tastatur.
 - **Fokus-Kurzbefehl, Homescreen-Installation und Spracheingabe** habe ich nicht auf einem echten iPhone probiert.
-- **Inhalte** sind Platzhalter, nicht quellengeprüft (sichtbar gekennzeichnet). Echte Pakete entstehen mit dem Auftrag aus der App.
+- **Inhalte:** Die 16 Pakete sind mit Quellen geschrieben und gegen Originalseiten geprüft, aber es sind Einstiegslektionen. Für mehr Tiefe erzeugst du weitere Pakete mit dem Auftrag aus der App.
 - **Abendcheck-Texte** liegen im Klartext in der Datenbank deines Kontos, ohne Ende-zu-Ende-Verschlüsselung.
 - **Zeitzone** ist die des Geräts.
 - Die Bonuspunkte der Wochenherausforderung holt Nils in der Woche-Ansicht per Knopf ab.

@@ -7,7 +7,10 @@ import { icon } from './icons.js';
 
 const SR = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
 
+export const speechSupported = () => Boolean(SR);
+
 export function attachMic(btn, ta) {
+  if (!btn) return;
   if (!SR) {
     btn.onclick = () => toast('Spracheingabe geht in diesem Browser nicht. Tipp: Diktierfunktion der Tastatur (Mikrofon-Symbol) nutzen.', { kind: 'warn', ms: 5000 });
     return;
@@ -29,7 +32,9 @@ export function attachMic(btn, ta) {
       btn.classList.remove('rec');
       btn.innerHTML = `${icon('mic', 16)} Sprechen`;
     };
-    rec.onerror = () => {
+    rec.onerror = (ev) => {
+      if (ev?.error === 'not-allowed' || ev?.error === 'service-not-allowed') toast('Kein Zugriff aufs Mikrofon. Erlaube ihn in den Browser-Einstellungen oder tippe deine Antwort ein.', { kind: 'warn', ms: 6000 });
+      else if (ev?.error && ev.error !== 'aborted' && ev.error !== 'no-speech') toast('Die Spracherkennung hat nicht geklappt. Tippe deine Antwort ein.', { kind: 'warn', ms: 5000 });
       rec = null;
       btn.classList.remove('rec');
       btn.innerHTML = `${icon('mic', 16)} Sprechen`;
@@ -40,6 +45,9 @@ export function attachMic(btn, ta) {
       rec.start();
     } catch {
       rec = null;
+      btn.classList.remove('rec');
+      btn.innerHTML = `${icon('mic', 16)} Sprechen`;
+      toast('Die Spracherkennung ließ sich nicht starten. Tippe deine Antwort ein.', { kind: 'warn', ms: 5000 });
     }
   };
 }
@@ -86,10 +94,10 @@ export function runItems(el, items, { voice = false, onDone }) {
       };
     } else {
       // offene Frage
-      el.innerHTML = `${head}<h2 style="margin:8px 0">${esc(it.q)}</h2>${voice ? '<p class="muted">Sprich deine Antwort laut. Danach gleichst du sie mit den Stichwörtern ab.</p>' : ''}
-        <textarea id="ans" placeholder="${voice ? 'Dein gesprochener Text erscheint hier' : 'Deine Antwort in eigenen Worten'}"></textarea>
-        <div class="btns">${voice ? `<button class="btn mic" id="mic">${icon('mic', 16)} Sprechen</button>` : ''}<button class="btn primary" id="chk">Prüfen</button></div><div id="ir-fb"></div>`;
-      if (voice) attachMic(el.querySelector('#mic'), el.querySelector('#ans'));
+      el.innerHTML = `${head}<h2 style="margin:8px 0">${esc(it.q)}</h2>${voice ? (SR ? '<p class="muted">Sprich deine Antwort laut. Danach gleichst du sie mit den Stichwörtern ab.</p>' : '<p class="muted">Dieser Browser hat keine Spracherkennung. Sag die Antwort laut und tippe sie dann in Stichworten ein, oder nutze das Mikrofon deiner Tastatur.</p>') : ''}
+        <textarea id="ans" placeholder="${voice && SR ? 'Dein gesprochener Text erscheint hier, du kannst auch tippen' : 'Deine Antwort in eigenen Worten'}"></textarea>
+        <div class="btns">${voice && SR ? `<button class="btn mic" id="mic">${icon('mic', 16)} Sprechen</button>` : ''}<button class="btn primary" id="chk">Prüfen</button></div><div id="ir-fb"></div>`;
+      if (voice && SR) attachMic(el.querySelector('#mic'), el.querySelector('#ans'));
       el.querySelector('#chk').onclick = () => {
         const text = el.querySelector('#ans').value;
         const kps = it.keyPoints || [];

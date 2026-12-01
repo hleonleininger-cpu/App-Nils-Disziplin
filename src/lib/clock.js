@@ -4,7 +4,9 @@ import { ymd } from './dates.js';
 let offsetMs = 0;
 try {
   offsetMs = Number(localStorage.getItem('disziplin.clockOffset') || 0) || 0;
-} catch {}
+} catch {
+  offsetMs = 0; // ohne Speicher gibt es keine Simulation
+}
 
 export function nowDate() {
   return new Date(Date.now() + offsetMs);
@@ -30,16 +32,25 @@ export function setSimulated(dateStr, hhmm) {
   offsetMs = target - Date.now();
   try {
     localStorage.setItem('disziplin.clockOffset', String(offsetMs));
-  } catch {}
+  } catch (e) {
+    if (typeof localStorage !== 'undefined') console.warn('Test-Uhr konnte nicht gespeichert werden', e);
+  }
 }
+/** Zurück zur echten Zeit. Die Sandbox mit allen simulierten Tagen wird verworfen. */
 export function resetClock() {
   offsetMs = 0;
   try {
     localStorage.removeItem('disziplin.clockOffset');
-  } catch {}
+    localStorage.removeItem('disziplin.sandbox.v1');
+    localStorage.removeItem('disziplin.learnSpeed');
+  } catch (e) {
+    if (typeof localStorage !== 'undefined') console.warn('Test-Uhr konnte nicht zurückgesetzt werden', e);
+  }
 }
-// Test-Beschleuniger für die Lernzeit: gilt nur auf diesem Gerät und wird nie synchronisiert.
+// Test-Beschleuniger für die Lernzeit: wirkt nur während einer Simulation (also nur in der Sandbox),
+// gilt nur auf diesem Gerät und wird nie synchronisiert.
 export function getLearnSpeed() {
+  if (!isSimulated()) return 1;
   try {
     return Number(localStorage.getItem('disziplin.learnSpeed')) || 1;
   } catch {
@@ -50,7 +61,9 @@ export function setLearnSpeed(v) {
   try {
     if (Number(v) === 1) localStorage.removeItem('disziplin.learnSpeed');
     else localStorage.setItem('disziplin.learnSpeed', String(Number(v)));
-  } catch {}
+  } catch (e) {
+    if (typeof localStorage !== 'undefined') console.warn('Beschleuniger konnte nicht gespeichert werden', e);
+  }
 }
 export function isSimulated() {
   return Math.abs(offsetMs) > 60000;

@@ -1,9 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Simulierte Supabase-Datenbank, geteilt von zwei "Geräten" (jedes lädt die Module neu).
+// Sie verhält sich wie die Migration 0003: server_at wird beim Schreiben gesetzt, Zeitstempel aus der Zukunft
+// werden gekappt, ein älterer Stand überschreibt nie einen neueren.
 const DB = {};
 const COLS = { settings: ['key'], day_log: ['day'], streak: [], books: [], topics: ['key'], packs: ['id'], excuses: ['day'], homework: ['id'], tasks: ['id'] };
 let FAIL = false;
+let MIGRATED = true; // false: Datenbank ohne server_at (Zustand vor Migration 0003)
+let PAGE_LIMIT = 5000; // Serverseitige Obergrenze je Abfrage (PostgREST: max-rows)
+const realNow = Date.now.bind(Date);
+let serverTick = 0;
 function table(name) {
   return (DB[name] ||= []);
 }
@@ -14,28 +20,53 @@ function makeClient() {
       onAuthStateChange: () => {},
       getUser: async () => ({ data: { user: { id: 'u1' } } }),
     },
-    rpc: async () => ({}),
+    rpc: async (fn) => (fn === 'server_now' && MIGRATED ? { data: new Date(realNow()).toISOString(), error: null } : { data: null, error: { message: 'function not found' } }),
     from(name) {
       return {
-        select() {
-          let since = 0;
+        select(cols = '') {
+          if (!MIGRATED && /server_at/.test(cols)) return { gte: () => ({ order: () => ({ limit: async () => ({ data: null, error: { code: '42703', message: 'column server_at does not exist' } }) }) }) };
+          let col = 'updated_at';
+          let lo = 0;
+          let strict = false;
+          let asc = true;
           const q = {
-            gte(_c, v) { since = new Date(v).getTime(); return q; },
-            gt(_c, v) { since = new Date(v).getTime() + 1; return q; },
-            limit: async () => ({ data: table(name).filter((r) => r.user_id === 'u1' && new Date(r.updated_at).getTime() >= since), error: null }),
+            gte(c, v) { col = c; lo = new Date(v).getTime(); return q; },
+            gt(c, v) { col = c; lo = new Date(v).getTime(); strict = true; return q; },
+            order(c, o) { col = c; asc = o?.ascending !== false; return q; },
+            async limit(n) {
+              const rows = table(name)
+                .filter((r) => r.user_id === 'u1' && (strict ? new Date(r[col]).getTime() > lo : new Date(r[col]).getTime() >= lo))
+                .sort((x, y) => (new Date(x[col]) - new Date(y[col])) * (asc ? 1 : -1) || 0)
+                .slice(0, Math.min(n, PAGE_LIMIT));
+              return { data: rows.map((r) => ({ ...r })), error: null };
+            },
           };
           return q;
         },
-        upsert: async (rows) => {
-          if (FAIL) return { error: { message: 'Netzwerkfehler' } };
-          for (const row of rows) {
-            const keyCols = COLS[name];
-            if (!keyCols) throw new Error('Tabelle ' + name);
-            const i = table(name).findIndex((r) => r.user_id === row.user_id && keyCols.every((c) => r[c] === row[c]));
-            if (i >= 0) table(name)[i] = row;
-            else table(name).push(row);
-          }
-          return { error: null };
+        upsert(rows) {
+          const run = () => {
+            if (FAIL) return { data: null, error: { message: 'Netzwerkfehler' } };
+            const written = [];
+            for (const row0 of rows) {
+              const keyCols = COLS[name];
+              if (!keyCols) throw new Error('Tabelle ' + name);
+              const row = { ...row0 };
+              const i = table(name).findIndex((r) => r.user_id === row.user_id && keyCols.every((c) => r[c] === row[c]));
+              if (MIGRATED) {
+                if (new Date(row.updated_at).getTime() > realNow() + 5 * 60000) row.updated_at = new Date(realNow()).toISOString();
+                if (i >= 0 && new Date(row.updated_at) < new Date(table(name)[i].updated_at)) continue; // älterer Stand: unverändert
+                row.server_at = new Date(realNow() + ++serverTick).toISOString();
+              }
+              if (i >= 0) table(name)[i] = row;
+              else table(name).push(row);
+              written.push(row);
+            }
+            return { data: written, error: null };
+          };
+          const res = run();
+          const p = Promise.resolve({ error: res.error });
+          p.select = async () => res;
+          return p;
         },
       };
     },
@@ -43,8 +74,9 @@ function makeClient() {
 }
 vi.mock('@supabase/supabase-js', () => ({ createClient: () => makeClient() }));
 
-async function device() {
+async function device(clockOffsetMs = 0) {
   vi.resetModules();
+  vi.spyOn(Date, 'now').mockImplementation(() => realNow() + clockOffsetMs);
   vi.stubEnv('VITE_SUPABASE_URL', 'https://x.supabase.co');
   vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test');
   const store = await import('../src/core/store.js');
@@ -54,6 +86,9 @@ async function device() {
 }
 
 beforeEach(() => {
+  vi.restoreAllMocks();
+  MIGRATED = true;
+  PAGE_LIMIT = 5000;
   FAIL = false;
   for (const k of Object.keys(DB)) delete DB[k];
 });
@@ -128,5 +163,86 @@ describe('Sync zwischen zwei Geräten', () => {
     clock.setLearnSpeed(1);
     const stored = JSON.stringify(table('settings'));
     expect(stored).not.toMatch(/learnSpeed/);
+  });
+});
+
+const HOUR = 3600000;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+describe('Sync mit falsch gehender Uhr und vielen Daten', () => {
+  it('ein Gerät mit Uhr 3 Stunden VOR der Zeit überschreibt später keine neueren Daten', async () => {
+    const A = await device(0); // richtige Uhr
+    A.store.updateSettings((s) => (s.name = 'Original'));
+    await A.sync.syncNow();
+    const fast = await device(3 * HOUR); // Uhr geht vor
+    await fast.sync.syncNow();
+    expect(fast.store.get('settings').name).toBe('Original');
+    fast.store.updateSettings((s) => (s.name = 'Von schneller Uhr'));
+    await fast.sync.syncNow();
+    expect(fast.store.getSkew()).toBeLessThan(-2 * HOUR); // Abweichung erkannt
+    await sleep(15);
+    const A2 = await device(0);
+    await A2.sync.syncNow();
+    A2.store.updateSettings((s) => (s.name = 'Neueste Änderung'));
+    await A2.sync.syncNow();
+    const fast2 = await device(3 * HOUR);
+    await fast2.sync.syncNow();
+    expect(fast2.store.get('settings').name).toBe('Neueste Änderung');
+  });
+
+  it('ein Gerät mit Uhr 3 Stunden NACH der Zeit verliert seine neuen Änderungen nicht', async () => {
+    const A = await device(0);
+    A.store.updateSettings((s) => (s.name = 'Alt'));
+    await A.sync.syncNow();
+    await sleep(10);
+    const slow = await device(-3 * HOUR); // Uhr geht nach
+    await slow.sync.syncNow(); // misst die Abweichung
+    await sleep(10);
+    slow.store.updateSettings((s) => (s.name = 'Jetzt geändert'));
+    await slow.sync.syncNow();
+    const B = await device(0);
+    await B.sync.syncNow();
+    expect(B.store.get('settings').name).toBe('Jetzt geändert');
+  });
+
+  it('der Server lässt einen älteren Stand nie über einen neueren schreiben', async () => {
+    const A = await device(0);
+    A.store.set('day:2026-12-05', { water: 500 });
+    await A.sync.syncNow();
+    const stale = await device(0);
+    stale.store.set('day:2026-12-05', { water: 100 }, { u: realNow() - 10 * HOUR });
+    await stale.sync.syncNow();
+    expect(table('day_log')[0].data.v.water).toBe(500);
+    await stale.sync.syncNow();
+    expect(stale.store.getDay('2026-12-05').water).toBe(500); // und das Gerät übernimmt den neueren Stand
+  });
+
+  it('Zeitstempel aus der Zukunft werden vom Server gekappt', async () => {
+    const A = await device(0);
+    A.store.set('day:2026-12-06', { water: 1 }, { u: realNow() + 48 * HOUR });
+    await A.sync.syncNow();
+    expect(new Date(table('day_log')[0].updated_at).getTime()).toBeLessThan(realNow() + HOUR);
+  });
+
+  it('holt mehr als 5000 Einträge vollständig (seitenweise)', async () => {
+    PAGE_LIMIT = 1000;
+    const A = await device(0);
+    for (let i = 0; i < 2500; i++) A.store.set('hw:h' + i, { id: 'h' + i, remaining: i }, { silent: true });
+    await A.sync.syncNow();
+    expect(table('homework')).toHaveLength(2500);
+    const B = await device(0);
+    await B.sync.syncNow();
+    expect(B.store.keys('hw:')).toHaveLength(2500);
+  }, 30000);
+
+  it('funktioniert auch, solange die Migration noch fehlt (wie bisher)', async () => {
+    MIGRATED = false;
+    const A = await device(0);
+    A.store.updateSettings((s) => (s.name = 'Ohne Migration'));
+    await A.sync.syncNow();
+    expect(A.sync.syncStatus().state).toBe('idle');
+    const B = await device(0);
+    await B.sync.syncNow();
+    expect(B.store.get('settings').name).toBe('Ohne Migration');
   });
 });

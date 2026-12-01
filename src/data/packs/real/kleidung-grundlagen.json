@@ -1,0 +1,233 @@
+{
+  "format": "disziplin-pack/1",
+  "id": "kleidung-grundlagen",
+  "topic": "kleidung",
+  "level": 1,
+  "title": "Passform, Anlässe, Grundgarderobe, Pflege",
+  "summary": "Gut angezogen wirkt, was passt, sauber ist und zum Anlass gehört. Teuer muss es nicht sein. Du lernst, worauf es bei der Passform ankommt, wie die Dresscodes heißen, welche wenigen Teile eine Grundgarderobe tragen und wie du Kleidung pflegst. Vieles davon ist Konvention und Geschmack, das ist kenntlich gemacht.",
+  "sources": [
+    {
+      "title": "Dresscode, Wikipedia (Stufen von Casual bis White Tie)",
+      "url": "https://de.wikipedia.org/wiki/Dresscode"
+    },
+    {
+      "title": "Waschsymbol, Wikipedia (Pflegesymbole auf Textiletiketten)",
+      "url": "https://de.wikipedia.org/wiki/Waschsymbol"
+    },
+    {
+      "title": "Adolph Freiherr Knigge: Über den Umgang mit Menschen (1788), Projekt Gutenberg-DE (zu Rücksicht und Auftreten)",
+      "url": "https://www.projekt-gutenberg.org/knigge/umgang/umgang.html"
+    }
+  ],
+  "uncertain": [
+    "Was gut aussieht, ist zu einem großen Teil Geschmack und Mode. Die Regeln zu Passform, Farben und Schuhen sind Konventionen, keine Gesetze.",
+    "Die Maße (zum Beispiel ein bis eineinhalb Zentimeter Manschette) sind übliche Richtwerte der Herrenmode.",
+    "Wie streng ein Dresscode bei einer bestimmten Einladung gemeint ist, solltest du im Zweifel beim Gastgeber erfragen."
+  ],
+  "explain": [
+    {
+      "heading": "Passform vor Marke",
+      "text": "Ein gut sitzendes einfaches Teil wirkt besser als ein teures, das nicht passt. Worauf du achtest: Die Schulternaht eines Hemdes oder Sakkos sitzt an der Schulterkante. Die Ärmel enden am Handgelenk, beim Hemd schaut unter dem Sakko etwa ein bis eineinhalb Zentimeter Manschette hervor. Das Hemd spannt weder am Bauch noch an den Armen, und beim Heben der Arme rutscht nichts heraus. Die Hose sitzt an der Hüfte, ohne zu rutschen oder zu kneifen, und endet am Schuh mit höchstens einem leichten Knick. Eine Änderungsschneiderei kostet meist wenig und bringt viel.",
+      "uncertain": true
+    },
+    {
+      "heading": "Anlässe und Dresscodes",
+      "text": "Dresscodes geben vor, wie formell du dich kleidest. Von locker nach streng: Casual (Alltag, Jeans und T-Shirt), Smart Casual (gepflegt, etwa dunkle Jeans oder Chino, Hemd oder Pullover, saubere Schuhe), Business Casual (Hemd, Chino oder Stoffhose, oft Sakko, keine Krawatte nötig), Business (Anzug oder Kombination mit Hemd und Krawatte), Black Tie (Smoking) und White Tie (Frack). Bei Vorstellungsgesprächen, Abiball oder Besuch bei Verwandten fährst du mit etwas formeller als erwartet besser als mit zu locker. Frage im Zweifel nach.",
+      "refs": [
+        "Wikipedia: Dresscode"
+      ]
+    },
+    {
+      "heading": "Grundgarderobe: wenige Teile, viele Kombinationen",
+      "text": "Mit wenigen Teilen in passenden Farben (Dunkelblau, Grau, Weiß, Schwarz, Erdtöne) kommst du durch die meisten Anlässe: zwei bis drei Hemden (Weiß, Hellblau), ein bis zwei einfarbige Pullover oder Strickjacken, dunkle Jeans und eine Chino, ein dunkelblaues Sakko, schlichte weiße Sneaker und ein Paar Lederschuhe (dunkelbraun oder schwarz) mit passendem Gürtel, dazu eine Jacke für Übergangszeit. Alles sollte sich miteinander kombinieren lassen. Kaufe lieber weniger, dafür gut sitzende und gut verarbeitete Teile.",
+      "uncertain": true
+    },
+    {
+      "heading": "Pflege: Etikett lesen, richtig waschen, richtig lagern",
+      "text": "Auf dem Etikett stehen Pflegesymbole. Das Waschtrog-Symbol mit einer Zahl nennt die höchste Waschtemperatur in Grad Celsius, ein durchgestrichenes Symbol bedeutet, dass die Behandlung nicht erlaubt ist. Sortiere Weißes, Buntes und Dunkles. Wasche Wolle und Empfindliches mit dem passenden Programm. Hemden hängst du nass auf und bügelst sie leicht feucht. Schuhe bekommen Schuhspanner und werden abwechselnd getragen, damit sie trocknen. Flecken behandelst du früh. Hängt Kleidung gepflegt im Schrank, wirkt sie sofort besser.",
+      "refs": [
+        "Wikipedia: Waschsymbol"
+      ]
+    },
+    {
+      "heading": "Sauber und gepflegt als Grundlage",
+      "text": "Frische Wäsche, saubere Schuhe, gepflegte Haare, Nägel und Zähne machen mehr aus als jedes Kleidungsstück. Das ist der Kern von Knigges Gedanken zum Auftreten: Rücksicht auf andere, auch in der Erscheinung.",
+      "refs": [
+        "Knigge 1788"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "Passform",
+      "def": "Wie gut ein Kleidungsstück zum Körper sitzt."
+    },
+    {
+      "term": "Dresscode",
+      "def": "Vorgabe, wie formell man zu einem Anlass gekleidet sein soll."
+    },
+    {
+      "term": "Smart Casual",
+      "def": "Gepflegt-lässige Kleidung zwischen Alltag und Business."
+    },
+    {
+      "term": "Business Casual",
+      "def": "Berufliche, aber lockere Kleidung, etwa Hemd und Chino mit Sakko."
+    },
+    {
+      "term": "Grundgarderobe (Capsule Wardrobe)",
+      "def": "Wenige, gut kombinierbare Kleidungsstücke, die für viele Anlässe reichen."
+    },
+    {
+      "term": "Pflegesymbol",
+      "def": "Zeichen auf dem Etikett, das die richtige Pflege angibt."
+    },
+    {
+      "term": "Schuhspanner",
+      "def": "Einsatz, der Lederschuhe nach dem Tragen in Form hält und Feuchtigkeit aufnimmt."
+    }
+  ],
+  "flashcards": [
+    {
+      "q": "Wo sitzt die Schulternaht bei einem gut sitzenden Hemd?",
+      "a": "An der Schulterkante."
+    },
+    {
+      "q": "Was bedeutet die Zahl im Waschtrog-Symbol?",
+      "a": "Die höchste zulässige Waschtemperatur in Grad Celsius."
+    },
+    {
+      "q": "Welcher Dresscode ist formeller: Smart Casual oder Business?",
+      "a": "Business."
+    },
+    {
+      "q": "Wann ziehst du dich zu einem unbekannten Anlass eher formeller an?",
+      "a": "Im Zweifel ein wenig formeller als erwartet und bei Unsicherheit nachfragen."
+    },
+    {
+      "q": "Welche Teile gehören zu einer Grundgarderobe?",
+      "a": "Wenige gut kombinierbare Teile: Hemden, Pullover, dunkle Jeans, Chino, Sakko, schlichte Sneaker, Lederschuhe."
+    },
+    {
+      "q": "Wie pflegst du Lederschuhe?",
+      "a": "Abwechselnd tragen, mit Schuhspanner lagern und regelmäßig reinigen und pflegen."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Was ist wichtiger für einen gepflegten Eindruck?",
+      "options": [
+        "Eine teure Marke",
+        "Passform und Sauberkeit",
+        "Möglichst viele Accessoires",
+        "Das neueste Modell"
+      ],
+      "answer": 1,
+      "explain": "Ein gut sitzendes, sauberes einfaches Teil wirkt besser als ein teures, das nicht passt."
+    },
+    {
+      "q": "Auf dem Etikett steht ein Waschtrog mit der Zahl 30. Was bedeutet das?",
+      "options": [
+        "Maximal 30 Grad Celsius",
+        "30 Minuten Waschzeit",
+        "30 Prozent Wolle",
+        "30 Mal waschbar"
+      ],
+      "answer": 0,
+      "explain": "Die Zahl gibt die höchste Waschtemperatur in Grad Celsius an."
+    },
+    {
+      "q": "Du bist zu einem Vorstellungsgespräch eingeladen, die Firma ist eher locker. Was ziehst du an?",
+      "options": [
+        "Jogginghose und Hoodie",
+        "Das, worauf du gerade Lust hast",
+        "Smoking",
+        "Gepflegt und etwas formeller als der Alltag, zum Beispiel Hemd, Chino und saubere Schuhe"
+      ],
+      "answer": 3,
+      "explain": "Etwas formeller als erwartet ist sicherer als zu locker."
+    },
+    {
+      "q": "Was gehört zu Smart Casual?",
+      "options": [
+        "Schlafanzug",
+        "Frack",
+        "Gepflegte dunkle Jeans oder Chino mit Hemd oder Pullover und sauberen Schuhen",
+        "Sportkleidung"
+      ],
+      "answer": 2,
+      "explain": "Smart Casual ist gepflegt-lässig und liegt zwischen Casual und Business."
+    },
+    {
+      "q": "Wie behandelst du ein Hemd nach dem Waschen am besten?",
+      "options": [
+        "Zusammenknüllt in den Schrank",
+        "Nass aufhängen und leicht feucht bügeln",
+        "Im Trockner bei höchster Stufe",
+        "Nass in der Tasche lassen"
+      ],
+      "answer": 1,
+      "explain": "So lässt es sich leicht glätten und wirkt gepflegter."
+    }
+  ],
+  "questions": [
+    {
+      "q": "Woran erkennst du, ob ein Hemd oder Sakko gut sitzt?",
+      "keyPoints": [
+        "Schulternaht",
+        "Ärmellänge",
+        "nicht spannen",
+        "Bewegungsfreiheit",
+        "Passform"
+      ]
+    },
+    {
+      "q": "Wie baust du mit wenigen Teilen eine kombinierbare Garderobe auf?",
+      "keyPoints": [
+        "wenige Teile",
+        "kombinierbare Farben",
+        "Grundteile",
+        "Passform",
+        "Qualität"
+      ]
+    }
+  ],
+  "teachBack": {
+    "prompt": "Erkläre einem Freund in drei Minuten, worauf er beim Kauf und bei der Pflege von Kleidung achten sollte.",
+    "mustInclude": [
+      "Passform",
+      "Dresscode",
+      "Pflege"
+    ],
+    "followUps": [
+      "Welche fünf Teile würdest du zuerst kaufen?",
+      "Wie findest du heraus, welcher Dresscode gilt?"
+    ]
+  },
+  "practice": {
+    "task": "Prüfe heute Passform und Pflege deiner Kleidung.",
+    "how": "Zieh dein Lieblingshemd und eine Hose an und prüfe vor dem Spiegel Schulternaht, Ärmel und Länge. Sieh nach, welche Teile im Schrank nicht passen oder nicht sauber sind. Lies das Pflegeetikett von zwei Teilen und erkläre dir die Symbole.",
+    "check": "Du hast eine Liste mit zwei Teilen, die geändert oder aussortiert werden sollen, und kannst die Symbole erklären."
+  },
+  "scenarios": [
+    {
+      "situation": "Du bist zur Geburtstagsfeier eingeladen. Auf der Einladung steht Dresscode: Smart Casual. Du hast nur Jogginghose, abgetragene Sneaker und Hemden, die zu klein sind. Was tust du?",
+      "options": [
+        {
+          "text": "Du gehst in Jogginghose, die merkt keiner.",
+          "feedback": "Smart Casual verlangt Gepflegtes. Jogginghose passt nicht."
+        },
+        {
+          "text": "Du organisierst eine dunkle Jeans oder Chino, ein passendes Hemd oder einen Pullover und saubere Schuhe und prüfst die Passform vorher.",
+          "feedback": "Du erfüllst den Dresscode mit wenigen, gut sitzenden Teilen.",
+          "best": true
+        },
+        {
+          "text": "Du kaufst ein sehr teures Teil, das zu groß ist, Hauptsache Marke.",
+          "feedback": "Passform ist wichtiger als die Marke."
+        }
+      ]
+    }
+  ],
+  "cases": []
+}

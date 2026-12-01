@@ -290,3 +290,34 @@ describe('Abendcheck ohne feste Uhrzeit, Gym 75 Minuten inklusive Weg', () => {
   });
 });
 
+
+describe('Eigener Sport', () => {
+  it('erscheint mit eigenem Namen und eigener Dauer im Plan', () => {
+    const S2 = JSON.parse(JSON.stringify(S));
+    S2.sport[1] = { type: 'custom', name: 'Boxen', dur: 50 };
+    const day = buildDay({ date: '2026-11-24', S: S2, TT, now: m(7) });
+    const b = day.blocks.find((x) => x.kind === 'sport');
+    expect(b).toBeTruthy();
+    expect(b.title).toBe('Boxen');
+    expect(b.dur).toBe(50);
+  });
+  it('ohne Namen heißt er Sport', () => {
+    const S2 = JSON.parse(JSON.stringify(S));
+    S2.sport[1] = { type: 'custom', name: '  ', dur: 40 };
+    const b = buildDay({ date: '2026-11-24', S: S2, TT, now: m(7) }).blocks.find((x) => x.kind === 'sport');
+    expect(b.title).toBe('Sport');
+  });
+});
+
+describe('Projekt-Block', () => {
+  it('Dauer und Text stammen aus derselben Quelle, auch wenn der Block gekürzt wird', () => {
+    const S2 = JSON.parse(JSON.stringify(S));
+    S2.project = 'Euro Wellness: Produktliste anlegen';
+    for (const date of ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28']) {
+      for (const now of [m(7), m(15), m(18), m(20)]) {
+        const b = buildDay({ date, S: S2, TT, now }).blocks.find((x) => x.kind === 'project');
+        if (b) expect(b.sub).toBe(`${b.dur} Min dranbleiben`);
+      }
+    }
+  });
+});

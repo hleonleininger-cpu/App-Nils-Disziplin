@@ -1,0 +1,241 @@
+{
+  "format": "disziplin-pack/1",
+  "id": "schule-facharbeit",
+  "topic": "schule",
+  "level": 2,
+  "title": "Facharbeit: Aufbau, Zitieren, Quellen prüfen",
+  "summary": "In NRW ersetzt die Facharbeit in der Qualifikationsphase eine Klausur. Sie besteht aus einer klaren Fragestellung, einem sauberen Aufbau und korrekt belegten Quellen. Hier lernst du, wie du früh planst, richtig zitierst und Quellen einschätzt.",
+  "sources": [
+    {
+      "title": "APO-GOSt NRW (Verordnung über den Bildungsgang und die Abiturprüfung in der gymnasialen Oberstufe), § 14 Abs. 3",
+      "url": "https://recht.nrw.de/lrgv/rechtsverordnung/01082025-verordnung-ueber-den-bildungsgang-und-die-abiturpruefung-der/"
+    },
+    {
+      "title": "BASS NRW (Bildungsportal des Schulministeriums): Stichwortverzeichnis APO-GOSt",
+      "url": "https://bass.schule.nrw/Stichwort/Ebene4?Ebene1=A&Ebene2=AP&Ebene3=APO-GOSt"
+    },
+    {
+      "title": "Facharbeit, Wikipedia",
+      "url": "https://de.wikipedia.org/wiki/Facharbeit"
+    },
+    {
+      "title": "Zitieren, Wikipedia",
+      "url": "https://de.wikipedia.org/wiki/Zitieren"
+    }
+  ],
+  "uncertain": [
+    "Umfang, Abgabetermin, Zitierstil und Bewertungsraster legt deine Schule fest. Die Angaben im Paket sind Beispiele. Richte dich nach den Vorgaben deiner Schule.",
+    "Ob Wikipedia in deiner Facharbeit als Quelle genannt werden darf, entscheidet die Schule. Üblich ist: zum Einstieg lesen, aber mit Originalquellen belegen."
+  ],
+  "explain": [
+    {
+      "heading": "Was die Facharbeit rechtlich ist",
+      "text": "In der APO-GOSt NRW steht in § 14 Abs. 3: In der Qualifikationsphase wird nach Festlegung durch die Schule eine Klausur durch eine Facharbeit ersetzt. Wann genau und in welchem Fach, bestimmt deine Schule. Die Facharbeit ist eine Leistung, die zu Hause über mehrere Wochen entsteht und wie eine Klausur gewertet wird.",
+      "refs": [
+        "APO-GOSt § 14 Abs. 3"
+      ]
+    },
+    {
+      "heading": "Fragestellung statt Thema",
+      "text": "Ein Thema wie Klimawandel ist viel zu groß. Eine gute Facharbeit beantwortet eine konkrete Frage: Wie hat sich der Wasserverbrauch an unserer Schule in den letzten fünf Jahren verändert, und welche Maßnahmen würden ihn senken? Eine gute Frage ist eng genug für den Umfang, offen genug für eine Antwort mit Argumenten und überprüfbar mit verfügbaren Quellen.",
+      "uncertain": false
+    },
+    {
+      "heading": "Aufbau",
+      "text": "Üblich sind: Titelblatt, Inhaltsverzeichnis, Einleitung (Fragestellung, Vorgehen, Aufbau der Arbeit), Hauptteil (gegliedert nach der Fragestellung, jeweils mit Belegen), Schluss oder Fazit (Antwort auf die Fragestellung, Grenzen der Arbeit), Literaturverzeichnis und die Erklärung, dass du die Arbeit selbstständig angefertigt hast. Das Fazit beantwortet die Frage aus der Einleitung. Es bringt keine neuen Argumente."
+    },
+    {
+      "heading": "Richtig zitieren",
+      "text": "Ein wörtliches Zitat steht in Anführungszeichen, wortgetreu, mit Quelle und Seitenzahl. Ein sinngemäßes Zitat gibst du mit eigenen Worten wieder und kennzeichnest es mit vgl. und der Quelle. Fremde Gedanken, Zahlen oder Bilder ohne Beleg sind ein Plagiat und können zur Note ungenügend führen. Bleibe bei einem einheitlichen Zitierstil, den deine Schule vorgibt, und führe jede zitierte Quelle im Literaturverzeichnis auf. Notiere die Quelle sofort beim Lesen, nicht erst am Ende.",
+      "refs": [
+        "Wikipedia: Zitieren"
+      ]
+    },
+    {
+      "heading": "Quellen prüfen",
+      "text": "Frage bei jeder Quelle: Wer hat das geschrieben, und was qualifiziert die Person? Wann ist es erschienen, ist es noch aktuell? Mit welcher Absicht (Information, Werbung, Meinung)? Wird es belegt, gibt es Quellenangaben? Primärquellen (Originaltext, Gesetz, Messdaten) sind besser als Sekundärquellen, die darüber berichten. Zwei unabhängige Quellen, die dasselbe sagen, sind sicherer als eine."
+    },
+    {
+      "heading": "Zeitplan rückwärts",
+      "text": "Rechne vom Abgabetermin rückwärts. Lege Zwischenziele fest: Frage und Gliederung stehen, Quellen gesammelt, Rohfassung des Hauptteils fertig, Einleitung und Fazit geschrieben, Korrekturlesen, Formatierung, Druck. Plane einen Puffer von mindestens einer Woche ein und besprich Gliederung und Fragestellung früh mit deiner Lehrkraft.",
+      "uncertain": true
+    }
+  ],
+  "terms": [
+    {
+      "term": "Facharbeit",
+      "def": "Längere schriftliche Arbeit in der Oberstufe, die in NRW nach Festlegung der Schule eine Klausur ersetzt."
+    },
+    {
+      "term": "Fragestellung",
+      "def": "Die Frage, die die Arbeit beantwortet."
+    },
+    {
+      "term": "wörtliches Zitat",
+      "def": "Wortgetreue Übernahme in Anführungszeichen, mit Quelle und Seite."
+    },
+    {
+      "term": "sinngemäßes Zitat",
+      "def": "Wiedergabe in eigenen Worten mit Beleg (vgl.)."
+    },
+    {
+      "term": "Plagiat",
+      "def": "Übernahme fremder Gedanken oder Texte ohne Beleg."
+    },
+    {
+      "term": "Primärquelle",
+      "def": "Originalmaterial, zum Beispiel Gesetzestext, Messdaten oder Interview."
+    },
+    {
+      "term": "Sekundärquelle",
+      "def": "Text, der über eine Primärquelle berichtet oder sie auswertet."
+    },
+    {
+      "term": "Literaturverzeichnis",
+      "def": "Liste aller verwendeten Quellen am Ende der Arbeit."
+    }
+  ],
+  "flashcards": [
+    {
+      "q": "Was regelt § 14 Abs. 3 APO-GOSt NRW?",
+      "a": "In der Qualifikationsphase wird nach Festlegung der Schule eine Klausur durch eine Facharbeit ersetzt."
+    },
+    {
+      "q": "Warum ist eine Fragestellung besser als ein Thema?",
+      "a": "Sie ist konkret, eingrenzbar und führt zu einer Antwort mit Argumenten."
+    },
+    {
+      "q": "Was beantwortet das Fazit?",
+      "a": "Die Frage aus der Einleitung. Es bringt keine neuen Argumente."
+    },
+    {
+      "q": "Wie kennzeichnest du ein wörtliches Zitat?",
+      "a": "Anführungszeichen, Wortlaut unverändert, Quelle und Seitenzahl."
+    },
+    {
+      "q": "Was ist ein Plagiat?",
+      "a": "Fremde Gedanken, Texte oder Daten ohne Quellenangabe als eigene auszugeben."
+    },
+    {
+      "q": "Welche Fragen stellst du an eine Quelle?",
+      "a": "Wer, wann, mit welcher Absicht, mit welchen Belegen."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Wer legt in NRW fest, in welchem Fach und wann eine Klausur durch die Facharbeit ersetzt wird?",
+      "options": [
+        "Die Schule",
+        "Das Land per Zufall",
+        "Die Eltern",
+        "Die Schülerinnen und Schüler allein"
+      ],
+      "answer": 0,
+      "explain": "§ 14 Abs. 3 APO-GOSt: nach Festlegung durch die Schule."
+    },
+    {
+      "q": "Welche der folgenden ist eine Fragestellung?",
+      "options": [
+        "Klimawandel",
+        "Windkraft in Deutschland",
+        "Energie",
+        "Warum ist der Anteil erneuerbarer Energien an unserer Schule gestiegen, und welche Grenzen gibt es?"
+      ],
+      "answer": 3,
+      "explain": "Eine Frage ist konkret und beantwortbar. Die anderen sind nur Themen."
+    },
+    {
+      "q": "Du übernimmst einen Satz aus einem Buch wortwörtlich. Was brauchst du?",
+      "options": [
+        "Nichts, wenn es ein bekanntes Buch ist",
+        "Nur das Buch im Literaturverzeichnis",
+        "Anführungszeichen, Quelle und Seitenzahl",
+        "Nur eine Fußnote ohne Seite"
+      ],
+      "answer": 2,
+      "explain": "Wörtliche Zitate brauchen Anführungszeichen und einen genauen Beleg."
+    },
+    {
+      "q": "Was kommt ins Fazit?",
+      "options": [
+        "Neue Argumente",
+        "Die Antwort auf die Fragestellung und die Grenzen der Arbeit",
+        "Das Literaturverzeichnis",
+        "Nur eine Zusammenfassung des Titels"
+      ],
+      "answer": 1,
+      "explain": "Das Fazit schließt den Bogen zur Einleitung."
+    },
+    {
+      "q": "Welche Quelle ist am besten, um einen Gesetzestext zu belegen?",
+      "options": [
+        "Ein Forumsbeitrag",
+        "Ein Blog",
+        "Der Gesetzestext selbst, zum Beispiel auf gesetze-im-internet.de",
+        "Eine Zusammenfassung auf einer Werbeseite"
+      ],
+      "answer": 2,
+      "explain": "Die Primärquelle ist verlässlicher als Berichte darüber."
+    }
+  ],
+  "questions": [
+    {
+      "q": "Wie gehst du bei der Wahl einer Fragestellung vor?",
+      "keyPoints": [
+        "eingrenzen",
+        "konkret",
+        "beantwortbar",
+        "Quellen",
+        "Lehrkraft"
+      ]
+    },
+    {
+      "q": "Wie prüfst du, ob eine Quelle brauchbar ist?",
+      "keyPoints": [
+        "Autor",
+        "Datum",
+        "Absicht",
+        "Belege",
+        "Primärquelle"
+      ]
+    }
+  ],
+  "teachBack": {
+    "prompt": "Erkläre einem Mitschüler in drei Minuten, wie er eine Facharbeit plant und ein Plagiat vermeidet.",
+    "mustInclude": [
+      "Fragestellung",
+      "Zitat",
+      "Quelle"
+    ],
+    "followUps": [
+      "Warum notierst du Quellen sofort beim Lesen?",
+      "Wie gehst du vor, wenn deine Hauptquelle widersprüchliche Zahlen liefert?"
+    ]
+  },
+  "practice": {
+    "task": "Formuliere eine Fragestellung für ein Facharbeitsthema und plane rückwärts.",
+    "how": "Such dir ein Fach und ein Interesse. Schreibe drei mögliche Fragen auf, wähle die beste (eng, beantwortbar, mit Quellen). Lege dann Zwischentermine rückwärts vom Abgabetermin fest.",
+    "check": "Du hast eine Frage mit Fragezeichen und mindestens vier Zwischenziele mit Datum."
+  },
+  "scenarios": [
+    {
+      "situation": "Du findest im Internet einen perfekten Absatz für deine Facharbeit, ohne Autor, ohne Datum. Was machst du?",
+      "options": [
+        {
+          "text": "Du übernimmst ihn und kürzt ihn leicht, dann fällt es nicht auf.",
+          "feedback": "Das ist ein Plagiat, auch wenn du kürzt."
+        },
+        {
+          "text": "Du suchst die ursprüngliche Quelle des Absatzes, belegst ihn dort oder verzichtest, wenn du sie nicht findest.",
+          "feedback": "Ohne Autor und Datum ist die Quelle nicht belegbar. Besser eine nachprüfbare Quelle suchen.",
+          "best": true
+        },
+        {
+          "text": "Du schreibst ihn als eigenen Gedanken auf.",
+          "feedback": "Fremde Gedanken ohne Beleg sind ein Plagiat."
+        }
+      ]
+    }
+  ],
+  "cases": []
+}

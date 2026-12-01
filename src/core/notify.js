@@ -7,6 +7,7 @@ import { planFor, statsFor, addWater, setAckHandler } from './actions.js';
 import { toast } from '../ui/fx.js';
 import { play } from '../lib/sound.js';
 import { getClient, isLoggedIn, cloudConfigured } from './sync.js';
+import { reportError } from '../lib/errlog.js';
 
 export const pushSupported = () => 'Notification' in window && 'serviceWorker' in navigator;
 export const permission = () => (pushSupported() ? Notification.permission : 'unsupported');
@@ -67,7 +68,9 @@ function saveFired(m) {
     const keep = {};
     Object.entries(m).forEach(([k, v]) => k.startsWith(todayStr()) && (keep[k] = v));
     localStorage.setItem(FIRED, JSON.stringify(keep));
-  } catch {}
+  } catch (e) {
+    reportError('Erinnerungs-Protokoll konnte nicht gespeichert werden', e);
+  }
 }
 const pending = new Map(); // fired id -> { reminder, ts, hard }
 
@@ -79,7 +82,9 @@ async function showNative(title, body, tag) {
       await reg.showNotification(title, { body, tag, icon: './icons/icon-192.png', badge: './icons/icon-192.png', data: { url: './#/heute' } });
       return true;
     }
-  } catch {}
+  } catch (e) {
+    reportError('Systemmeldung konnte nicht angezeigt werden', e);
+  }
   return false;
 }
 
@@ -96,7 +101,9 @@ function fire(r, hard = false) {
   if (S.sound) play(hard ? 'warn' : 'ding');
   try {
     navigator.vibrate?.(hard ? [200, 100, 200] : 120);
-  } catch {}
+  } catch {
+    // Gerät ohne Vibration: kein Fehler
+  }
 }
 
 export function ack(tag) {
@@ -170,12 +177,14 @@ export async function enableServerPush() {
   if (error) throw error;
   try {
     localStorage.setItem(FLAG, '1');
-  } catch {}
+  } catch (e) {
+    reportError('Push-Status konnte nicht gespeichert werden', e, { visible: true });
+  }
   return true;
 }
 /** Legt die Erinnerungen für heute und morgen in der Cloud ab, damit der Server sie senden kann. */
 export async function syncReminders() {
-  if (!serverPushOn()) return;
+  if (!serverPushOn() || store.inSandbox()) return; // simulierte Tage erzeugen keine echten Erinnerungen
   const c = getClient();
   const { data } = await c.auth.getUser();
   const today = todayStr();

@@ -63,8 +63,19 @@ export async function copyText(text) {
     let ok = false;
     try {
       ok = document.execCommand('copy');
-    } catch {}
+    } catch {
+      ok = false;
+    }
     ta.remove();
     return ok;
   }
+}
+
+/** Name für Anreden: getrimmt, leer wenn nicht gesetzt. */
+export const nameOf = (S) => String(S?.name || '').trim();
+/** "Name, Text" oder nur "Text" mit großem Anfangsbuchstaben, wenn kein Name gesetzt ist. */
+export function addressed(S, text, sep = ', ') {
+  const n = nameOf(S);
+  if (n) return n + sep + text;
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }

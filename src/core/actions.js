@@ -673,3 +673,44 @@ export function startFresh() {
     m.lastProcessed = addDays(todayStr(), -1);
   });
 }
+
+// ---------- Reste früherer Simulationen (vor Version 1.1 lief die Test-Uhr in den echten Daten) ----------
+/**
+ * Findet Spuren in der Zukunft: Tage, Begründungen, Hinweise, Wiedereinstieg, Punkte und den Verarbeitungsstand.
+ * Liefert eine Beschreibung, ändert nichts.
+ */
+export function simLeftovers() {
+  if (store.inSandbox()) return null;
+  const today = todayStr();
+  const m = store.getMeta();
+  const days = store.keys('day:').map((k) => k.slice(4)).filter((d) => d > today).sort();
+  const excuses = store.keys('excuse:').map((k) => k.slice(7)).filter((d) => d >= today);
+  const alerts = (m.alerts || []).filter((a) => a.date && a.date >= today);
+  const pts = (m.pointsLog || []).filter((p) => p.d > today);
+  const lastAhead = m.lastProcessed && m.lastProcessed >= today;
+  const rec = m.recovery && m.recovery.missDate >= today;
+  const restores = Object.keys(m.restores || {}).filter((d) => d >= today);
+  const n = days.length + excuses.length + alerts.length + pts.length + (lastAhead ? 1 : 0) + (rec ? 1 : 0) + restores.length;
+  if (!n) return null;
+  return { days, excuses, alerts: alerts.length, points: pts.reduce((a, p) => a + p.n, 0), lastAhead, rec, restores };
+}
+
+/** Entfernt die gefundenen Spuren. Nur nach ausdrücklicher Bestätigung aufrufen. */
+export function cleanSimLeftovers() {
+  const f = simLeftovers();
+  if (!f) return null;
+  const today = todayStr();
+  for (const d of f.days) store.remove('day:' + d);
+  for (const d of f.excuses) store.remove('excuse:' + d);
+  store.updateMeta((m) => {
+    m.alerts = (m.alerts || []).filter((a) => !(a.date && a.date >= today));
+    const fut = (m.pointsLog || []).filter((p) => p.d > today);
+    m.points = Math.max(0, (m.points || 0) - fut.reduce((a, p) => a + p.n, 0));
+    m.pointsLog = (m.pointsLog || []).filter((p) => !(p.d > today));
+    if (m.lastProcessed && m.lastProcessed >= today) m.lastProcessed = addDays(today, -1);
+    if (m.recovery && m.recovery.missDate >= today) m.recovery = null;
+    for (const d of f.restores) delete m.restores[d];
+    m.carry = (m.carry || []).filter((c) => !(c.from && c.from >= today));
+  });
+  return f;
+}

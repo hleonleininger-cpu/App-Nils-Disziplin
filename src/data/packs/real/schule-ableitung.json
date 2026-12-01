@@ -1,0 +1,235 @@
+{
+  "format": "disziplin-pack/1",
+  "id": "schule-ableitung",
+  "topic": "schule",
+  "level": 1,
+  "title": "Mathe: Ableitungsregeln und Extremstellen",
+  "summary": "Die Ableitung gibt an, wie steil ein Graph an einer Stelle ist. Mit sechs Regeln leitest du fast jede Funktion der Schule ab. Mit der Ableitung findest du außerdem Tangenten und Hoch- und Tiefpunkte.",
+  "sources": [
+    {
+      "title": "Ableitungsregel, Wikipedia (Potenz-, Summen-, Faktor-, Produkt-, Quotienten- und Kettenregel)",
+      "url": "https://de.wikipedia.org/wiki/Ableitungsregel"
+    },
+    {
+      "title": "Differentialrechnung, Wikipedia (Ableitung, Tangente, Extremstellen)",
+      "url": "https://de.wikipedia.org/wiki/Differentialrechnung"
+    },
+    {
+      "title": "Schulentwicklung NRW: Lehrplannavigator Sekundarstufe II, Gymnasiale Oberstufe, Mathematik",
+      "url": "https://www.schulentwicklung.nrw.de/lehrplaene/lehrplannavigator-s-ii/gymnasiale-oberstufe/mathematik/"
+    }
+  ],
+  "uncertain": [
+    "Welche Regeln und Hilfsmittel in deinem Kurs erlaubt sind (Formelsammlung, Taschenrechner), legt deine Lehrkraft fest."
+  ],
+  "explain": [
+    {
+      "heading": "Was die Ableitung bedeutet",
+      "text": "Die Ableitung f'(x) einer Funktion f ist die Steigung des Graphen an der Stelle x. Sie ist der Grenzwert der Steigung von Sekanten, wenn die beiden Punkte immer näher zusammenrücken. Positive Ableitung heißt, der Graph steigt. Negative Ableitung heißt, er fällt. Null bedeutet waagerechte Tangente.",
+      "refs": [
+        "Wikipedia: Differentialrechnung"
+      ]
+    },
+    {
+      "heading": "Die Grundregeln",
+      "text": "Potenzregel: (x hoch n)' = n mal x hoch (n minus 1). Aus x hoch 5 wird 5x hoch 4. Auch für Wurzeln: Wurzel aus x ist x hoch 1/2, die Ableitung ist 1/(2 mal Wurzel aus x).\nFaktorregel: Ein Faktor bleibt stehen: (3x hoch 4)' = 12x hoch 3.\nSummenregel: Summen werden gliedweise abgeleitet. Eine Konstante fällt weg.\n\nBeispiel: f(x) = 3x hoch 4 minus 2x hoch 2 plus 5. Dann ist f'(x) = 12x hoch 3 minus 4x.\n\nWichtige Einzelfälle: (e hoch x)' = e hoch x, (sin x)' = cos x, (cos x)' = minus sin x, (ln x)' = 1/x.",
+      "refs": [
+        "Wikipedia: Ableitungsregel"
+      ]
+    },
+    {
+      "heading": "Produktregel, Quotientenregel, Kettenregel",
+      "text": "Produktregel: (u mal v)' = u' mal v plus u mal v'. Beispiel: (x² mal sin x)' = 2x mal sin x plus x² mal cos x.\n\nQuotientenregel: (u/v)' = (u' mal v minus u mal v') geteilt durch v². Beispiel: (x/(x+1))' = (1 mal (x+1) minus x mal 1) / (x+1)² = 1/(x+1)².\n\nKettenregel: Bei einer verketteten Funktion f(g(x)) gilt: Ableitung der äußeren Funktion (mit dem inneren Teil unverändert) mal Ableitung der inneren Funktion. Beispiel: ((3x+1) hoch 5)' = 5 mal (3x+1) hoch 4 mal 3 = 15 mal (3x+1) hoch 4. Und (e hoch 2x)' = 2 mal e hoch 2x.",
+      "refs": [
+        "Wikipedia: Ableitungsregel"
+      ]
+    },
+    {
+      "heading": "Tangente",
+      "text": "Die Tangente an den Graphen von f im Punkt x₀ hat die Steigung f'(x₀) und geht durch den Punkt (x₀ | f(x₀)). Gleichung: y = f'(x₀) mal (x minus x₀) plus f(x₀).\n\nBeispiel: f(x) = x², Stelle x₀ = 3. f(3) = 9, f'(x) = 2x, also f'(3) = 6. Tangente: y = 6(x minus 3) plus 9 = 6x minus 9."
+    },
+    {
+      "heading": "Hoch- und Tiefpunkte finden",
+      "text": "Notwendig für eine Extremstelle ist f'(x) = 0. Hinreichend ist: f'(x) = 0 und f''(x) ungleich 0. Ist f''(x) kleiner als 0, liegt ein Hochpunkt vor, ist f''(x) größer als 0, ein Tiefpunkt.\n\nBeispiel: f(x) = x³ minus 3x. f'(x) = 3x² minus 3 = 0 ergibt x = 1 oder x = minus 1. f''(x) = 6x. Bei x = 1 ist f'' = 6 und damit größer als 0, also ein Tiefpunkt bei (1 | minus 2). Bei x = minus 1 ist f'' = minus 6, also ein Hochpunkt bei (minus 1 | 2).",
+      "refs": [
+        "Wikipedia: Differentialrechnung"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "Ableitung",
+      "def": "Steigung des Graphen an einer Stelle, geschrieben f'(x)."
+    },
+    {
+      "term": "Tangente",
+      "def": "Gerade, die den Graphen in einem Punkt berührt und dieselbe Steigung hat."
+    },
+    {
+      "term": "Potenzregel",
+      "def": "(x hoch n)' = n mal x hoch (n minus 1)."
+    },
+    {
+      "term": "Produktregel",
+      "def": "(u mal v)' = u' mal v plus u mal v'."
+    },
+    {
+      "term": "Kettenregel",
+      "def": "Äußere Ableitung mal innere Ableitung."
+    },
+    {
+      "term": "Extremstelle",
+      "def": "Stelle, an der ein Hoch- oder Tiefpunkt liegt."
+    },
+    {
+      "term": "notwendige Bedingung",
+      "def": "f'(x) = 0. Sie muss gelten, reicht aber allein nicht aus."
+    },
+    {
+      "term": "hinreichende Bedingung",
+      "def": "f'(x) = 0 und f''(x) ungleich 0. Dann liegt sicher eine Extremstelle vor."
+    }
+  ],
+  "flashcards": [
+    {
+      "q": "Wie lautet die Potenzregel?",
+      "a": "(x hoch n)' = n mal x hoch (n minus 1)."
+    },
+    {
+      "q": "Wie lautet die Produktregel?",
+      "a": "(u mal v)' = u' mal v plus u mal v'."
+    },
+    {
+      "q": "Wie lautet die Kettenregel?",
+      "a": "Ableitung der äußeren Funktion mit unverändertem Inneren mal Ableitung der inneren Funktion."
+    },
+    {
+      "q": "Was ist die Ableitung von e hoch x?",
+      "a": "e hoch x."
+    },
+    {
+      "q": "Was ist die Ableitung von sin x und cos x?",
+      "a": "(sin x)' = cos x und (cos x)' = minus sin x."
+    },
+    {
+      "q": "Wie erkennst du mit der zweiten Ableitung einen Hochpunkt?",
+      "a": "f'(x) = 0 und f''(x) kleiner als 0."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Wie lautet die Ableitung von f(x) = 3x hoch 4 minus 2x² plus 5?",
+      "options": [
+        "12x³ minus 4x plus 5",
+        "12x³ minus 4x",
+        "3x³ minus 2x",
+        "x⁴ minus x²"
+      ],
+      "answer": 1,
+      "explain": "Potenz- und Faktorregel gliedweise, die Konstante 5 fällt weg."
+    },
+    {
+      "q": "Wie lautet die Ableitung von f(x) = (3x + 1) hoch 5?",
+      "options": [
+        "5 mal (3x+1) hoch 4",
+        "3 mal (3x+1) hoch 5",
+        "15 mal (3x+1) hoch 4",
+        "(3x+1) hoch 4"
+      ],
+      "answer": 2,
+      "explain": "Kettenregel: äußere Ableitung 5 mal (3x+1) hoch 4, mal innere Ableitung 3."
+    },
+    {
+      "q": "Wie lautet die Ableitung von f(x) = x² mal sin x?",
+      "options": [
+        "2x mal sin x plus x² mal cos x",
+        "2x mal cos x",
+        "x² mal cos x",
+        "2x mal sin x minus x² mal cos x"
+      ],
+      "answer": 0,
+      "explain": "Produktregel: u' mal v plus u mal v'."
+    },
+    {
+      "q": "Wie lautet die Tangente an f(x) = x² im Punkt x = 3?",
+      "options": [
+        "y = 3x",
+        "y = 6x + 9",
+        "y = 2x + 3",
+        "y = 6x minus 9"
+      ],
+      "answer": 3,
+      "explain": "f(3) = 9 und f'(3) = 6, also y = 6(x minus 3) plus 9 = 6x minus 9."
+    },
+    {
+      "q": "f(x) = x³ minus 3x. Was liegt bei x = 1 vor?",
+      "options": [
+        "Ein Hochpunkt",
+        "Ein Tiefpunkt",
+        "Ein Sattelpunkt",
+        "Keine Extremstelle"
+      ],
+      "answer": 1,
+      "explain": "f'(1) = 0 und f''(1) = 6, also größer als 0, damit ein Tiefpunkt bei (1 | minus 2)."
+    }
+  ],
+  "questions": [
+    {
+      "q": "Erkläre, wie du die Extremstellen einer Funktion bestimmst.",
+      "keyPoints": [
+        "erste Ableitung",
+        "gleich null setzen",
+        "zweite Ableitung",
+        "Hochpunkt",
+        "Tiefpunkt"
+      ]
+    },
+    {
+      "q": "Wann benutzt du die Kettenregel und wie geht sie?",
+      "keyPoints": [
+        "verkettete Funktion",
+        "äußere Ableitung",
+        "innere Ableitung",
+        "multiplizieren"
+      ]
+    }
+  ],
+  "teachBack": {
+    "prompt": "Erkläre einem Mitschüler in drei Minuten, was die Ableitung ist und wie man damit einen Hochpunkt findet.",
+    "mustInclude": [
+      "Steigung",
+      "Ableitung",
+      "Tiefpunkt"
+    ],
+    "followUps": [
+      "Wann reicht f'(x) = 0 nicht aus?",
+      "Wozu braucht man die Kettenregel?"
+    ]
+  },
+  "practice": {
+    "task": "Rechne vier Ableitungs-Aufgaben ohne Hilfe.",
+    "how": "Leite ab: (1) f(x) = 5x³ minus 4x plus 2, (2) g(x) = x mal e hoch x, (3) h(x) = (2x minus 1) hoch 4, (4) k(x) = x/(x+2). Kontrolliere danach mit Wikipedia oder deiner Formelsammlung.",
+    "check": "Du kommst auf (1) 15x² minus 4, (2) e hoch x mal (1 + x), (3) 8 mal (2x minus 1) hoch 3, (4) 2/(x+2)²."
+  },
+  "scenarios": [
+    {
+      "situation": "In einer Aufgabe sollst du die Hochpunkte von f(x) = x³ minus 3x bestimmen. Du setzt f'(x) = 0 und erhältst zwei Stellen. Was machst du als Nächstes?",
+      "options": [
+        {
+          "text": "Beide Stellen sind Hochpunkte, fertig.",
+          "feedback": "f'(x) = 0 ist nur notwendig. Du musst prüfen, welche Art Extremstelle es ist."
+        },
+        {
+          "text": "Ich bilde f''(x) und setze beide Stellen ein. Negativ ergibt einen Hochpunkt, positiv einen Tiefpunkt. Dann berechne ich den y-Wert.",
+          "feedback": "So gehst du vollständig vor: notwendig, hinreichend, y-Wert.",
+          "best": true
+        },
+        {
+          "text": "Ich zeichne den Graphen grob und schätze.",
+          "feedback": "Das kann eine Kontrolle sein, ersetzt aber nicht die Rechnung."
+        }
+      ]
+    }
+  ],
+  "cases": []
+}

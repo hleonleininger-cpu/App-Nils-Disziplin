@@ -1,0 +1,235 @@
+{
+  "format": "disziplin-pack/1",
+  "id": "rhetorik-grundlagen",
+  "topic": "rhetorik",
+  "level": 1,
+  "title": "Frei sprechen: Aufbau, Stimme, Lampenfieber",
+  "summary": "Frei sprechen heißt nicht auswendig lernen, sondern eine klare Struktur im Kopf haben und sie mit eigenen Worten füllen. Du lernst die fünf Arbeitsphasen der klassischen Rhetorik, einen Aufbau, der trägt, und wie du Lampenfieber nutzt statt es zu bekämpfen.",
+  "sources": [
+    {
+      "title": "Rhetorik, Wikipedia (Arbeitsphasen inventio, dispositio, elocutio, memoria, actio)",
+      "url": "https://de.wikipedia.org/wiki/Rhetorik"
+    },
+    {
+      "title": "Brooks, A. W. (2014): Get excited: Reappraising pre-performance anxiety as excitement. Journal of Experimental Psychology: General, 143(3), 1144–1158",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24364682/"
+    },
+    {
+      "title": "Lampenfieber, Wikipedia",
+      "url": "https://de.wikipedia.org/wiki/Lampenfieber"
+    }
+  ],
+  "uncertain": [
+    "Der angegebene Richtwert von etwa 120 bis 150 Wörtern pro Minute ist eine übliche Faustregel für verständliches Sprechen, kein feststehender Wert. Er hängt von Publikum und Thema ab.",
+    "Dass langsames, tiefes Ausatmen vor einem Auftritt hilft, ist eine verbreitete Empfehlung. In diesem Paket ist sie nicht durch eine eigene Quelle belegt.",
+    "Die Studie von Brooks zeigt, dass es in den untersuchten Aufgaben (Karaoke, Rede, Mathe) half, Nervosität als Aufregung zu deuten. Ob das bei jeder Person und jedem Auftritt wirkt, ist offen."
+  ],
+  "explain": [
+    {
+      "heading": "Die fünf Arbeitsphasen der klassischen Rhetorik",
+      "text": "Schon in der Antike (Cicero, Quintilian) wurde eine Rede in fünf Arbeitsphasen geplant. Inventio: Material finden, was will ich sagen? Dispositio: ordnen, in welcher Reihenfolge? Elocutio: ausformulieren, mit welchen Worten und Bildern? Memoria: einprägen, wie behalte ich es? Actio: vortragen, mit Stimme, Haltung und Blick. Wer eine Rede plant, geht diese fünf Schritte durch, bevor er vor andere tritt.",
+      "refs": [
+        "Wikipedia: Rhetorik"
+      ]
+    },
+    {
+      "heading": "Ein Aufbau, der trägt",
+      "text": "Eine kurze Rede lässt sich in vier Teile gliedern. Einstieg: ein Bild, eine Frage oder ein Beispiel, das Aufmerksamkeit weckt. Kernbotschaft: ein Satz, den die Zuhörer mitnehmen sollen. Hauptteil: zwei bis drei Punkte mit jeweils einem Beispiel. Schluss: Kernbotschaft wiederholen und sagen, was als Nächstes zu tun ist. Drei Punkte kann man sich merken, zehn nicht. Schreibe nur Stichworte auf, keinen ausformulierten Text. Wer abliest, klingt abgelesen.",
+      "uncertain": false
+    },
+    {
+      "heading": "Stimme, Tempo und Pausen",
+      "text": "Sprich lauter, als du denkst, aber nicht schreiend. Variiere Tempo und Tonhöhe, sonst klingt es monoton. Als Faustregel gelten etwa 120 bis 150 Wörter pro Minute. Mache nach wichtigen Sätzen eine Pause. Eine Pause wirkt auf dich lang, auf die Zuhörer ruhig und selbstbewusst. Ersetze Füllwörter (äh, also, quasi) durch Pausen. Schau beim Sprechen nacheinander einzelne Personen an und nicht auf die Wand oder auf den Boden.",
+      "uncertain": true
+    },
+    {
+      "heading": "Lampenfieber: Aufregung statt Angst",
+      "text": "Lampenfieber ist normal. Der Körper schüttet vor einem Auftritt Stresshormone aus, Herz und Atmung beschleunigen sich. Alison Wood Brooks (2014) testete bei Karaoke, öffentlicher Rede und Matheaufgaben zwei Strategien: sich beruhigen oder die Nervosität als Aufregung umdeuten, zum Beispiel durch den lauten Satz Ich bin aufgeregt. Wer die Anspannung als Aufregung deutete, fühlte sich aufgeregter statt ängstlich und schnitt besser ab als die, die versuchten, ruhig zu werden. Der Grund: Angst und Aufregung fühlen sich körperlich ähnlich an, man muss nur die Bewertung ändern.\n\nHilfreich kann auch eine gute Vorbereitung sein: Übe laut, nicht im Kopf, und mindestens einmal vor einer Person oder mit Aufnahme.",
+      "refs": [
+        "Brooks 2014"
+      ],
+      "uncertain": true
+    },
+    {
+      "heading": "Üben und Rückmeldung",
+      "text": "Nimm dich mit dem Handy auf und sieh dir die Aufnahme einmal ohne Ton und einmal nur mit Ton an. Achte auf Füllwörter, Tempo, Haltung und Blick. Bitte jemanden um eine konkrete Rückmeldung: Was war klar, was hat gefehlt? Verbessere pro Durchgang nur ein bis zwei Dinge."
+    }
+  ],
+  "terms": [
+    {
+      "term": "inventio",
+      "def": "Stoff sammeln und Argumente finden."
+    },
+    {
+      "term": "dispositio",
+      "def": "Den Stoff gliedern und ordnen."
+    },
+    {
+      "term": "elocutio",
+      "def": "Sprachliche Ausformulierung."
+    },
+    {
+      "term": "memoria",
+      "def": "Einprägen der Rede."
+    },
+    {
+      "term": "actio",
+      "def": "Der Vortrag mit Stimme, Körpersprache und Blick."
+    },
+    {
+      "term": "Kernbotschaft",
+      "def": "Der eine Satz, den die Zuhörer behalten sollen."
+    },
+    {
+      "term": "Lampenfieber",
+      "def": "Aufregung vor einem Auftritt."
+    },
+    {
+      "term": "Reappraisal (Umdeutung)",
+      "def": "Eine Gefühlslage bewusst anders bewerten, zum Beispiel Angst als Aufregung."
+    }
+  ],
+  "flashcards": [
+    {
+      "q": "Nenne die fünf Arbeitsphasen der klassischen Rhetorik.",
+      "a": "Inventio, dispositio, elocutio, memoria, actio."
+    },
+    {
+      "q": "Wie viele Hauptpunkte sollte eine kurze Rede haben?",
+      "a": "Zwei bis drei, mit je einem Beispiel."
+    },
+    {
+      "q": "Was zeigte Brooks (2014) zum Lampenfieber?",
+      "a": "Wer Nervosität als Aufregung deutet, fühlt sich aufgeregter statt ängstlich und schneidet in den Tests besser ab als wer versucht, sich zu beruhigen."
+    },
+    {
+      "q": "Was ersetzt du am besten durch Pausen?",
+      "a": "Füllwörter wie äh oder also."
+    },
+    {
+      "q": "Warum nur Stichworte statt ausformuliertem Text?",
+      "a": "Wer abliest, klingt abgelesen. Stichworte zwingen zum freien Formulieren."
+    },
+    {
+      "q": "Wie übst du am wirksamsten?",
+      "a": "Laut, mit Aufnahme oder vor einer Person, mit konkreter Rückmeldung."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Welche Phase der Rhetorik beschreibt das Ordnen des Stoffs?",
+      "options": [
+        "Inventio",
+        "Memoria",
+        "Actio",
+        "Dispositio"
+      ],
+      "answer": 3,
+      "explain": "Dispositio ist die Gliederung. Inventio ist das Finden, Actio der Vortrag."
+    },
+    {
+      "q": "Welche Strategie wirkte laut Brooks (2014) bei Lampenfieber besser?",
+      "options": [
+        "Sich sagen: Ich muss ruhig werden.",
+        "Sich sagen: Ich bin aufgeregt.",
+        "Nichts tun",
+        "Den Auftritt absagen"
+      ],
+      "answer": 1,
+      "explain": "Die Umdeutung als Aufregung verbesserte Gefühl und Leistung."
+    },
+    {
+      "q": "Wie viele Hauptpunkte kann sich ein Publikum bei einer kurzen Rede gut merken?",
+      "options": [
+        "Zwei bis drei",
+        "Fünf bis sieben",
+        "Zehn",
+        "Einen halben"
+      ],
+      "answer": 0,
+      "explain": "Zwei bis drei Punkte mit Beispielen bleiben hängen."
+    },
+    {
+      "q": "Was machst du statt äh zu sagen?",
+      "options": [
+        "Schneller sprechen",
+        "Aufhören",
+        "Lauter werden",
+        "Eine kurze Pause machen"
+      ],
+      "answer": 3,
+      "explain": "Eine Pause wirkt ruhig und gibt dir Zeit zum Denken."
+    },
+    {
+      "q": "Wie bereitest du dich am besten auf einen Vortrag vor?",
+      "options": [
+        "Den Text nur im Kopf durchgehen",
+        "Erst im Auftritt überlegen",
+        "Laut üben, aufnehmen und Rückmeldung holen",
+        "Den Text komplett auswendig lernen"
+      ],
+      "answer": 2,
+      "explain": "Lautes Üben und Rückmeldung bringen am meisten."
+    }
+  ],
+  "questions": [
+    {
+      "q": "Wie baust du eine zweiminütige Rede auf?",
+      "keyPoints": [
+        "Einstieg",
+        "Kernbotschaft",
+        "zwei bis drei Punkte",
+        "Beispiele",
+        "Schluss"
+      ]
+    },
+    {
+      "q": "Wie gehst du mit Lampenfieber um?",
+      "keyPoints": [
+        "umdeuten",
+        "Aufregung",
+        "üben",
+        "Atmen",
+        "Vorbereitung"
+      ]
+    }
+  ],
+  "teachBack": {
+    "prompt": "Erkläre einem Freund, wie man eine kurze Rede vorbereitet und mit Lampenfieber umgeht.",
+    "mustInclude": [
+      "Kernbotschaft",
+      "Pausen",
+      "Lampenfieber"
+    ],
+    "followUps": [
+      "Warum nur Stichworte?",
+      "Wie übst du, ohne dass es auswendig klingt?"
+    ]
+  },
+  "practice": {
+    "task": "Nimm eine Zwei-Minuten-Rede auf dem Handy auf.",
+    "how": "Wähle ein Thema, das du kennst (dein Sport, ein Buch, ein Projekt). Schreibe nur fünf Stichworte: Einstieg, Kernbotschaft, zwei Punkte, Schluss. Sprich zwei Minuten frei und nimm dich auf. Sieh dir die Aufnahme an und zähle die Füllwörter.",
+    "check": "Du hast eine Aufnahme, kennst deine Füllwörter-Zahl und willst beim nächsten Mal höchstens halb so viele."
+  },
+  "scenarios": [
+    {
+      "situation": "Du sollst in 10 Minuten vor der Klasse sprechen. Dein Herz rast, die Hände zittern. Was tust du?",
+      "options": [
+        {
+          "text": "Du versuchst krampfhaft, dich zu beruhigen, und sagst dir, dass du nicht nervös sein darfst.",
+          "feedback": "Das Beruhigen gegen den Körper gelingt selten. Besser umdeuten."
+        },
+        {
+          "text": "Du sagst dir laut oder leise: Ich bin aufgeregt, ich freue mich darauf. Du atmest ruhig aus und gehst deine Stichworte noch einmal durch.",
+          "feedback": "Die Umdeutung nutzt die Energie, die du ohnehin hast.",
+          "best": true
+        },
+        {
+          "text": "Du sagst die Rede ab.",
+          "feedback": "Vermeiden verstärkt die Angst vor dem nächsten Mal."
+        }
+      ]
+    }
+  ],
+  "cases": []
+}

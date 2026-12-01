@@ -1,0 +1,221 @@
+{
+  "format": "disziplin-pack/1",
+  "id": "buecher-aktiv-lesen",
+  "topic": "buecher",
+  "level": 1,
+  "title": "Bücher aktiv lesen und behalten",
+  "summary": "Wer ein Buch nur durchliest, vergisst das meiste schnell wieder. Wer vorher Fragen stellt, beim Lesen markiert und danach aus dem Gedächtnis wiedergibt, behält deutlich mehr. Du lernst die SQ3R-Methode und warum Abfragen besser wirkt als Wiederlesen.",
+  "sources": [
+    {
+      "title": "Roediger, H. L. & Karpicke, J. D. (2006): Test-enhanced learning: Taking memory tests improves long-term retention. Psychological Science, 17(3), 249–255",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16507066/"
+    },
+    {
+      "title": "SQ3R-Methode, Wikipedia (mit Verweis auf Francis P. Robinson: Effective Study, 1946)",
+      "url": "https://de.wikipedia.org/wiki/SQ3R-Methode"
+    },
+    {
+      "title": "Mortimer J. Adler, Charles Van Doren: How to Read a Book, Neuausgabe 1972"
+    }
+  ],
+  "uncertain": [
+    "Wie viele Seiten du pro Tag lesen solltest, ist eine persönliche Frage. Die Zahlen im Paket (zum Beispiel 20 Seiten) sind Beispiele, keine belegten Richtwerte."
+  ],
+  "explain": [
+    {
+      "heading": "SQ3R: fünf Schritte statt einfach loslesen",
+      "text": "SQ3R stammt vom Psychologen Francis P. Robinson (1946). Die Buchstaben stehen für fünf Schritte.\n\nSurvey (überblicken): Titel, Inhaltsverzeichnis, Überschriften und Klappentext ansehen, bevor du anfängst.\nQuestion (fragen): Formuliere zwei bis drei Fragen, die das Kapitel beantworten soll.\nRead (lesen): Lies das Kapitel und suche die Antworten.\nRecite (wiedergeben): Schließe das Buch und sage laut oder schriftlich, was du behalten hast.\nReview (wiederholen): Gehe die Fragen und Notizen später noch einmal durch, zum Beispiel am nächsten Tag und nach einer Woche.",
+      "refs": [
+        "Wikipedia: SQ3R-Methode"
+      ]
+    },
+    {
+      "heading": "Abfragen schlägt Wiederlesen",
+      "text": "Roediger und Karpicke ließen Studierende kurze Texte lernen. Eine Gruppe las den Text mehrfach, die andere las ihn einmal und schrieb dann auf, was sie behalten hatte. Direkt danach schnitt die Wiederlese-Gruppe besser ab. Nach zwei Tagen und nach einer Woche war es umgekehrt: Wer sich selbst abgefragt hatte, erinnerte sich deutlich mehr. Interessant: Die Wiederleser fühlten sich sicherer, obwohl sie weniger wussten. Das gute Gefühl beim Wiederlesen täuscht also.",
+      "refs": [
+        "Roediger und Karpicke 2006"
+      ]
+    },
+    {
+      "heading": "Notizen und Zitate festhalten",
+      "text": "Schreibe beim Lesen mit: Markiere sparsam (pro Seite höchstens ein oder zwei Sätze) und schreibe an den Rand, warum. Notiere starke Zitate mit Seitenzahl, damit du sie wiederfindest und korrekt zitieren kannst. Schreibe am Ende jedes Kapitels in drei Sätzen die Kernaussage in eigenen Worten auf. Wenn du das nicht schaffst, hast du es noch nicht verstanden und liest die Stelle noch einmal.\n\nIn dieser App kannst du Zitate und Notizen unter Mehr, Bücher speichern."
+    },
+    {
+      "heading": "Fragen an ein Buch (nach Adler und Van Doren)",
+      "text": "Adler und Van Doren schlagen vor, drei Fragen zu stellen: Worum geht es im Ganzen? Was wird im Einzelnen gesagt, und wie begründet der Autor das? Ist das Buch wahr, und was bedeutet es für mich? Die dritte Frage ist die wichtigste: Ein Buch, das du nicht mit deinem eigenen Leben und Wissen verbindest, bleibt nicht hängen.",
+      "refs": [
+        "Adler und Van Doren"
+      ]
+    },
+    {
+      "heading": "Ein Leseplan, der hält",
+      "text": "Lege eine feste Zeit am Tag fest, zum Beispiel direkt nach dem Abendessen, und eine kleine Mindestmenge, zum Beispiel 20 Minuten. Ein kleines Ziel, das du jeden Tag schaffst, bringt mehr als ein großes, das du oft verpasst. Handy in ein anderes Zimmer. Wenn ein Buch nach 50 Seiten gar nichts mit dir macht, darfst du es weglegen.",
+      "uncertain": true
+    }
+  ],
+  "terms": [
+    {
+      "term": "SQ3R",
+      "def": "Lesemethode: Survey, Question, Read, Recite, Review."
+    },
+    {
+      "term": "aktives Lesen",
+      "def": "Lesen mit Fragen, Notizen und anschließender Wiedergabe statt bloßem Durchlesen."
+    },
+    {
+      "term": "Testeffekt",
+      "def": "Das Abrufen von Wissen aus dem Gedächtnis verbessert das spätere Behalten stärker als Wiederlesen."
+    },
+    {
+      "term": "Kernaussage",
+      "def": "Der zentrale Gedanke eines Kapitels oder Buches in ein bis drei Sätzen."
+    },
+    {
+      "term": "Zitat",
+      "def": "Wörtlich übernommene Stelle, mit Seitenzahl und Quelle."
+    }
+  ],
+  "flashcards": [
+    {
+      "q": "Wofür stehen die fünf Buchstaben von SQ3R?",
+      "a": "Survey, Question, Read, Recite, Review."
+    },
+    {
+      "q": "Was zeigten Roediger und Karpicke 2006?",
+      "a": "Wer sich selbst abfragt, behält langfristig mehr als wer den Text mehrfach liest."
+    },
+    {
+      "q": "Warum täuscht das Gefühl beim Wiederlesen?",
+      "a": "Der Text fühlt sich vertraut an, daraus entsteht Sicherheit, obwohl das Wissen nicht besser im Gedächtnis ist."
+    },
+    {
+      "q": "Was gehört zu einem Zitat in deinen Notizen?",
+      "a": "Der Wortlaut, die Seitenzahl und die Quelle."
+    },
+    {
+      "q": "Welche Frage ist laut Adler und Van Doren die wichtigste?",
+      "a": "Was bedeutet das Buch für mich, und stimmt es?"
+    },
+    {
+      "q": "Was machst du, wenn du ein Kapitel nicht in drei Sätzen zusammenfassen kannst?",
+      "a": "Du hast es noch nicht verstanden und liest die Stellen noch einmal."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Was ist der erste Schritt bei SQ3R?",
+      "options": [
+        "Das ganze Buch lesen",
+        "Fragen am Ende beantworten",
+        "Überblick verschaffen: Titel, Inhaltsverzeichnis, Überschriften",
+        "Alles unterstreichen"
+      ],
+      "answer": 2,
+      "explain": "Survey heißt überblicken, bevor man liest."
+    },
+    {
+      "q": "Welche Methode behält man laut Roediger und Karpicke langfristig besser?",
+      "options": [
+        "Den Text einmal lesen und dann aus dem Gedächtnis aufschreiben, was man behalten hat",
+        "Den Text viermal lesen",
+        "Den Text unterstreichen",
+        "Den Text nur überfliegen"
+      ],
+      "answer": 0,
+      "explain": "Nach zwei Tagen und einer Woche schnitt die Abfragegruppe deutlich besser ab."
+    },
+    {
+      "q": "Du hast ein Kapitel gelesen, fühlst dich sicher, kannst es aber ohne Buch nicht wiedergeben. Was bedeutet das?",
+      "options": [
+        "Alles in Ordnung, das Gefühl zählt.",
+        "Du bist müde, das ist egal.",
+        "Das Buch ist schlecht.",
+        "Das Wissen sitzt noch nicht fest, du solltest dich abfragen und Lücken nachlesen."
+      ],
+      "answer": 3,
+      "explain": "Das Vertrautheitsgefühl täuscht. Abfragen zeigt, was wirklich sitzt."
+    },
+    {
+      "q": "Wie notierst du ein Zitat richtig?",
+      "options": [
+        "Nur den Satz",
+        "Den Satz, die Seitenzahl und die Quelle",
+        "Nur das Buch",
+        "Eigene Worte ohne Hinweis"
+      ],
+      "answer": 1,
+      "explain": "Nur mit Seitenzahl findest du die Stelle wieder und kannst korrekt zitieren."
+    },
+    {
+      "q": "Wann ist der beste Zeitpunkt für die erste Wiederholung?",
+      "options": [
+        "Direkt nach dem Lesen, dann am nächsten Tag und nach etwa einer Woche",
+        "Nie, einmal reicht",
+        "Erst nach einem Jahr",
+        "Nur kurz vor der Klausur"
+      ],
+      "answer": 0,
+      "explain": "Verteiltes Wiederholen hilft dem Gedächtnis, auch wenn die genauen Abstände je nach Stoff variieren."
+    }
+  ],
+  "questions": [
+    {
+      "q": "Beschreibe, wie du ein Kapitel nach SQ3R durcharbeiten würdest.",
+      "keyPoints": [
+        "Überblick",
+        "Fragen",
+        "Lesen",
+        "Wiedergeben",
+        "Wiederholen"
+      ]
+    },
+    {
+      "q": "Warum bringt Abfragen mehr als Wiederlesen?",
+      "keyPoints": [
+        "Abruf",
+        "Gedächtnis",
+        "Testeffekt",
+        "Vertrautheit täuscht",
+        "langfristig"
+      ]
+    }
+  ],
+  "teachBack": {
+    "prompt": "Erkläre einem Freund in drei Minuten, wie er ein Buch so liest, dass er danach wirklich etwas weiß.",
+    "mustInclude": [
+      "Fragen",
+      "Wiedergabe",
+      "Notizen"
+    ],
+    "followUps": [
+      "Warum fühlt sich Wiederlesen sicherer an, als es ist?",
+      "Wie machst du dir Lesen zur Gewohnheit?"
+    ]
+  },
+  "practice": {
+    "task": "Lies heute 20 Minuten in deinem Buch nach der SQ3R-Methode.",
+    "how": "Lege vorher zwei Fragen an das Kapitel fest. Lies. Schließe das Buch und schreibe die Kernaussage in drei Sätzen auf. Notiere ein Zitat mit Seitenzahl.",
+    "check": "Du hast zwei Fragen, drei Sätze in eigenen Worten und ein Zitat mit Seite notiert."
+  },
+  "scenarios": [
+    {
+      "situation": "Du hast ein Kapitel zweimal gelesen und fühlst dich gut vorbereitet. Am nächsten Tag fragt dich ein Freund, worum es ging, und du kommst ins Stocken. Was lernst du daraus?",
+      "options": [
+        {
+          "text": "Das Buch war eben schlecht geschrieben.",
+          "feedback": "Wahrscheinlicher ist, dass du dich nicht abgefragt hast. Wiederlesen erzeugt nur ein Vertrautheitsgefühl."
+        },
+        {
+          "text": "Nächstes Mal lese ich einmal, schreibe dann aus dem Kopf auf, was ich behalten habe, und lese nur die Lücken nach.",
+          "feedback": "Genau das ist der Testeffekt: Abrufen festigt Wissen stärker als Wiederlesen.",
+          "best": true
+        },
+        {
+          "text": "Ich lese künftig zehnmal.",
+          "feedback": "Mehr Wiederlesen verbessert das langfristige Behalten kaum, verbraucht aber viel Zeit."
+        }
+      ]
+    }
+  ],
+  "cases": []
+}

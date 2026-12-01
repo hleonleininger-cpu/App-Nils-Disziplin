@@ -242,13 +242,17 @@ describe('Einstellungen', () => {
 });
 
 describe('Platzhalter werden durch echte Pakete ersetzt', () => {
+  const mk = (id, topic, placeholder) => ({ id, topic, title: id, level: 1, sources: [{ title: 'Quelle' }], flashcards: [{ q: 'a', a: 'b' }], quiz: [], explain: [], questions: [], terms: [], scenarios: [], cases: [], placeholder });
   it('sobald ein echtes Paket für ein Thema da ist, verschwinden die Platzhalter dieses Themas', () => {
     boot('2026-11-24', '16:00');
-    expect(A.getPacks().filter((p) => p.topic === 'rhetorik').every((p) => p.placeholder)).toBe(true);
-    store.set('pack:rhetorik-echt', { id: 'rhetorik-echt', topic: 'rhetorik', title: 'Echt', level: 1, sources: [{ title: 'Quelle' }], flashcards: [{ q: 'a', a: 'b' }], quiz: [], explain: [], questions: [], terms: [], scenarios: [], cases: [], placeholder: false });
-    const r = A.getPacks().filter((p) => p.topic === 'rhetorik');
-    expect(r.map((p) => p.id)).toEqual(['rhetorik-echt']);
-    // andere Themen behalten ihre Platzhalter
-    expect(A.getPacks().some((p) => p.topic === 'gentleman' && p.placeholder)).toBe(true);
+    store.set('pack:eigen-platzhalter', mk('eigen-platzhalter', 'eigenes-thema', true));
+    expect(A.getPacks().filter((p) => p.topic === 'eigenes-thema').map((p) => p.id)).toEqual(['eigen-platzhalter']);
+    store.set('pack:eigen-echt', mk('eigen-echt', 'eigenes-thema', false));
+    expect(A.getPacks().filter((p) => p.topic === 'eigenes-thema').map((p) => p.id)).toEqual(['eigen-echt']);
+  });
+  it('die mitgelieferten Pakete sind alle echt, keine Platzhalter', () => {
+    boot('2026-11-24', '16:00');
+    expect(A.getPacks().length).toBeGreaterThanOrEqual(16);
+    expect(A.getPacks().some((p) => p.placeholder)).toBe(false);
   });
 });

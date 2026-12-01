@@ -1,7 +1,7 @@
 import * as store from '../core/store.js';
 import * as A from '../core/actions.js';
 import { todayStr } from '../lib/clock.js';
-import { esc } from '../lib/util.js';
+import { esc, addressed } from '../lib/util.js';
 import { ACT, go } from './nav.js';
 import { icon } from './icons.js';
 import { toast } from './fx.js';
@@ -19,7 +19,7 @@ export default {
     const topic = A.topicFor(today);
     const book = A.currentBook();
     const f = plan.free;
-    return `<div style="margin:10px 2px 0"><div class="cap">Nach der Schule</div><h1 style="margin-top:6px;font-size:30px">${esc(S.name)}, was jetzt?</h1><p class="muted" style="margin-top:6px">Du wählst. Der Rest des Tages passt sich an.</p></div>
+    return `<div style="margin:10px 2px 0"><div class="cap">Nach der Schule</div><h1 style="margin-top:6px;font-size:30px">${esc(addressed(S, 'was jetzt?'))}</h1><p class="muted" style="margin-top:6px">Du wählst. Der Rest des Tages passt sich an.</p></div>
     ${opt(1, topic?.icon || 'book', 'Lernen', esc(topic?.name || 'Lernthema') + (topic?.hint ? ' · ' + esc(topic.hint) : ''), 'b-pick', 'learn', topic?.color || '#ff6b2c')}
     ${opt(2, 'read', 'Lesen', esc(book ? book.title + (book.page ? ' · ab Seite ' + book.page : '') : 'Dein Buch, ein paar Seiten'), 'b-pick', 'read', '#d9779f')}
     ${opt(3, 'pause', 'Freizeit', f.takenMin ? `Schon ${f.takenMin} Min genommen. Weitere 15 Minuten nur, wenn danach alle Aufgaben noch reinpassen.` : '15 Minuten, aber nur, wenn danach alle Aufgaben noch in den Tag passen.', 'b-free', 'free', '#3cc4b0')}

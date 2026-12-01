@@ -113,7 +113,7 @@ async function waitServer() {
     await click('Lektion starten');
     await page.waitForURL(/#\/session/);
     ok((await page.locator('#sess').innerText()).includes('Neues Wissen'), 'Sitzung beginnt mit Erklärung (Thema neu)');
-    ok(/Platzhalter/.test(await page.locator('#sess').innerText()), 'Platzhalter-Paket ist in der Lektion sichtbar als Platzhalter gekennzeichnet');
+    { const st = await page.locator('#sess').innerText(); ok(!/Platzhalter/.test(st) && /Quellen:/.test(st), 'Lektion zeigt Quellen und kein Platzhalter-Kennzeichen mehr'); }
     await shot('session-read');
     let guard = 0;
     while (!(await page.locator('#sess').innerText()).includes('Weiter zum Tag') && guard++ < 60) {
@@ -246,11 +246,11 @@ async function waitServer() {
     ok(/11:00/.test(t), 'Verschlafen: neue Aufstehzeit 11:00 im Plan');
     await shot('verschlafen');
 
-    // ---- Neue Themen sichtbar und als Platzhalter gekennzeichnet ----
+    // ---- Neue Themen sichtbar, ohne Platzhalter ----
     await page.goto(URL + '#/lernen');
     t = await text();
     ok(/Gentleman & Charme/.test(t) && /Rhetorik & freies Sprechen/.test(t) && /Selbstorganisation & Zeitmanagement/.test(t) && /Kleidung & Stil/.test(t), 'Lernen zeigt die vier neuen Themen');
-    ok((await page.locator('.chip', { hasText: 'Platzhalter' }).count()) >= 4, 'Themen mit Platzhalter-Paketen sind gekennzeichnet');
+    ok((await page.locator('.chip', { hasText: 'Platzhalter' }).count()) === 0, 'Kein Thema ist mehr als Platzhalter gekennzeichnet');
     // ---- Weitere Screens ----
     for (const r of ['woche', 'lernen', 'settings', 'stundenplan', 'buecher', 'import']) {
       await page.goto(URL + '#/' + r);
@@ -392,7 +392,7 @@ async function waitServer() {
     await page.locator('#imp').fill(JSON.stringify(pk));
     await page.getByRole('button', { name: 'Prüfen' }).click();
     await page.waitForSelector('#res .err');
-    ok(/Keine Quellen/.test(await page.locator('#res').innerText()) && (await page.locator('[data-act="i-do"]').count()) === 0, 'Import ohne Quellen wird abgelehnt (kein Importieren-Knopf)');
+    ok(/nennt keine Quellen/.test(await page.locator('#res').innerText()) && (await page.locator('[data-act="i-do"]').count()) === 0, 'Import ohne Quellen wird abgelehnt (kein Importieren-Knopf)');
     await shot('import-ohne-quellen');
     await page.locator('#imp').fill(JSON.stringify({ ...pk, sources: [{ title: 'Bundesbank, Monatsbericht', url: 'https://www.bundesbank.de' }], uncertain: ['Diese Zahl ist nicht sicher belegt.'], practice: { task: 'Tu es', how: 'So', check: 'Fertig' } }));
     await page.getByRole('button', { name: 'Prüfen' }).click();
@@ -408,7 +408,7 @@ async function waitServer() {
     ok(/MD Paket/.test(await page.locator('#res').innerText()), 'Markdown-Import wird erkannt');
     await page.locator('#imp').fill('"topic": "finanzen",\n"title": "T",\n"sources": [{"title":"S"}]\n}');
     await page.getByRole('button', { name: 'Prüfen' }).click();
-    ok(/öffnende geschweifte Klammer/.test(await page.locator('#res').innerText()) && !/Feld "topic" fehlt/.test(await page.locator('#res').innerText()), 'JSON ohne öffnende Klammer: klare Meldung statt "topic fehlt"');
+    ok(/öffnende geschweifte Klammer/.test(await page.locator('#res').innerText()) && !/topic/.test(await page.locator('#res').innerText()), 'JSON ohne öffnende Klammer: klare Meldung statt "topic fehlt"');
     await page.locator('#imp').fill('{kaputt');
     await page.getByRole('button', { name: 'Prüfen' }).click();
     ok(/JSON unvollständig oder fehlerhaft/.test(await page.locator('#res').innerText()), 'Kaputtes JSON wird verständlich gemeldet');
@@ -445,6 +445,68 @@ async function waitServer() {
       const sw2 = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       ok(sw2 <= 1, `375 px: ${r} ohne horizontales Scrollen (${sw2})`);
     }
+    // 320 px (kleine Telefone)
+    await page.setViewportSize({ width: 320, height: 700 });
+    for (const r of ['heute', 'lernen', 'plan', 'woche', 'settings', 'hausaufgaben', 'import', 'buecher', 'stundenplan']) {
+      await page.goto(URL + '#/' + r);
+      await page.waitForTimeout(200);
+      const sw3 = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      ok(sw3 <= 1, `320 px: ${r} ohne horizontales Scrollen (${sw3})`);
+    }
+    await page.setViewportSize({ width: 375, height: 812 });
+
+    // ---- Langer und leerer Name ----
+    await page.goto(URL + '#/settings');
+    await settle();
+    const nameIn = page.locator('input[data-path="name"]');
+    ok((await nameIn.getAttribute('maxlength')) === '30', 'Namensfeld hat maxlength 30');
+    await nameIn.fill('N'.repeat(300));
+    await nameIn.dispatchEvent('change');
+    ok((await page.evaluate(() => JSON.parse(localStorage.getItem(localStorage.getItem('disziplin.clockOffset') ? 'disziplin.sandbox.v1' : 'disziplin.v1')).data.settings.v.name.length)) <= 30, 'Langer Name wird auf 30 Zeichen begrenzt');
+    await nameIn.fill('');
+    await nameIn.dispatchEvent('change');
+    await page.goto(URL + '#/heute');
+    await settle();
+    const t0 = await text();
+    ok(!/^\s*·/.test(t0) && !/^, /.test(t0) && !/ , was jetzt/.test(t0), 'Leerer Name: keine führenden Kommas oder Punkte');
+    ok((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1, 'Leerer Name: kein horizontales Scrollen');
+    await page.goto(URL + '#/settings');
+    await settle();
+    await page.locator('input[data-path="name"]').fill('Nils');
+    await page.locator('input[data-path="name"]').dispatchEvent('change');
+
+    // ---- Toast-Stapel ----
+    await page.evaluate(() => { for (let i = 0; i < 6; i++) document.dispatchEvent(new CustomEvent('app-error', { detail: { msg: 'Test-Meldung' } })); });
+    ok((await page.locator('#toasts .toast').count()) === 1, 'Gleiche Meldung erscheint nur einmal');
+
+    // ---- Zwei Tabs: kein Überschreiben ----
+    await page.goto(URL + '#/heute');
+    await settle();
+    const tabB = await ctx.newPage();
+    await tabB.goto(URL + '#/heute');
+    await tabB.waitForSelector('#view > *');
+    // Tab A (page) ändert den Namen, danach Tab B (veraltet geöffnet) trinkt Wasser
+    await page.goto(URL + '#/settings');
+    await settle();
+    await page.locator('input[data-path="name"]').fill('TabA');
+    await page.locator('input[data-path="name"]').dispatchEvent('change');
+    await page.waitForTimeout(500);
+    await tabB.locator('[data-act="h-water"]').first().click();
+    await tabB.waitForTimeout(600);
+    await tabB.close(); // pagehide schreibt noch einmal
+    await page.waitForTimeout(300);
+    const st = await page.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem(localStorage.getItem('disziplin.clockOffset') ? 'disziplin.sandbox.v1' : 'disziplin.v1')).data;
+      const day = Object.keys(d).filter((k) => k.startsWith('day:')).map((k) => (d[k].v || {}).water || 0);
+      return { name: d.settings.v.name, water: Math.max(0, ...day) };
+    });
+    ok(st.name === 'TabA', `Zwei Tabs: Namensänderung aus Tab A bleibt erhalten (${st.name})`);
+    ok(st.water > 0, `Zwei Tabs: Wasser aus Tab B bleibt erhalten (${st.water})`);
+    await page.goto(URL + '#/settings');
+    await settle();
+    await page.locator('input[data-path="name"]').fill('Nils');
+    await page.locator('input[data-path="name"]').dispatchEvent('change');
+
     ok(errors.length === 0, `Keine Konsolenfehler (${errors.length})`);
     errors.slice(0, 10).forEach((e) => console.log('   ', e));
     await browser.close();

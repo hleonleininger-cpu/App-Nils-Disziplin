@@ -24,6 +24,11 @@ export const SPORT_INFO = {
   jog: { title: 'Joggen', icon: 'run' },
   handball: { title: 'Handball', icon: 'ball' },
 };
+export const sportTitle = (sp) => (sp?.type === 'custom' ? String(sp.name || '').trim() || 'Sport' : SPORT_INFO[sp?.type]?.title || 'Sport');
+export const sportIcon = (sp) => (sp?.type === 'custom' ? 'run' : SPORT_INFO[sp?.type]?.icon || 'run');
+/** Dauer des Sports in Minuten (eigener Sport hat seine eigene Dauer). */
+export const sportDurOf = (S, sp) => (sp.type === 'custom' ? Math.max(10, Number(sp.dur) || 60) : S.sportDur?.[sp.type] || (sp.type === 'gym' ? 75 : 45));
+const flexSport = (t) => t === 'jog' || t === 'custom';
 export const FREE_SLOT = 15; // Minuten pro Druck auf "15 Minuten Freizeit"
 export const HANDBALL_TRAVEL = 20; // Minuten Hin- und Rückweg
 
@@ -129,9 +134,10 @@ export function windowOptions(win, ctx) {
   const sp = sportOf(S, wd);
   if (win.minutes >= 25) out.push({ kind: 'learn', label: 'Lernblock', dur: win.minutes, reason: `${win.minutes} Min Lernen` });
   // Gym liegt immer abends (ab 19:00), deshalb nur Joggen als Vorschlag für eine Lücke tagsüber
-  if (sp.type === 'jog' && !sportBlockDone) {
-    const d = S.sportDur?.jog || 45;
-    if (win.minutes >= d) out.push({ kind: 'sport', label: 'Joggen', dur: d, reason: `Joggen passt hier rein (${d} Min)` });
+  if (flexSport(sp.type) && !sportBlockDone) {
+    const d = sportDurOf(S, sp);
+    const nm = sportTitle(sp);
+    if (win.minutes >= d) out.push({ kind: 'sport', label: nm, dur: d, reason: `${nm} passt hier rein (${d} Min)` });
   }
   const sdm = sdMinutes(S);
   if (win.minutes >= sdm) out.push({ kind: 'sd', label: 'Selbstverteidigung', dur: sdm, reason: `${sdm} Min Selbstverteidigung` });
@@ -231,10 +237,10 @@ export function buildDay(ctx) {
     const id = `win-${w.start}-${kind}`;
     const b = {
       id, kind: kind === 'learn' ? 'learn' : kind, window: true, winKey: w.key,
-      title: kind === 'learn' ? `Lernblock (${w.source === 'ausfall' ? 'Ausfall' : 'Freistunde'})` : kind === 'sport' ? SPORT_INFO[sp.type]?.title || 'Sport' : kind === 'sd' ? 'Selbstverteidigung' : kind === 'read' ? 'Lesen' : 'Freizeit',
+      title: kind === 'learn' ? `Lernblock (${w.source === 'ausfall' ? 'Ausfall' : 'Freistunde'})` : kind === 'sport' ? sportTitle(sp) : kind === 'sd' ? 'Selbstverteidigung' : kind === 'read' ? 'Lesen' : 'Freizeit',
       sub: `${w.periods[0]}.–${w.periods[1]}. Stunde${kind === 'learn' && topic ? ' · ' + topic.name : ''}`,
       start: w.start, dur, color: kind === 'learn' ? topic?.color || COLORS.learn : COLORS[kind] || COLORS.learn,
-      icon: kind === 'learn' ? topic?.icon || 'book' : kind === 'sport' ? SPORT_INFO[sp.type]?.icon : kind === 'sd' ? 'shield' : 'book',
+      icon: kind === 'learn' ? topic?.icon || 'book' : kind === 'sport' ? sportIcon(sp) : kind === 'sd' ? 'shield' : 'book',
       topicId: kind === 'learn' ? topic?.id : null, minDur: dur, optional: false,
     };
     b.status = flexStatus(id, b.start + b.dur, true);
@@ -349,15 +355,15 @@ export function buildDay(ctx) {
     flexDefs.push({ id: 'sd', kind: 'sd', title: 'Selbstverteidigung', sub: sdSub(m), dur: m, min: m, color: COLORS.sd, icon: 'shield', carryable: true, must: true });
   }
   // 6) Sport: Gym ab 19:00 (eine feste Dauer), Joggen flexibel ab 16:00
-  if (!sportInWindow && (sp.type === 'gym' || sp.type === 'jog')) {
-    const d = S.sportDur?.[sp.type] || (sp.type === 'gym' ? 75 : 45);
-    flexDefs.push({ id: 'sport', kind: 'sport', title: SPORT_INFO[sp.type].title, sub: '', subFn: sp.type === 'gym' ? gymLabel : dayword, dur: d, min: d, earliest: hm(sp.type === 'gym' ? S.gymEarliest || '19:00' : S.sportEarliest || '16:00'), color: COLORS.sport, icon: SPORT_INFO[sp.type].icon, carryable: true });
+  if (!sportInWindow && (sp.type === 'gym' || flexSport(sp.type))) {
+    const d = sportDurOf(S, sp);
+    flexDefs.push({ id: 'sport', kind: 'sport', title: sportTitle(sp), sub: '', subFn: sp.type === 'gym' ? gymLabel : dayword, dur: d, min: d, earliest: hm(sp.type === 'gym' ? S.gymEarliest || '19:00' : S.sportEarliest || '16:00'), color: COLORS.sport, icon: sportIcon(sp), carryable: true });
   }
   if (!wantedKinds.read) {
     const extra = comp?.extraPages ? ` · +${comp.extraPages} Seite Ausgleich` : '';
     flexDefs.push({ id: 'read', kind: 'read', title: 'Lesen', sub: (book ? book.title : 'Buch') + extra, dur: S.readMinutes || 20, min: 10, color: COLORS.read, icon: 'book', carryable: true });
   }
-  if (S.project) flexDefs.push({ id: 'project', kind: 'project', title: `Projekt: ${S.project}`, sub: '30 Min dranbleiben', dur: 30, min: 15, color: COLORS.project, icon: 'wrench', optional: true });
+  if (S.project) flexDefs.push({ id: 'project', kind: 'project', title: `Projekt: ${S.project}`, sub: '', subFn: (_start, b) => `${b.dur} Min dranbleiben`, dur: 30, min: 15, color: COLORS.project, icon: 'wrench', optional: true });
 
   // Wahl "Worauf hast du Bock?" bevorzugt
   let ordered = flexDefs;
@@ -401,7 +407,7 @@ export function buildDay(ctx) {
     add({ ...f, start: spot.start, dur: spot.dur, status: 'pending', shrunk: spot.dur < f.dur });
   }
 
-  for (const b of blocks) if (b.subFn) b.sub = b.subFn(b.start);
+  for (const b of blocks) if (b.subFn) b.sub = b.subFn(b.start, b);
 
   // Abendcheck: keine feste Uhrzeit. Die Zeit wird nach dem letzten Block reserviert (frühestens zur Richtzeit).
   // Nils startet ihn selbst per Knopf. Er wird nie automatisch als verpasst gewertet.

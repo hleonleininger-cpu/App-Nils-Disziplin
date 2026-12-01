@@ -1,0 +1,219 @@
+{
+  "format": "disziplin-pack/1",
+  "id": "gentleman-manieren",
+  "topic": "gentleman",
+  "level": 2,
+  "title": "Manieren und Gesprächsführung",
+  "summary": "Manieren sind Rücksicht, die man sieht: pünktlich sein, zuhören, Handy weg, am Tisch aufmerksam sein. Gute Gesprächsführung besteht aus echtem Interesse und aus Zuhören. Der Name Knigge steht dafür, geht aber auf ein Buch über den Umgang mit Menschen zurück, nicht auf eine Regelsammlung.",
+  "sources": [
+    {
+      "title": "Adolph Freiherr Knigge: Über den Umgang mit Menschen (1788), Projekt Gutenberg-DE",
+      "url": "https://www.projekt-gutenberg.org/knigge/umgang/umgang.html"
+    },
+    {
+      "title": "Knigge, Wikipedia (Buch, Autor und Wirkungsgeschichte)",
+      "url": "https://de.wikipedia.org/wiki/Knigge"
+    },
+    {
+      "title": "Aktives Zuhören, Wikipedia",
+      "url": "https://de.wikipedia.org/wiki/Aktives_Zuh%C3%B6ren"
+    }
+  ],
+  "uncertain": [
+    "Tischregeln und Umgangsformen sind Konventionen und unterscheiden sich je nach Land, Familie und Anlass. Hier steht, was in Deutschland üblich ist, nicht was zwingend gilt.",
+    "Wer wem das Du anbietet, wird traditionell nach Alter und Rang geregelt. Im Alltag junger Leute gilt das oft lockerer."
+  ],
+  "explain": [
+    {
+      "heading": "Was Knigge wirklich meinte",
+      "text": "Adolph Freiherr Knigge veröffentlichte 1788 das Buch Über den Umgang mit Menschen. Es ist keine Sammlung von Benimmregeln, sondern ein Buch über Klugheit und Rücksicht im Umgang mit anderen, über Gespräche, Freundschaft und Verhalten in Gesellschaft. Später wurde sein Name zum Stichwort für Benimmregeln. Der Kern bleibt: Gute Manieren zeigen, dass dir andere nicht egal sind.",
+      "refs": [
+        "Knigge 1788",
+        "Wikipedia: Knigge"
+      ]
+    },
+    {
+      "heading": "Grundregeln im Alltag",
+      "text": "Sei pünktlich oder sag früh Bescheid. Sag Bitte und Danke. Lass andere ausreden. Halt Türen auf, biete Hilfe an. Steck das Handy weg, wenn du mit jemandem sprichst, und leg es am Tisch nicht auf den Tisch. Grüße zuerst, wenn du einen Raum betrittst. Entschuldige dich knapp und ehrlich, wenn du einen Fehler gemacht hast.",
+      "uncertain": false
+    },
+    {
+      "heading": "Am Tisch",
+      "text": "Warte, bis alle ihr Essen haben oder der Gastgeber beginnt. Serviette auf den Schoß. Besteck von außen nach innen. Nicht mit vollem Mund sprechen, keine Ellbogen auf den Tisch beim Essen, kein Handy. Gabel und Messer legst du nach dem Essen parallel auf den Teller. Sag Bescheid, wenn du den Tisch verlässt. Bei einer Einladung bedankst du dich, am besten am Ende persönlich und am nächsten Tag kurz schriftlich.",
+      "uncertain": true
+    },
+    {
+      "heading": "Gespräche führen",
+      "text": "Stelle offene Fragen (Wie, Was, Erzähl mir mehr), höre zu und gib das Gehörte kurz wieder. Sprich nicht schlecht über Abwesende. Unterbrich nicht. Wenn du etwas ablehnst, tu es freundlich und klar. Bei Smalltalk helfen drei Themen: die Situation (Veranstaltung, Ort), die Person (woher, was macht sie gern) und Gemeinsamkeiten. Alles ehrlich gemeint, nicht als Technik.",
+      "refs": [
+        "Wikipedia: Aktives Zuhören"
+      ]
+    },
+    {
+      "heading": "Siezen, Duzen, Anreden",
+      "text": "Erwachsene, die du nicht kennst, siezt du, bis dir das Du angeboten wird. Traditionell bietet der Ältere oder Ranghöhere das Du an. Sprich Menschen mit Namen an und sprich ihn richtig aus. Wenn du unsicher bist, frage freundlich nach.",
+      "uncertain": true
+    }
+  ],
+  "terms": [
+    {
+      "term": "Etikette",
+      "def": "Regeln für höfliches Verhalten in bestimmten Situationen."
+    },
+    {
+      "term": "Rücksicht",
+      "def": "Verhalten, das auf die Lage der anderen achtet."
+    },
+    {
+      "term": "offene Frage",
+      "def": "Eine Frage, die nicht mit Ja oder Nein beantwortet wird."
+    },
+    {
+      "term": "Smalltalk",
+      "def": "Lockeres Gespräch über unverfängliche Themen, das Kontakt herstellt."
+    },
+    {
+      "term": "Gastgeber",
+      "def": "Wer einlädt und für die Gäste verantwortlich ist."
+    }
+  ],
+  "flashcards": [
+    {
+      "q": "Was ist das Kernanliegen von Knigge (1788)?",
+      "a": "Klugheit und Rücksicht im Umgang mit Menschen, nicht eine Liste von Tischregeln."
+    },
+    {
+      "q": "In welcher Reihenfolge benutzt du Besteck am Tisch?",
+      "a": "Von außen nach innen."
+    },
+    {
+      "q": "Was tust du mit dem Handy, wenn du jemandem zuhörst?",
+      "a": "Wegstecken, nicht auf den Tisch legen."
+    },
+    {
+      "q": "Wann fängst du an zu essen?",
+      "a": "Wenn alle ihr Essen haben oder der Gastgeber beginnt."
+    },
+    {
+      "q": "Wer bietet traditionell das Du an?",
+      "a": "Der Ältere oder Ranghöhere."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Welche Frage ist offen?",
+      "options": [
+        "Was hat dir am besten geschmeckt?",
+        "Hat es geschmeckt?",
+        "Warst du da?",
+        "Kommst du mit?"
+      ],
+      "answer": 0,
+      "explain": "Eine Was-Frage lädt zum Erzählen ein."
+    },
+    {
+      "q": "Du kommst 15 Minuten zu spät. Was ist richtig?",
+      "options": [
+        "Nichts sagen",
+        "Dem anderen die Schuld geben",
+        "Gar nicht kommen",
+        "Früh Bescheid sagen und dich entschuldigen"
+      ],
+      "answer": 3,
+      "explain": "Früh Bescheid geben zeigt Respekt vor der Zeit des anderen."
+    },
+    {
+      "q": "Was gilt am Tisch bei der Reihenfolge des Bestecks?",
+      "options": [
+        "Von innen nach außen",
+        "Egal",
+        "Von außen nach innen",
+        "Immer nur die Gabel"
+      ],
+      "answer": 2,
+      "explain": "Du beginnst mit dem äußersten Besteck und arbeitest dich nach innen vor."
+    },
+    {
+      "q": "Wann darfst du bei einem Essen mit Gastgeber anfangen zu essen?",
+      "options": [
+        "Sobald du dein Essen hast",
+        "Wenn der Gastgeber beginnt oder alle ihr Essen haben",
+        "Wenn du Hunger hast",
+        "Nie vor dem Nachtisch"
+      ],
+      "answer": 1,
+      "explain": "Du wartest auf die anderen oder den Gastgeber."
+    },
+    {
+      "q": "Ein Mitschüler erzählt etwas Persönliches. Wie zeigst du Interesse?",
+      "options": [
+        "Aufs Handy schauen",
+        "Sofort von dir erzählen",
+        "Zuhören, nachfragen und das Gehörte kurz wiedergeben",
+        "Das Thema wechseln"
+      ],
+      "answer": 2,
+      "explain": "Zuhören und Nachfragen zeigen echtes Interesse."
+    }
+  ],
+  "questions": [
+    {
+      "q": "Warum ist Pünktlichkeit eine Form von Respekt?",
+      "keyPoints": [
+        "Zeit",
+        "anderen wichtig",
+        "früh Bescheid sagen",
+        "Rücksicht",
+        "Verlässlichkeit"
+      ]
+    },
+    {
+      "q": "Wie führst du ein Gespräch, in dem sich der andere ernst genommen fühlt?",
+      "keyPoints": [
+        "zuhören",
+        "offene Fragen",
+        "nicht unterbrechen",
+        "Handy weg",
+        "wiedergeben"
+      ]
+    }
+  ],
+  "teachBack": {
+    "prompt": "Erkläre einem Freund, warum Manieren mehr sind als Regeln, und gib drei Beispiele aus dem Alltag.",
+    "mustInclude": [
+      "Rücksicht",
+      "Pünktlichkeit",
+      "Zuhören"
+    ],
+    "followUps": [
+      "Wann ist es okay, eine Regel zu brechen?",
+      "Wie gehst du mit Menschen um, die sich nicht an Regeln halten?"
+    ]
+  },
+  "practice": {
+    "task": "Eine Woche lang ein Handy-weg-Gespräch am Tag und eine Danke-Nachricht.",
+    "how": "Führe heute ein Gespräch von mindestens fünf Minuten, bei dem dein Handy in der Tasche bleibt. Schreib einer Person, die dir geholfen hat, eine kurze und ehrliche Danke-Nachricht.",
+    "check": "Du hast beides getan und notierst, wie die Person reagiert hat."
+  },
+  "scenarios": [
+    {
+      "situation": "Du bist bei den Eltern deiner Freundin zum Essen eingeladen. Alle bekommen ihr Essen, nur deines kommt später. Was tust du?",
+      "options": [
+        {
+          "text": "Du fängst schon an zu essen.",
+          "feedback": "Höflicher ist es zu warten oder die anderen zu bitten, anzufangen."
+        },
+        {
+          "text": "Du wartest, bis dein Essen da ist, oder nimmst die freundliche Aufforderung zum Anfangen an, und bedankst dich.",
+          "feedback": "Du bleibst aufmerksam und höflich.",
+          "best": true
+        },
+        {
+          "text": "Du schaust aufs Handy, bis das Essen kommt.",
+          "feedback": "Das Handy am Tisch wirkt desinteressiert."
+        }
+      ]
+    }
+  ],
+  "cases": []
+}

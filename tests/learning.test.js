@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { parseImport, validatePack } from '../src/engine/importer.js';
-import { pickTopic, newProgress, buildSession, statusOf, applyScore, matchKeyPoints, packsFor } from '../src/engine/learning.js';
+import { pickTopic, newProgress, buildSession, statusOf, applyScore, matchKeyPoints, packsFor, itemsFromPacks } from '../src/engine/learning.js';
 import { BUILTIN_PACKS } from '../src/data/packs/index.js';
 import { DEFAULT_TOPICS } from '../src/data/topics.js';
 
@@ -16,8 +16,8 @@ describe('Import JSON', () => {
   it('meldet fehlende Felder und falschen Antwortindex', () => {
     const r = validatePack({ title: 'x', quiz: [{ q: 'A?', options: ['a', 'b'], answer: 5 }] }, { strict: true });
     expect(r.ok).toBe(false);
-    expect(r.errors.join(' ')).toMatch(/topic/);
-    expect(r.errors.join(' ')).toMatch(/Quiz-Frage 1/);
+    expect(r.errors.join(' ')).toMatch(/zu welchem Thema/);
+    expect(r.errors.join(' ')).toMatch(/Quizfrage 1/);
   });
   it('alle eingebauten Pakete sind gültig', () => {
     for (const p of BUILTIN_PACKS) {
@@ -188,13 +188,13 @@ describe('Import: Quellen, unsicher, Praxisaufgabe', () => {
   it('Paket ohne Quellen wird abgelehnt, nicht nur gewarnt', () => {
     const r = parseImport(JSON.stringify(base)).results[0];
     expect(r.ok).toBe(false);
-    expect(r.errors.join(' ')).toMatch(/Keine Quellen/);
+    expect(r.errors.join(' ')).toMatch(/nennt keine Quellen/);
   });
   it('leere oder Platzhalter-Quellen werden abgelehnt', () => {
     expect(parseImport(JSON.stringify({ ...base, sources: [] })).results[0].ok).toBe(false);
     const r = parseImport(JSON.stringify({ ...base, sources: [{ title: 'Platzhalter-Inhalt, nicht quellengeprüft' }] })).results[0];
     expect(r.ok).toBe(false);
-    expect(r.errors.join(' ')).toMatch(/Keine echten Quellen/);
+    expect(r.errors.join(' ')).toMatch(/nur ein Platzhalter/);
   });
   it('mit echter Quelle wird es angenommen und "placeholder" nicht übernommen', () => {
     const r = parseImport(JSON.stringify({ ...base, placeholder: true, sources: [{ title: 'EZB, Geldpolitik', url: 'https://www.ecb.europa.eu' }] })).results[0];
@@ -222,7 +222,7 @@ describe('Import: Quellen, unsicher, Praxisaufgabe', () => {
     const txt = '"topic": "finanzen",\n"title": "T",\n"sources": [{"title":"S"}]\n}';
     const r = parseImport(txt);
     expect(r.fatal).toMatch(/öffnende geschweifte Klammer/);
-    expect(r.fatal).toMatch(/keine Feldfehler/);
+    expect(r.fatal).toMatch(/nicht gelesen/);
     expect(r.results).toEqual([]);
   });
   it('Markdown mit Praxisaufgabe und unsicher', () => {
@@ -237,13 +237,13 @@ describe('Import: Quellen, unsicher, Praxisaufgabe', () => {
 import { PROMPT_TEMPLATE } from '../src/data/texts.js';
 import { PACK_SPEC } from '../src/engine/importer.js';
 describe('Neue Themen und Auftrag', () => {
-  it('vier neue Themen mit Platzhalter-Paketen und Praxisaufgabe', () => {
+  it('vier neue Themen mit echten Paketen und Praxisaufgabe', () => {
     for (const id of ['gentleman', 'rhetorik', 'selbstorganisation', 'kleidung']) {
       expect(DEFAULT_TOPICS.find((t) => t.id === id), id).toBeDefined();
       const ps = packsFor(id, BUILTIN_PACKS);
       expect(ps.length, id).toBeGreaterThan(0);
       for (const p of ps) {
-        expect(p.placeholder).toBe(true);
+        expect(p.placeholder).toBe(false);
         expect(p.practice?.task, p.id).toBeTruthy();
         expect(p.flashcards.length).toBeGreaterThanOrEqual(3);
         expect(p.quiz.length).toBeGreaterThanOrEqual(2);
@@ -269,5 +269,42 @@ describe('Neue Themen und Auftrag', () => {
     expect(t).toMatch(/"uncertain": true/);
     expect(t).toMatch(/"sources" ist Pflicht/);
     expect(t).toMatch(/lehnt ein Paket ohne echte Quellen ab/);
+  });
+});
+
+describe('Keine doppelten Fragen in einer Lektion', () => {
+  it('über viele Tage, Themen und Wissensstände kommt keine Frage zweimal vor', () => {
+    for (const t of DEFAULT_TOPICS) {
+      const packs = packsFor(t.id, BUILTIN_PACKS);
+      for (let d = 1; d <= 28; d++) {
+        for (const prog of [
+          { sessions: 0, seen: [], gaps: [], k: 0 },
+          { sessions: 3, seen: packs.map((p) => p.id), gaps: [], k: 50 },
+          { sessions: 5, seen: [packs[0].id], gaps: itemsFromPacks(packs).slice(0, 4).map((i) => i.id), k: 30 },
+        ]) {
+          for (const mini of [false, true]) {
+            const { steps } = buildSession({ topic: t, packs, progress: prog, date: `2026-12-${String(d).padStart(2, '0')}`, mini });
+            const ids = steps.flatMap((s) => (s.items || []).map((i) => i.id));
+            expect(new Set(ids).size, `${t.id} ${d} ${prog.sessions} ${mini}`).toBe(ids.length);
+          }
+        }
+      }
+    }
+  });
+});
+
+describe('Import-Meldungen ohne interne Feldnamen', () => {
+  it('nennt keine Feldnamen wie topic, title, answer, teachBack, sources', () => {
+    const bad = [
+      {},
+      { topic: 'x' },
+      { topic: 'x', title: 'y', quiz: [{ q: 'a', options: ['b'], answer: 5 }], scenarios: [{ options: [] }], cases: [{}], sources: [] },
+      { topic: 'x', title: 'y', explain: [{ text: 'z'.repeat(20001) }], teachBack: { prompt: 'p' }, sources: [{ title: 'Platzhalter' }] },
+    ];
+    for (const raw of bad) {
+      const r = validatePack(raw, { strict: true });
+      const all = [...r.errors, ...r.warnings].join(' ');
+      expect(all).not.toMatch(/\b(topic|title|answer|teachBack|sources|situation|story|solution|refs|explain|flashcards|best)\b/);
+    }
   });
 });

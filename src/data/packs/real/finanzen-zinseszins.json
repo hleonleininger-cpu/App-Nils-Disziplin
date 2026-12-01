@@ -1,0 +1,223 @@
+{
+  "format": "disziplin-pack/1",
+  "id": "finanzen-zinseszins",
+  "topic": "finanzen",
+  "level": 1,
+  "title": "Zinseszins und Inflation",
+  "summary": "Wer Zinsen mitverzinsen lässt, wächst nicht gleichmäßig, sondern immer schneller. Inflation arbeitet dagegen und nimmt dem Geld Kaufkraft. Beides zusammen entscheidet, ob Sparen etwas bringt.",
+  "sources": [
+    {
+      "title": "Statistisches Bundesamt (Destatis): Verbraucherpreisindex Deutschland, Jahreswerte (2022: 6,9 %, 2023: 5,9 %, 2024: 2,2 %)",
+      "url": "https://genesis.destatis.de/datenbank/online/statistic/61111/table/61111-0001"
+    },
+    {
+      "title": "Destatis: Verbraucherpreisindex und Inflationsrate, Erklärung",
+      "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/_inhalt.html"
+    },
+    {
+      "title": "Europäische Zentralbank: Inflationsziel von 2 %",
+      "url": "https://www.ecb.europa.eu/mopo/strategy/pricestab/html/index.de.html"
+    },
+    {
+      "title": "Zinseszins (Formel und Herleitung), Wikipedia",
+      "url": "https://de.wikipedia.org/wiki/Zinseszins"
+    }
+  ],
+  "uncertain": [
+    "Die Regel 72 ist nur eine Näherung. Bei sehr hohen oder sehr niedrigen Zinssätzen weicht sie merklich ab.",
+    "Wie hoch die Inflation in den nächsten Jahren liegt, weiß niemand. Die 2 % sind ein Ziel der EZB, keine Vorhersage."
+  ],
+  "explain": [
+    {
+      "heading": "Zinseszins: Zinsen auf Zinsen",
+      "text": "Bei einfacher Verzinsung bekommst du jedes Jahr nur Zinsen auf dein Startkapital. Beim Zinseszins werden die Zinsen mitverzinst. Die Formel lautet: Endkapital = Startkapital mal (1 + Zinssatz) hoch Jahre.\n\nBeispiel: 1.000 Euro, 5 % pro Jahr, 10 Jahre. Einfach verzinst sind es 1.500 Euro. Mit Zinseszins 1.000 mal 1,05 hoch 10 = 1.628,89 Euro. Nach 20 Jahren sind es 2.653,30 Euro, nach 30 Jahren 4.321,94 Euro. Der Unterschied wächst mit der Zeit, weil die Kurve immer steiler wird.",
+      "refs": [
+        "Wikipedia: Zinseszins"
+      ]
+    },
+    {
+      "heading": "Regel 72: schnell überschlagen",
+      "text": "Wie lange dauert es, bis sich Geld verdoppelt? Teile 72 durch den Zinssatz in Prozent. Bei 6 % sind es etwa 12 Jahre, bei 8 % etwa 9 Jahre, bei 4 % etwa 18 Jahre. Das ist eine Faustregel zum Überschlagen, kein exakter Wert.",
+      "uncertain": true
+    },
+    {
+      "heading": "Inflation: das Geld wird weniger wert",
+      "text": "Inflation heißt, dass die Preise im Durchschnitt steigen. Für dein Geld bekommst du dann weniger. In Deutschland lag die Inflationsrate laut Destatis 2022 bei 6,9 %, 2023 bei 5,9 % und 2024 bei 2,2 %. Ein Warenkorb, der 100 Euro kostete, kostete bei 6,9 % Inflation danach 106,90 Euro.\n\nDie EZB strebt mittelfristig 2 % an. Bei 2 % pro Jahr ist die Kaufkraft von 100 Euro nach 10 Jahren auf etwa 82 Euro gesunken, wenn das Geld nichts verdient.",
+      "refs": [
+        "Destatis",
+        "EZB"
+      ]
+    },
+    {
+      "heading": "Realzins: was am Ende übrig bleibt",
+      "text": "Der Nominalzins ist der Zins, der auf dem Papier steht. Der Realzins berücksichtigt die Inflation. Als Näherung gilt: Realzins = Nominalzins minus Inflationsrate. Bei 3 % Zins und 2 % Inflation bleiben ungefähr 1 %. Exakt sind es 0,98 %. Liegt der Zins unter der Inflation, verliert dein Geld real an Wert, auch wenn die Zahl auf dem Konto wächst."
+    }
+  ],
+  "terms": [
+    {
+      "term": "Zinseszins",
+      "def": "Zinsen, die selbst wieder verzinst werden."
+    },
+    {
+      "term": "Nominalzins",
+      "def": "Der Zinssatz, der vertraglich vereinbart ist, ohne Inflation."
+    },
+    {
+      "term": "Realzins",
+      "def": "Zins nach Abzug der Inflation, also der Zuwachs an Kaufkraft."
+    },
+    {
+      "term": "Inflation",
+      "def": "Anstieg des allgemeinen Preisniveaus über die Zeit."
+    },
+    {
+      "term": "Kaufkraft",
+      "def": "Was du für einen bestimmten Geldbetrag kaufen kannst."
+    },
+    {
+      "term": "Verbraucherpreisindex",
+      "def": "Maß des Statistischen Bundesamts, wie sich die Preise für einen typischen Warenkorb der Haushalte entwickeln."
+    }
+  ],
+  "flashcards": [
+    {
+      "q": "Wie lautet die Zinseszinsformel?",
+      "a": "Endkapital = Startkapital mal (1 + Zinssatz) hoch Jahre."
+    },
+    {
+      "q": "Was ist der Unterschied zwischen einfacher Verzinsung und Zinseszins?",
+      "a": "Bei einfacher Verzinsung gibt es nur Zinsen auf das Startkapital, beim Zinseszins werden auch die bereits gezahlten Zinsen mitverzinst."
+    },
+    {
+      "q": "Was besagt die Regel 72?",
+      "a": "72 geteilt durch den Zinssatz in Prozent ergibt ungefähr die Jahre bis zur Verdopplung."
+    },
+    {
+      "q": "Welches Inflationsziel hat die EZB?",
+      "a": "2 % mittelfristig."
+    },
+    {
+      "q": "Wie berechnest du den Realzins näherungsweise?",
+      "a": "Nominalzins minus Inflationsrate."
+    },
+    {
+      "q": "Wie hoch war die Inflationsrate in Deutschland 2022?",
+      "a": "6,9 % (Jahresdurchschnitt laut Destatis)."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "1.000 Euro werden 10 Jahre lang mit 5 % pro Jahr verzinst, mit Zinseszins. Wie viel sind es ungefähr?",
+      "options": [
+        "1.500,00 Euro",
+        "1.550,00 Euro",
+        "1.050,00 Euro",
+        "1.628,89 Euro"
+      ],
+      "answer": 3,
+      "explain": "1.000 mal 1,05 hoch 10 ergibt 1.628,89 Euro. 1.500 Euro wären es nur bei einfacher Verzinsung."
+    },
+    {
+      "q": "Wie lange dauert es nach der Regel 72 ungefähr, bis sich Geld bei 4 % Zins verdoppelt?",
+      "options": [
+        "8 Jahre",
+        "18 Jahre",
+        "12 Jahre",
+        "25 Jahre"
+      ],
+      "answer": 1,
+      "explain": "72 geteilt durch 4 ergibt 18 Jahre."
+    },
+    {
+      "q": "Du lässt 1.000 Euro ein Jahr auf einem Konto ohne Zinsen liegen, die Inflation beträgt 2 %. Was stimmt?",
+      "options": [
+        "Du hast weiter 1.000 Euro, kannst dir dafür aber etwas weniger kaufen.",
+        "Du hast 20 Euro mehr.",
+        "Das Geld ist weg.",
+        "Das Geld ist mehr wert als vorher."
+      ],
+      "answer": 0,
+      "explain": "Die Zahl bleibt gleich, die Kaufkraft sinkt um etwa 2 %."
+    },
+    {
+      "q": "Welche Inflationsrate strebt die EZB mittelfristig an?",
+      "options": [
+        "10 %",
+        "0 %",
+        "5 %",
+        "2 %"
+      ],
+      "answer": 3,
+      "explain": "Die EZB hat in ihrer Strategie von 2021 ein Ziel von 2 % festgelegt."
+    },
+    {
+      "q": "Ein Konto bringt 4 % Zinsen, die Inflation liegt bei 3 %. Wie hoch ist der Realzins ungefähr?",
+      "options": [
+        "7 %",
+        "minus 1 %",
+        "1 %",
+        "4 %"
+      ],
+      "answer": 2,
+      "explain": "4 % minus 3 % ergibt ungefähr 1 %."
+    }
+  ],
+  "questions": [
+    {
+      "q": "Erkläre in eigenen Worten, warum Geld beim Zinseszins immer schneller wächst.",
+      "keyPoints": [
+        "Zinsen werden mitverzinst",
+        "Basis wird jedes Jahr größer",
+        "exponentiell",
+        "Zeit"
+      ]
+    },
+    {
+      "q": "Warum reicht es nicht, nur auf den Zinssatz zu schauen?",
+      "keyPoints": [
+        "Inflation",
+        "Realzins",
+        "Kaufkraft",
+        "Nominalzins"
+      ]
+    }
+  ],
+  "teachBack": {
+    "prompt": "Erkläre einem Freund in drei Minuten, warum früh sparen so viel ausmacht und warum die Inflation mitrechnet.",
+    "mustInclude": [
+      "Zinseszins",
+      "Inflation",
+      "Realzins"
+    ],
+    "followUps": [
+      "Was wäre, wenn der Zins unter der Inflation liegt?",
+      "Warum bringt dasselbe Geld nach 30 Jahren so viel mehr als nach 10?"
+    ]
+  },
+  "practice": {
+    "task": "Rechne selbst ein Zinseszins-Beispiel durch.",
+    "how": "Nimm den Taschenrechner. Rechne aus, was 1.000 Euro bei 4 % nach 20 Jahren ergeben (1,04 hoch 20 mal 1.000). Rechne dann zum Vergleich aus, was bei einfacher Verzinsung herauskäme.",
+    "check": "Du kommst auf etwa 2.191 Euro mit Zinseszins und 1.800 Euro ohne. Du kannst den Unterschied in einem Satz erklären."
+  },
+  "scenarios": [
+    {
+      "situation": "Dir wird ein Sparkonto mit 0,5 % Zinsen angeboten. Die Inflation liegt bei 2 %. Was denkst du?",
+      "options": [
+        {
+          "text": "Gut, es ist sicher, also verliere ich nichts.",
+          "feedback": "Auf dem Konto sinkt die Zahl nicht, aber die Kaufkraft schon. Real verlierst du etwa 1,5 % pro Jahr."
+        },
+        {
+          "text": "Für Geld, das ich bald brauche, ist das okay. Für langfristiges Geld sollte ich Alternativen prüfen, weil real etwas verloren geht.",
+          "feedback": "Genau. Kurzfristiges Geld braucht Sicherheit, langfristiges Geld muss die Inflation schlagen.",
+          "best": true
+        },
+        {
+          "text": "Zinsen sind egal, nur der Kontostand zählt.",
+          "feedback": "Der Kontostand ist nur die halbe Wahrheit. Entscheidend ist, was du dafür kaufen kannst."
+        }
+      ]
+    }
+  ],
+  "cases": []
+}

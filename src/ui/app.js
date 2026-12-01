@@ -6,7 +6,7 @@ import { todayStr, nowTs, isSimulated, nowMin } from '../lib/clock.js';
 import { weekdayIdx, fmt, addDays, niceDate } from '../lib/dates.js';
 import { DAY_COLORS } from '../data/texts.js';
 import { setSoundEnabled } from '../lib/sound.js';
-import { esc } from '../lib/util.js';
+import { esc, nameOf } from '../lib/util.js';
 import { ACT, setRefresh } from './nav.js';
 import { initFx, modal, toast } from './fx.js';
 import { icon } from './icons.js';
@@ -24,6 +24,9 @@ import stundenplan, { onChange as ttChange } from './stundenplan.js';
 import buecher from './buecher.js';
 import importScreen from './import.js';
 import hausaufgaben from './hausaufgaben.js';
+import { reportError, installGlobalHandlers } from '../lib/errlog.js';
+import { backupReminder } from './backup.js';
+import { showSimCleanup } from './settings.js';
 
 const SCREENS = Object.fromEntries([heute, bock, lernen, session, plan, abend, woche, settings, stundenplan, buecher, importScreen, hausaufgaben].map((s) => [s.route, s]));
 const TABS = [
@@ -75,14 +78,18 @@ function installBanner() {
   let dismissed = false;
   try {
     dismissed = localStorage.getItem('disziplin.installHint') === '1';
-  } catch {}
+  } catch {
+    // nicht lesbar: Hinweis einfach zeigen
+  }
   if (dismissed || !N.isIOS() || N.isStandalone()) return '';
   return `<div class="card tight" id="inst" style="border-color:var(--accent)"><b>Auf den Homescreen legen</b><p class="muted" style="margin-top:4px">In Safari unten auf Teilen tippen (Quadrat mit Pfeil), dann "Zum Home-Bildschirm". So läuft die App vollbildig und kann Hinweise schicken.</p><div class="btns"><button class="btn sm" data-act="inst-x">Verstanden</button></div></div>`;
 }
 ACT['inst-x'] = () => {
   try {
     localStorage.setItem('disziplin.installHint', '1');
-  } catch {}
+  } catch (e) {
+    reportError('Hinweis-Einstellung konnte nicht gespeichert werden', e);
+  }
   document.getElementById('inst')?.remove();
 };
 
@@ -92,11 +99,11 @@ function showAlerts() {
   if (!al) return;
   const S = store.getSettings();
   const hard = S.hardTone;
-  const name = S.name;
+  const name = nameOf(S);
   if (al.type === 'missed') {
     const restore = Math.ceil(al.prev / 2);
     const when = al.date === addDays(todayStr(), -1) ? 'Gestern' : niceDate(al.date);
-    modal(`<div class="alert-miss big-msg"><div class="big-ic" style="color:#ff9b99">${icon('warn', 30)}</div><h2>${hard ? `${esc(name)}. ${when} ist komplett ausgefallen. Du Versager.` : `${esc(name)}, ${when} ist komplett ausgefallen.`}</h2>
+    modal(`<div class="alert-miss big-msg"><div class="big-ic" style="color:#ff9b99">${icon('warn', 30)}</div><h2>${hard ? `${name ? `${esc(name)}. ` : ''}${when} ist komplett ausgefallen. Du Versager.` : `${name ? `${esc(name)}, ` : ''}${name ? when.charAt(0).toLowerCase() + when.slice(1) : when} ist komplett ausgefallen.`}</h2>
       <p>${al.prev ? `Deine Kette von <b>${al.prev}</b> ${al.prev === 1 ? 'Tag' : 'Tagen'} ist gerissen.` : 'Die Kette ist weg.'}</p>
       <p class="muted" style="margin-top:8px">${hard ? 'Das war es. Aber das hier ist nicht das Ende:' : ''} Mach heute <b>drei Mini-Lektionen</b> ${al.prev ? `und deine Streak steht wieder bei <b>${restore}</b>.` : 'und du bist wieder drin.'}</p>
       <p style="margin-top:8px"><b>Nächster Schritt: Mini-Lektion 1 von 3. Jetzt.</b></p></div>
@@ -134,7 +141,7 @@ function tick1s() {
   const sim = document.getElementById('sim');
   if (sim) {
     sim.hidden = !isSimulated();
-    if (isSimulated()) sim.textContent = `Test-Uhr ${fmt(nowMin())}`;
+    if (isSimulated()) sim.textContent = `Testmodus (Kopie) · ${fmt(nowMin())}`;
   }
 }
 function tick20s() {
@@ -152,20 +159,31 @@ function tick20s() {
 export async function start() {
   // Service Worker gleich zu Beginn registrieren, auch vor der Anmeldung (Offline-Hülle, Push)
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
-    navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('SW', e));
+    navigator.serviceWorker.register('./sw.js').catch((e) => reportError('Service Worker konnte nicht starten', e));
   }
+  installGlobalHandlers();
+  document.addEventListener('app-error', (ev) => {
+    const msg = ev.detail?.msg || 'Fehler';
+    const text = msg === 'Speichern fehlgeschlagen'
+      ? 'Deine letzte Änderung ist auf diesem Gerät nicht gespeichert. Speicher voll oder privater Modus? Sicherung speichern und unter Mehr > Fehlerprotokoll nachsehen.'
+      : 'Details unter Mehr > Fehlerprotokoll.';
+    toast(text, { kind: 'hard', title: msg, ms: 9000 });
+  });
   initFx();
+  if (store.lastSaveFailed()) document.dispatchEvent(new CustomEvent('app-error', { detail: { msg: 'Speichern fehlgeschlagen' } }));
   setSoundEnabled(store.getSettings().sound);
   shell();
   document.documentElement.style.setProperty('--day', DAY_COLORS[weekdayIdx(todayStr())]);
 
   // Anmeldung
   if (sync.cloudConfigured) {
-    await sync.initAuth().catch(() => {});
+    await sync.initAuth().catch((e) => reportError('Anmeldung konnte nicht geprüft werden', e));
     let skip = false;
     try {
       skip = localStorage.getItem('disziplin.skipAuth') === '1';
-    } catch {}
+    } catch {
+      skip = false;
+    }
     if (!sync.isLoggedIn() && !skip) {
       document.getElementById('app').innerHTML = authHtml();
       bindGlobal();
@@ -184,7 +202,13 @@ export async function start() {
   lastDate = todayStr();
   render();
   if (!store.getMeta().onboarded) showOnboarding(() => { render(); });
-  else showAlerts();
+  else {
+    showAlerts();
+    setTimeout(() => {
+      if (A.simLeftovers()) toast('In deinen echten Daten stecken Reste einer früheren Simulation.', { kind: 'warn', title: 'Simulationsreste', ms: 12000, actions: [{ label: 'Ansehen', run: () => showSimCleanup() }] });
+      backupReminder();
+    }, 1200);
+  }
 
   store.onChange((key) => {
     if (key === 'settings') setSoundEnabled(store.getSettings().sound);

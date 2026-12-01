@@ -1,0 +1,242 @@
+{
+  "format": "disziplin-pack/1",
+  "id": "selbstorganisation-grundlagen",
+  "topic": "selbstorganisation",
+  "level": 1,
+  "title": "Prioritäten, Wochenplan, Gewohnheiten",
+  "summary": "Wer Wichtiges von Dringendem trennt, die Woche vorher plant und sich Wenn-dann-Pläne setzt, schafft mehr mit weniger Willenskraft. Gewohnheiten brauchen oft länger als drei Wochen. Das Paket zeigt Methoden und was die Forschung dazu sagt.",
+  "sources": [
+    {
+      "title": "Eisenhower-Prinzip, Wikipedia",
+      "url": "https://de.wikipedia.org/wiki/Eisenhower-Prinzip"
+    },
+    {
+      "title": "Gollwitzer, P. M. (1999): Implementation intentions: Strong effects of simple plans. American Psychologist, 54(7), 493–503",
+      "url": "https://psycnet.apa.org/record/1999-05760-004"
+    },
+    {
+      "title": "Lally, P. et al. (2010): How are habits formed: Modelling habit formation in the real world. European Journal of Social Psychology, 40(6), 998–1009",
+      "url": "https://onlinelibrary.wiley.com/doi/10.1002/ejsp.674"
+    },
+    {
+      "title": "Planungsfehlschluss, Wikipedia",
+      "url": "https://de.wikipedia.org/wiki/Planungsfehlschluss"
+    },
+    {
+      "title": "Pomodoro-Technik, Wikipedia",
+      "url": "https://de.wikipedia.org/wiki/Pomodoro-Technik"
+    }
+  ],
+  "uncertain": [
+    "Die Pomodoro-Technik (25 Minuten Arbeit, 5 Minuten Pause) ist beliebt, ihre Wirkung ist aber nicht durch große Studien belegt. Probiere aus, welche Längen für dich passen.",
+    "Die Studie von Lally stammt von 96 Personen und untersuchte einfache Gewohnheiten wie Trinken, Obst essen oder Bewegung. Für komplexe Gewohnheiten kann es länger dauern."
+  ],
+  "explain": [
+    {
+      "heading": "Wichtig oder dringend: die Eisenhower-Matrix",
+      "text": "Das Eisenhower-Prinzip sortiert Aufgaben in zwei Fragen: Ist es wichtig (bringt es mich meinen Zielen näher)? Ist es dringend (hat es bald eine Frist)? Daraus ergeben sich vier Felder. Wichtig und dringend: sofort erledigen. Wichtig, aber nicht dringend: einen Termin einplanen, hier entsteht der größte Gewinn (lernen, Sport, Beziehungen). Dringend, aber nicht wichtig: wenn möglich abgeben oder knapp erledigen. Weder noch: streichen. Viele Menschen verbringen ihre Zeit im dritten Feld, weil es sich dringend anfühlt, und vernachlässigen das zweite.",
+      "refs": [
+        "Wikipedia: Eisenhower-Prinzip"
+      ]
+    },
+    {
+      "heading": "Wochenplanung",
+      "text": "Plane einmal pro Woche, am besten am Sonntagabend oder Freitag. Schritt 1: Termine eintragen (Schule, Training, Familie). Schritt 2: Lege drei wichtige Ziele für die Woche fest. Schritt 3: Verteile sie auf konkrete Zeitblöcke. Schritt 4: Plane Puffer ein. Menschen planen meist zu optimistisch (Planungsfehlschluss): Aufgaben brauchen fast immer länger als gedacht. Rechne deshalb 20 bis 50 % mehr Zeit ein.",
+      "refs": [
+        "Wikipedia: Planungsfehlschluss"
+      ],
+      "uncertain": true
+    },
+    {
+      "heading": "Wenn-dann-Pläne",
+      "text": "Gollwitzer zeigte, dass konkrete Wenn-dann-Pläne (Implementierungsintentionen) die Umsetzung von Vorsätzen deutlich verbessern. Statt: Ich will mehr lesen, planst du: Wenn ich nach dem Abendessen den Tisch abgeräumt habe, dann lese ich 20 Minuten. Der Auslöser ist eine feste Situation, die Handlung ist konkret. Dadurch musst du dich im Moment nicht mehr entscheiden. In einer Studie, die er zusammenfasst, wollten Frauen mit starkem Vorsatz im folgenden Monat die Brust selbst untersuchen: Mit zusätzlichem Wenn-dann-Plan (wann und wo) taten es 100 %, ohne ihn nur 53 %.",
+      "refs": [
+        "Gollwitzer 1999"
+      ]
+    },
+    {
+      "heading": "Wie lange dauert eine Gewohnheit?",
+      "text": "Oft hört man 21 Tage. Das ist nicht belegt. Lally und Kollegen ließen 96 Menschen 12 Wochen lang eine neue Gewohnheit im Alltag üben und maßen, ab wann sie automatisch lief. Der Durchschnitt lag bei 66 Tagen, der Bereich war riesig: von 18 bis 254 Tagen. Ein verpasster Tag warf das Ergebnis nicht um. Heißt für dich: Plane in Monaten, nicht in Wochen. Wenn du einen Tag auslässt, mach am nächsten einfach weiter.",
+      "refs": [
+        "Lally et al. 2010"
+      ]
+    },
+    {
+      "heading": "Konzentriert arbeiten",
+      "text": "Lege dein Handy in ein anderes Zimmer, schließe Tabs, arbeite an einer Aufgabe. Viele nutzen die Pomodoro-Technik: 25 Minuten fokussieren, 5 Minuten Pause, nach vier Runden eine längere Pause. Probiere aus, ob 25, 40 oder 50 Minuten für dich passen. Beginne mit der unangenehmsten Aufgabe, solange die Energie noch hoch ist.",
+      "refs": [
+        "Wikipedia: Pomodoro-Technik"
+      ],
+      "uncertain": true
+    }
+  ],
+  "terms": [
+    {
+      "term": "Eisenhower-Matrix",
+      "def": "Aufgaben nach wichtig und dringend in vier Felder sortieren."
+    },
+    {
+      "term": "Priorität",
+      "def": "Wichtigkeit einer Aufgabe im Vergleich zu anderen."
+    },
+    {
+      "term": "Implementierungsintention",
+      "def": "Ein Wenn-dann-Plan, der einen Auslöser mit einer Handlung verbindet."
+    },
+    {
+      "term": "Planungsfehlschluss",
+      "def": "Die Neigung, den Zeitbedarf zu unterschätzen."
+    },
+    {
+      "term": "Gewohnheit",
+      "def": "Verhalten, das in einer bestimmten Situation automatisch abläuft."
+    },
+    {
+      "term": "Puffer",
+      "def": "Zeit, die du bewusst freihältst, damit Unerwartetes den Plan nicht sprengt."
+    }
+  ],
+  "flashcards": [
+    {
+      "q": "Wie behandelst du eine Aufgabe, die wichtig, aber nicht dringend ist?",
+      "a": "Du planst einen festen Termin dafür ein."
+    },
+    {
+      "q": "Was ist ein Wenn-dann-Plan?",
+      "a": "Ein Plan der Form: Wenn Situation X eintritt, dann tue ich Y."
+    },
+    {
+      "q": "Wie lange dauerte es laut Lally et al. im Schnitt, bis eine Gewohnheit automatisch lief?",
+      "a": "Im Durchschnitt 66 Tage, die Spanne lag zwischen 18 und 254 Tagen."
+    },
+    {
+      "q": "Was besagt der Planungsfehlschluss?",
+      "a": "Wir unterschätzen, wie lange Aufgaben dauern."
+    },
+    {
+      "q": "Was machst du mit Aufgaben, die weder wichtig noch dringend sind?",
+      "a": "Streichen."
+    },
+    {
+      "q": "Wie viele Ziele legst du für die Woche fest?",
+      "a": "Drei wichtige Ziele sind ein praktischer Richtwert."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Eine Aufgabe ist wichtig und dringend. Was tust du?",
+      "options": [
+        "Sofort erledigen",
+        "Streichen",
+        "Delegieren",
+        "Auf später verschieben"
+      ],
+      "answer": 0,
+      "explain": "Wichtig und dringend gehört nach oben auf die Liste."
+    },
+    {
+      "q": "Welcher Satz ist ein Wenn-dann-Plan?",
+      "options": [
+        "Ich will mehr Sport machen.",
+        "Ich versuche, öfter zu lesen.",
+        "Hoffentlich schaffe ich das.",
+        "Wenn ich nach der Schule nach Hause komme, dann ziehe ich direkt meine Laufschuhe an."
+      ],
+      "answer": 3,
+      "explain": "Der Plan verbindet eine feste Situation mit einer konkreten Handlung."
+    },
+    {
+      "q": "Wie lange dauert es laut Lally et al. im Durchschnitt, bis eine Gewohnheit automatisch ist?",
+      "options": [
+        "21 Tage",
+        "66 Tage",
+        "7 Tage",
+        "1 Jahr"
+      ],
+      "answer": 1,
+      "explain": "Der Durchschnitt lag bei 66 Tagen, die Spanne bei 18 bis 254 Tagen."
+    },
+    {
+      "q": "Du verpasst einen Tag deiner neuen Gewohnheit. Was solltest du tun?",
+      "options": [
+        "Am nächsten Tag einfach weitermachen",
+        "Wieder von vorne beginnen",
+        "Alles aufgeben",
+        "Doppelt so viel nachholen"
+      ],
+      "answer": 0,
+      "explain": "In der Studie warf ein einzelner verpasster Tag die Gewohnheitsbildung nicht um."
+    },
+    {
+      "q": "Du schätzt, dass eine Aufgabe zwei Stunden braucht. Was ist laut Planungsfehlschluss klug?",
+      "options": [
+        "Genau zwei Stunden einplanen",
+        "Gar nicht planen",
+        "Weniger Zeit einplanen",
+        "Mehr Zeit und Puffer einplanen"
+      ],
+      "answer": 3,
+      "explain": "Menschen unterschätzen Zeitbedarf regelmäßig."
+    }
+  ],
+  "questions": [
+    {
+      "q": "Wie ordnest du deine Aufgaben nach der Eisenhower-Matrix, und warum ist das Feld wichtig, aber nicht dringend so wertvoll?",
+      "keyPoints": [
+        "wichtig",
+        "dringend",
+        "Termin",
+        "Ziele",
+        "vernachlässigt"
+      ]
+    },
+    {
+      "q": "Wie baust du eine neue Gewohnheit auf?",
+      "keyPoints": [
+        "Wenn-dann-Plan",
+        "klein anfangen",
+        "Auslöser",
+        "Geduld",
+        "weitermachen"
+      ]
+    }
+  ],
+  "teachBack": {
+    "prompt": "Erkläre einem Freund in drei Minuten, wie er seine Woche plant und eine Gewohnheit aufbaut.",
+    "mustInclude": [
+      "Priorität",
+      "Wenn-dann",
+      "Puffer"
+    ],
+    "followUps": [
+      "Warum dauert eine Gewohnheit länger als 21 Tage?",
+      "Was machst du, wenn der Plan platzt?"
+    ]
+  },
+  "practice": {
+    "task": "Mach heute deine Wochenplanung mit drei Zielen und einem Wenn-dann-Plan.",
+    "how": "Schreibe alle Termine der nächsten sieben Tage auf. Wähle drei wichtige Ziele und verteile sie auf Zeitblöcke. Formuliere einen Wenn-dann-Plan für das Ziel, das dir am schwersten fällt.",
+    "check": "Du hast drei Ziele mit Zeitblock und einen Satz im Format Wenn ..., dann ... notiert."
+  },
+  "scenarios": [
+    {
+      "situation": "Du willst jeden Tag 20 Minuten lesen, schaffst es aber nur an wenigen Tagen. Was änderst du?",
+      "options": [
+        {
+          "text": "Du nimmst dir nur noch fester vor, es zu schaffen.",
+          "feedback": "Mehr Vorsatz allein hilft wenig, es fehlt ein konkreter Auslöser."
+        },
+        {
+          "text": "Du legst fest: Wenn ich nach dem Abendessen den Tisch abgeräumt habe, dann lese ich 20 Minuten, Handy im anderen Zimmer.",
+          "feedback": "Ein fester Auslöser und eine konkrete Handlung machen Entscheidungen im Moment überflüssig.",
+          "best": true
+        },
+        {
+          "text": "Du gibst auf, wenn du einen Tag verpasst.",
+          "feedback": "Einzelne ausgelassene Tage sind normal. Mach einfach weiter."
+        }
+      ]
+    }
+  ],
+  "cases": []
+}
