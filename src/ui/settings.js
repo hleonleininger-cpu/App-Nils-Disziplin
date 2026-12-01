@@ -45,7 +45,7 @@ export default {
     return `${pageHead('Mehr', 'Einstellungen und Admin')}
     <div class="card"><h2>Design</h2>${row('Darstellung', `<select data-chg="s-set" data-path="theme">${THEMES.map(([v, l]) => `<option value="${v}" ${getTheme() === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`, 'Gilt nur für dieses Gerät')}</div>
     <div class="card"><h2>Ton und Name</h2>
-      ${row('Name', inp('name', S.name))}
+      ${row('Name', inp('name', S.name, 'text', 'maxlength="30" autocomplete="given-name"'))}
       ${row('Harter Ton', sw('hardTone', S.hardTone), 'Zweite, härtere Erinnerung und "Du Versager" bei einem verpassten Tag. Mit Vornamen.')}
       ${row('Töne', sw('sound', S.sound), 'Kleine Töne beim Abhaken')}</div>
     <div class="card"><h2>Zeiten</h2>
@@ -132,6 +132,7 @@ export function onChange(el) {
     if (r && (v < r[0] || v > r[1])) return bad(`Erlaubt sind ${r[0]} bis ${r[1]}. Der alte Wert bleibt.`);
   }
   if (/^sport\.\d\.dur$/.test(raw) && (!Number.isFinite(v) || v < 10 || v > 240)) return bad('Erlaubt sind 10 bis 240 Minuten. Der alte Wert bleibt.');
+  if (raw === 'name') v = String(v).trim().slice(0, 30);
   if (/^sport\.\d\.name$/.test(raw)) v = String(v).trim().slice(0, 30);
   if (el.type === 'time' && !TIME_RE.test(el.value)) return bad('Bitte eine Uhrzeit eintragen. Der alte Wert bleibt.');
   if (el.tagName === 'SELECT' && !isNaN(Number(v)) && ['sdMinutes'].includes(raw)) v = Number(v);

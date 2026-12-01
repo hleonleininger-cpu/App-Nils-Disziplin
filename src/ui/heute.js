@@ -4,7 +4,7 @@ import * as disc from '../engine/discipline.js';
 import { nowMin, nowDate, todayStr, nowTs, getLearnSpeed } from '../lib/clock.js';
 import * as sync from '../core/sync.js';
 import { fmt, fmtDur, hm, niceDate } from '../lib/dates.js';
-import { esc, pick } from '../lib/util.js';
+import { esc, pick, nameOf, addressed } from '../lib/util.js';
 import { MOTTOS, DAILY_TEASERS } from '../data/texts.js';
 import { COLORS } from '../engine/plan.js';
 import { ring, bar } from './components.js';
@@ -34,7 +34,7 @@ function heroHtml(plan, today, S) {
   const b = plan.current;
   const D = store.getDay(today);
   if (!b) {
-    return `<div class="hero" style="--c:#34c98b"><div class="lab">${icon('check', 14)} Alles erledigt</div><h2>Das war's für heute, ${esc(S.name)}.</h2>
+    return `<div class="hero" style="--c:#34c98b"><div class="lab">${icon('check', 14)} Alles erledigt</div><h2>Das war's für heute${nameOf(S) ? `, ${esc(nameOf(S))}` : ''}.</h2>
       <div class="sub">Den Abendcheck startest du selbst, sobald du zu Hause bist (reserviert ab ${fmt(plan.eveStart)}). Danach Handy aus und lesen. Freizeit gibt es unten, solange der Tag es hergibt.</div>
       <div class="actions"><button class="btn big" data-act="h-evening">Abendcheck starten</button></div></div>`;
   }
@@ -71,7 +71,7 @@ function heroHtml(plan, today, S) {
       actions = `<button class="btn big" data-act="h-lunch">Fertig, weiter</button>`;
       break;
     case 'bock':
-      title = `${esc(S.name)}, was jetzt?`;
+      title = addressed(S, 'was jetzt?');
       sub = 'Lernen, Lesen oder Freizeit. Du entscheidest, der Tag passt sich an.';
       actions = `<button class="btn big" data-act="h-bock">Auswählen</button>`;
       break;
@@ -146,7 +146,7 @@ export default {
     const rc = A.recoveryInfo();
     const recBanner = rc ? `<div class="card tight" style="border-color:var(--accent);margin-top:12px"><div class="row sp"><div><b>Wiedereinstieg</b><div class="muted" style="font-size:14px;margin-top:2px">Noch ${plural(rc.remaining, 'Mini-Lektion', 'Mini-Lektionen')}, dann bist du bei ${rc.target} (Hälfte von ${rc.prev}).</div></div><a class="btn sm primary" href="#/session?mini=1">Mini-Lektion</a></div></div>` : '';
     return `
-    <div class="top"><div><div class="date">${esc(S.name)} · ${niceDate(today)}</div><div class="motto">${esc(mottoFor(today))}</div></div>
+    <div class="top"><div><div class="date">${nameOf(S) ? `<span class="nm">${esc(nameOf(S))}</span> · ` : ''}${niceDate(today)}</div><div class="motto">${esc(mottoFor(today))}</div></div>
       ${S.mechanics.points ? `<div class="pts" data-act="h-points"><b>${meta.points}</b><span class="lvl">${S.mechanics.titles ? disc.titleFor(lvl.level) + ' · ' : ''}Level ${lvl.level}</span></div>` : ''}</div>
     ${warn}${recBanner}
     ${heroHtml(plan, today, S)}

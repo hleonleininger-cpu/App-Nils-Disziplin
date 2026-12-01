@@ -6,7 +6,7 @@ import { todayStr, nowTs, isSimulated, nowMin } from '../lib/clock.js';
 import { weekdayIdx, fmt, addDays, niceDate } from '../lib/dates.js';
 import { DAY_COLORS } from '../data/texts.js';
 import { setSoundEnabled } from '../lib/sound.js';
-import { esc } from '../lib/util.js';
+import { esc, nameOf } from '../lib/util.js';
 import { ACT, setRefresh } from './nav.js';
 import { initFx, modal, toast } from './fx.js';
 import { icon } from './icons.js';
@@ -99,11 +99,11 @@ function showAlerts() {
   if (!al) return;
   const S = store.getSettings();
   const hard = S.hardTone;
-  const name = S.name;
+  const name = nameOf(S);
   if (al.type === 'missed') {
     const restore = Math.ceil(al.prev / 2);
     const when = al.date === addDays(todayStr(), -1) ? 'Gestern' : niceDate(al.date);
-    modal(`<div class="alert-miss big-msg"><div class="big-ic" style="color:#ff9b99">${icon('warn', 30)}</div><h2>${hard ? `${esc(name)}. ${when} ist komplett ausgefallen. Du Versager.` : `${esc(name)}, ${when} ist komplett ausgefallen.`}</h2>
+    modal(`<div class="alert-miss big-msg"><div class="big-ic" style="color:#ff9b99">${icon('warn', 30)}</div><h2>${hard ? `${name ? `${esc(name)}. ` : ''}${when} ist komplett ausgefallen. Du Versager.` : `${name ? `${esc(name)}, ` : ''}${name ? when.charAt(0).toLowerCase() + when.slice(1) : when} ist komplett ausgefallen.`}</h2>
       <p>${al.prev ? `Deine Kette von <b>${al.prev}</b> ${al.prev === 1 ? 'Tag' : 'Tagen'} ist gerissen.` : 'Die Kette ist weg.'}</p>
       <p class="muted" style="margin-top:8px">${hard ? 'Das war es. Aber das hier ist nicht das Ende:' : ''} Mach heute <b>drei Mini-Lektionen</b> ${al.prev ? `und deine Streak steht wieder bei <b>${restore}</b>.` : 'und du bist wieder drin.'}</p>
       <p style="margin-top:8px"><b>Nächster Schritt: Mini-Lektion 1 von 3. Jetzt.</b></p></div>
