@@ -62,7 +62,7 @@ export function setLearnSpeed(v) {
     if (Number(v) === 1) localStorage.removeItem('disziplin.learnSpeed');
     else localStorage.setItem('disziplin.learnSpeed', String(Number(v)));
   } catch (e) {
-    console.warn('Beschleuniger konnte nicht gespeichert werden', e);
+    if (typeof localStorage !== 'undefined') console.warn('Beschleuniger konnte nicht gespeichert werden', e);
   }
 }
 export function isSimulated() {

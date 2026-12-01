@@ -103,6 +103,28 @@ if (typeof window !== 'undefined') {
     }
   });
 }
+// Abweichung der Geräteuhr zur Serverzeit (ms). Wird beim Sync bestimmt und auf neue Zeitstempel angewendet,
+// damit eine falsch gehende Uhr keine neueren Daten überschreibt.
+const SKEW = 'disziplin.skew';
+let skew = 0;
+try {
+  skew = Number(localStorage.getItem(SKEW)) || 0;
+} catch {
+  skew = 0;
+}
+export const getSkew = () => skew;
+export function setSkew(ms) {
+  skew = Math.abs(ms) < 2000 ? 0 : Math.round(ms); // kleine Abweichungen sind Messrauschen
+  if (typeof localStorage === 'undefined') return;
+  try {
+    if (skew) localStorage.setItem(SKEW, String(skew));
+    else localStorage.removeItem(SKEW);
+  } catch (e) {
+    reportError('Uhr-Abweichung konnte nicht gespeichert werden', e);
+  }
+}
+export const stampNow = () => Date.now() + skew;
+
 export const lastSaveFailed = () => saveFailed;
 
 export function onChange(fn) {
@@ -128,13 +150,13 @@ export function has(key) {
   return !!data[key] && data[key].v != null;
 }
 export function set(key, v, opts = {}) {
-  data[key] = { v: clone(v), u: opts.u ?? Date.now() };
+  data[key] = { v: clone(v), u: opts.u ?? stampNow() };
   if (!opts.fromRemote) dirty.add(key);
   persist();
   if (!opts.silent) notify(key);
 }
 export function remove(key) {
-  data[key] = { v: null, u: Date.now() };
+  data[key] = { v: null, u: stampNow() };
   dirty.add(key);
   persist();
   notify(key);

@@ -99,46 +99,95 @@ export async function signOut() {
   setStatus({ state: 'offline' });
 }
 
+const PAGE = 1000;
+let serverCols = true; // false, solange die Migration 0003 (server_at) fehlt: dann wie bisher mit updated_at
+
+/** Abweichung der Geräteuhr zur Serverzeit bestimmen. Ohne Migration (keine Funktion) bleibt sie 0. */
+async function measureSkew(c) {
+  if (!serverCols) return;
+  const t0 = Date.now();
+  const { data, error } = await c.rpc('server_now');
+  const t1 = Date.now();
+  if (error || !data) return;
+  const srv = new Date(data).getTime();
+  if (Number.isFinite(srv)) store.setSkew(srv - (t0 + t1) / 2);
+}
+
+/** Alle Zeilen einer Tabelle seit "since" holen, seitenweise (keine Obergrenze mehr). */
+async function pullTable(c, tb, since) {
+  const col = serverCols ? 'server_at' : 'updated_at';
+  const cols = ['data', 'updated_at', ...(serverCols ? ['server_at'] : []), ...tb.cols].join(',');
+  let from = since;
+  let strict = false;
+  const out = [];
+  for (let page = 0; page < 1000; page++) {
+    let q = c.from(tb.t).select(cols);
+    q = strict ? q.gt(col, from) : q.gte(col, from);
+    const { data: rows, error } = await q.order(col, { ascending: true }).limit(PAGE);
+    if (error) throw error;
+    out.push(...(rows || []));
+    if (!rows || rows.length < PAGE) break;
+    const last = rows[rows.length - 1][col];
+    strict = last === from; // gleiche Zeit auf voller Seite: sonst käme dieselbe Seite wieder
+    from = last;
+  }
+  return out;
+}
+
+const isMissingColumn = (e) => e && (e.code === '42703' || /server_at/.test(e.message || ''));
+
 export async function syncNow() {
   const c = getClient();
   if (!c || !session || busy || store.inSandbox()) return; // Simulation: nichts in die Cloud
   busy = true;
   setStatus({ state: 'syncing', error: null });
   try {
-    // 1) holen: je Tabelle alles, was neuer ist als der letzte Abruf
+    await measureSkew(c);
+    // 1) holen: je Tabelle alles, was seit dem letzten Abruf (Serverzeit) neu ist
     const since = new Date(store.getLastPull() || 0).toISOString();
     let changed = false;
-    let maxU = store.getLastPull();
+    let maxS = store.getLastPull();
     for (const tb of TABLES) {
-      const { data: rows, error } = await c.from(tb.t).select(['data', 'updated_at', ...tb.cols].join(',')).gte('updated_at', since).limit(5000);
-      if (error) throw error;
-      for (const r of rows || []) {
+      let rows;
+      try {
+        rows = await pullTable(c, tb, since);
+      } catch (e) {
+        if (serverCols && isMissingColumn(e)) {
+          serverCols = false; // Migration 0003 noch nicht eingespielt: wie bisher
+          rows = await pullTable(c, tb, since);
+        } else throw e;
+      }
+      for (const r of rows) {
         const u = new Date(r.updated_at).getTime();
-        maxU = Math.max(maxU, u);
+        maxS = Math.max(maxS, new Date(serverCols ? r.server_at : r.updated_at).getTime());
         if (store.applyRemote(tb.from(r), r.data?.v ?? null, u)) changed = true;
       }
     }
     // 2) senden: lokale Änderungen, gruppiert je Tabelle
     const keys = store.dirtyKeys();
+    let skipped = false;
     if (keys.length) {
       const byTable = new Map();
       for (const k of keys) {
         const e = store.rawEntry(k);
         const rt = routeKey(k);
-        const row = { user_id: session.user.id, ...rt.to(k), data: { v: e?.v ?? null }, updated_at: new Date(e?.u || Date.now()).toISOString() };
+        const row = { user_id: session.user.id, ...rt.to(k), data: { v: e?.v ?? null }, updated_at: new Date(e?.u || store.stampNow()).toISOString() };
         if (!byTable.has(rt)) byTable.set(rt, []);
         byTable.get(rt).push({ k, row });
       }
       for (const [rt, items] of byTable) {
         for (let i = 0; i < items.length; i += 200) {
           const part = items.slice(i, i + 200);
-          const { error } = await c.from(rt.t).upsert(part.map((x) => x.row), { onConflict: onConflict(rt) });
+          const { data: written, error } = await c.from(rt.t).upsert(part.map((x) => x.row), { onConflict: onConflict(rt) }).select(rt.cols.length ? rt.cols.join(',') : 'user_id');
           if (error) throw error;
+          // Der Server lässt ältere Stände unverändert. Dann bleibt unser Eintrag lokal, die Zeile des Servers ist neuer.
+          if (Array.isArray(written) && written.length < part.length) skipped = true;
           part.forEach((x) => store.markClean(x.k, new Date(x.row.updated_at).getTime()));
         }
       }
     }
-    store.setLastPull(maxU || Date.now() - 1000);
+    // Wurde etwas vom Server verworfen, beim nächsten Mal alles neu abgleichen (sicher, nichts geht verloren)
+    store.setLastPull(skipped ? 0 : maxS);
     setStatus({ state: 'idle', last: Date.now() });
     if (changed) store.notifyAll();
   } catch (e) {

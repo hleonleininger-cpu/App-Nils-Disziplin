@@ -189,7 +189,7 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 /* Plan */
 .days { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0; scrollbar-width: none; }
 .days::-webkit-scrollbar { display: none; }
-.dtab { flex: 1; min-width: 50px; text-align: center; padding: 9px 4px; border-radius: 10px; background: var(--s1); border: 1px solid var(--line); cursor: pointer; font-weight: 750; font-size: 14px; }
+.dtab { flex: 1; min-width: 0; text-align: center; padding: 9px 4px; border-radius: 10px; background: var(--s1); border: 1px solid var(--line); cursor: pointer; font-weight: 750; font-size: 14px; }
 .dtab small { display: block; font-size: 12px; font-weight: 600; margin-top: 2px; }
 .dtab.on { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .dtab.on small { color: var(--accent-ink); opacity: 0.85; }
@@ -311,3 +311,15 @@ details summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
 .top > div:first-child { min-width: 0; flex: 1; }
 .top .date { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 h1, h2 { overflow-wrap: anywhere; }
+
+/* Schmale Bildschirme (320 px): nichts darf über den Rand laufen */
+.goals > *, .list-item > *, .row > * { min-width: 0; }
+.goal { overflow: hidden; }
+.list-item input, .list-item select { max-width: 100%; }
+.list-item > div[style*="width:"] { max-width: 48%; }
+input[type='time'], input[type='date'] { min-width: 0; }
+@media (max-width: 360px) {
+  .goals { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .goal { padding: 8px 6px; font-size: 11px; }
+  #app { padding-left: 12px; padding-right: 12px; }
+}

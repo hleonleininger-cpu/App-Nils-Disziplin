@@ -10,6 +10,7 @@ export const CHANGES = [
       'Test-Uhr läuft in einer getrennten Kopie, nichts davon landet in deinen echten Daten oder in der Cloud. Die Werkzeuge sind ausgeblendet (fünfmal auf die Versionsnummer tippen).',
       'Reste früherer Simulationen lassen sich unter Mehr > Daten ansehen und nach Bestätigung entfernen.',
       'Kleine Fehler behoben: langer oder leerer Name, doppelte Meldungen, Projekt-Dauer, schmale Bildschirme, verständlichere Import-Meldungen, grüne Meldung nach Konto anlegen, Sprechen ohne Spracherkennung.',
+      'Sync: Der Server vergibt die Zeit. Eine falsch gehende Handy- oder PC-Uhr überschreibt keine neueren Daten mehr, und es werden alle Einträge geholt, nicht nur die ersten 5000. Das greift, sobald die Datenbank-Migration 0003 eingespielt ist. Bis dahin läuft der Sync wie bisher.',
       'Am Ablauf von Streak, Punkten und Tageszielen hat sich nichts geändert.',
     ],
   },
