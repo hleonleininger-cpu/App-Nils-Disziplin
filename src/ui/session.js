@@ -4,7 +4,7 @@ import * as L from '../engine/learning.js';
 import { todayStr, getLearnSpeed } from '../lib/clock.js';
 import { esc } from '../lib/util.js';
 import { ACT, go, hashParams } from './nav.js';
-import { runItems, attachMic } from './itemrunner.js';
+import { runItems, attachMic, speechSupported } from './itemrunner.js';
 import { icon } from './icons.js';
 import { bar } from './components.js';
 import { toast } from './fx.js';
@@ -130,9 +130,9 @@ function show() {
     };
   } else if (step.kind === 'teach') {
     const t = step.teach;
-    body.innerHTML = `${title}<p style="font-weight:700;margin:8px 0">${esc(t.prompt)}</p><div class="row sp"><span class="chip" id="cd">3:00</span><small>Schreib oder sprich es frei.</small></div>
+    body.innerHTML = `${title}<p style="font-weight:700;margin:8px 0">${esc(t.prompt)}</p><div class="row sp"><span class="chip" id="cd">3:00</span><small>${speechSupported() ? 'Schreib oder sprich es frei.' : 'Schreib es frei (dieser Browser hat keine Spracherkennung).'}</small></div>
       <textarea id="tb" style="min-height:150px" placeholder="So würde ich es einem Freund erklären ..."></textarea>
-      <div class="btns"><button class="btn mic" id="mic">${icon('mic', 16)} Sprechen</button><button class="btn primary" id="fin">Fertig erklärt</button></div><div id="fb"></div>`;
+      <div class="btns">${speechSupported() ? `<button class="btn mic" id="mic">${icon('mic', 16)} Sprechen</button>` : ''}<button class="btn primary" id="fin">Fertig erklärt</button></div><div id="fb"></div>`;
     attachMic(body.querySelector('#mic'), body.querySelector('#tb'));
     let left = 180;
     const cd = setInterval(() => {

@@ -39,6 +39,7 @@ export default {
     <div class="topic today" style="--c:${topic.color}"><span class="em">${icon(topic.icon || 'book', 26)}</span><div class="grow"><small style="display:block">Heute · ${fod.name}</small><b style="font-size:18px;display:block">${esc(topic.name)}</b><div style="margin-top:6px">${bar(p.k / 100, topic.color)}</div><small>${L.STATUS_TEXT[L.statusOf(p)]} · Wissen ${p.k}% · ${Math.round((D.learnSec || 0) / 60)} Min heute</small></div></div>
     <div class="btns"><a class="btn primary" href="#/session">Lektion starten</a><a class="btn" href="#/session?mini=1">5-Min-Mini</a></div>
     <div class="card"><div class="row sp"><b>Morgen: ${tomorrow ? esc(tomorrow.name) : '?'}</b></div>
+      ${tomorrowId === topic.id ? `<p class="muted" style="margin-top:4px">Gleiches Thema wie heute: Ein Thema bleibt mindestens ${store.getSettings().topicDays.min} Lerntage am Stück dran (Mehr > Lernen).</p>` : ''}
       <p class="muted" style="margin-top:6px">Lass Claude Code das Thema vorab recherchieren. Kopiere den Auftrag, schick ihn ab, importiere das Ergebnis.</p>
       <div class="btns"><button class="btn" data-act="l-copy" data-topic="${esc(tomorrowId)}">${icon('clip', 16)} Auftrag kopieren</button><a class="btn" href="#/import">${icon('download', 16)} Paket importieren</a></div></div>
     <div class="sec-title"><h2>Themen</h2><button class="link" data-act="l-add">+ Thema</button></div>
