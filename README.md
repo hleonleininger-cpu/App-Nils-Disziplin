@@ -25,26 +25,25 @@ Beim ersten Start fragt die App: **Mit Testdaten starten** (14 Tage Verlauf mit 
 
 ## Cloud-Sync mit Supabase
 
-Das Projekt "Disziplin" (`hjlkaclimldsofvsevzd`) existiert. Die App liest URL und Publishable Key aus `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, Vorlage `.env.example`). Der Publishable Key ist öffentlich gedacht, die Daten schützt Row Level Security. Der Secret Key kommt **nie** in die App oder ins Repository.
+Projekt `hjlkaclimldsofvsevzd`. Die App liest URL und Publishable Key aus `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, Vorlage `.env.example`). Der Publishable Key ist öffentlich gedacht, die Daten schützt Row Level Security. Der Secret Key kommt **nie** in die App oder ins Repository.
 
-**Ich habe keinen Zugriff auf dein Supabase-Projekt** (die Verbindung in meiner Sitzung sieht es nicht). Deshalb sind Tabellen und Funktion noch nicht angelegt. Das machst du einmalig nach `scripts/setup-supabase.md`: im SQL Editor `supabase/migrations/0001_disziplin.sql` ausführen. Die Migration habe ich lokal gegen eine echte Postgres-Engine geprüft (Test `tests/migration.test.js`: Tabellen, RLS auf allen Tabellen, ein zweiter Nutzer sieht nichts).
+**Eingerichtet (Stand 30.11./1.12.2026):**
+- Migration `0001_disziplin.sql`: Tabellen `settings`, `day_log`, `streak`, `books`, `topics`, `packs`, `excuses`, `homework`, `tasks`, `push_subscriptions`, `reminders`, `invites`, alle mit RLS (jede Zeile gehört genau einem Nutzer). Geprüft lokal gegen Postgres (`tests/migration.test.js`) und auf dem Projekt von außen: ohne Login nichts lesbar, nichts schreibbar.
+- Migration `0002_push_konfig_und_zeitplan.sql`: Tabelle `push_config` (für Clients gesperrt) und der Zeitplan (pg_cron, jede Minute).
+- Edge Function `send-reminders` (ohne manuell gesetzte Geheimnisse, siehe unten).
+- Auth: E-Mail und Passwort, "Confirm email" aus, Site URL auf die Vercel-Adresse.
 
-Tabellen (alle mit RLS, jede Zeile gehört genau einem Nutzer): `settings`, `day_log` (Tageslog), `streak`, `books`, `topics`, `packs`, `excuses` (Begründungen), `homework`, `tasks`, `push_subscriptions`, `reminders`, `invites`.
+**Sync:** Jeder Tag, die Einstellungen, der Stundenplan, Lernstand, Bücher, Hausaufgaben und Pakete sind einzelne Einträge mit Zeitstempel, die der jeweiligen Tabelle zugeordnet werden (`src/core/sync.js`). Beim Start, beim Zurückkehren in die App und alle 60 Sekunden werden neuere Einträge geholt und lokale Änderungen hochgeladen. Pro Eintrag gewinnt die jüngere Änderung. **Ohne Verbindung läuft alles lokal weiter** und wird später nachgeholt; Heute zeigt dann "Sync-Problem". "Ohne Anmeldung weitermachen" nutzt nur dieses Gerät. Getestet mit einer simulierten Datenbank und zwei Geräten (`tests/sync.test.js`).
 
-**Sync:** Login mit E-Mail und Passwort (Code per E-Mail zusätzlich). Jeder Tag, die Einstellungen, der Stundenplan, Lernstand, Bücher, Hausaufgaben und Pakete sind einzelne Einträge mit Zeitstempel, die der jeweiligen Tabelle zugeordnet werden (`src/core/sync.js`). Beim Start, beim Zurückkehren in die App und alle 60 Sekunden werden neuere Einträge geholt und lokale Änderungen hochgeladen. Pro Eintrag gewinnt die jüngere Änderung. **Ohne Verbindung läuft alles lokal weiter** und wird später nachgeholt. "Ohne Anmeldung weitermachen" nutzt nur dieses Gerät.
+**Registrierung:** Bleibt offen, bis dein Konto steht. Danach schaltest du in Supabase "Allow new users to sign up" aus. Die Grundlage für Einladungen ist da (Tabelle `invites`, Funktion `redeem_invite`, die App löst `?invite=CODE` beim Registrieren ein), erzwungen wird nichts.
 
-**Registrierung:** Bleibt vorerst offen. Die Grundlage für Einladungen ist da (Tabelle `invites`, Funktion `redeem_invite`, die App löst `?invite=CODE` beim Registrieren ein), aber nichts wird erzwungen. Sobald dein Konto existiert, schaltest du in Supabase "Allow new users to sign up" aus. Ich sage dir in der Zusammenfassung, wann.
-
-Anmeldung am iPhone: Passwort funktioniert in der Homescreen-App am zuverlässigsten. Ein Link-Login per E-Mail würde Safari statt der Homescreen-App öffnen.
+Anmeldung am iPhone: Passwort funktioniert in der Homescreen-App am zuverlässigsten. Safari und Homescreen-App teilen keine Daten, deshalb dort einmal neu anmelden.
 
 ## Deployment (Vercel, kostenloser Hobby-Tarif)
 
-Die App ist eine statische Vite-App, `vercel.json` ist vorbereitet. Mein Zugriff auf Vercel wurde mit 403 abgewiesen, ein Deployment steht deshalb noch aus (Schritte in der Zusammenfassung und in `FRAGEN.md`).
+Live: **https://app-nils-disziplin.vercel.app** (Projekt `app-nils-disziplin`, Team JARVIS). Die Umgebungsvariablen `VITE_SUPABASE_URL` und `VITE_SUPABASE_PUBLISHABLE_KEY` sind gesetzt, der Vercel-Anmeldeschutz ist aus (die App hat ein eigenes Login).
 
-1. Auf vercel.com *Add New > Project*, Repository `App-Nils-Disziplin` importieren.
-2. Branch: Die App liegt auf `claude/festive-edison-q7qml9`. Entweder unter *Settings > Git > Production Branch* diesen Branch eintragen oder den Branch nach `main` mergen.
-3. *Environment Variables* setzen: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (Werte wie in `.env`), später `VITE_VAPID_PUBLIC_KEY`.
-4. Deploy. Die Adresse ist der Link für das iPhone (HTTPS, nötig für Homescreen und Benachrichtigungen).
+Der Standard-Branch `main` enthält bisher nur den ersten Commit. Die Produktion wurde deshalb von Hand vom Branch `claude/festive-edison-q7qml9` bereitgestellt. Sobald der Branch nach `main` gemergt ist, geht jeder Merge automatisch in Produktion.
 
 ## Auf den iPhone-Homescreen
 
@@ -78,7 +77,11 @@ Auf Mac und PC zeigt der Button einen Hinweis auf Website-Blocker (Fokus-Modus d
 | Aktionsknöpfe in der Systemmeldung (+250 ml) | **Nein**, iOS zeigt sie nicht. Tippen öffnet die App, dort steht der Ein-Tipp-Knopf. |
 | Zuverlässigkeit | iOS entscheidet über Zustellung und Zeitpunkt. Eine Zustellung auf die Minute ist nicht garantiert. |
 
-**Was ich eingerichtet habe:** Service Worker (`public/sw.js`: zeigt Push an, öffnet die App beim Tippen), Abo-Verwaltung und Zeitplan-Abgleich im Client (`src/core/notify.js`), Tabellen `push_subscriptions` und `reminders`, Edge Function `supabase/functions/send-reminders` (VAPID, zweite harte Nachricht, Aufräumen abgelaufener Abos), Zeitplan per `supabase/cron.sql`. **Was ich nicht konnte:** deployen und mit einem echten iPhone ausprobieren, weil ich keinen Zugriff auf dein Supabase-Projekt und kein iPhone habe. Die Funktion ist deshalb ungetestet. Der Client baut jeden Tag die Erinnerungen für heute und morgen und legt sie in `reminders` ab, solange Push aktiv ist.
+**Push bei geschlossener App ist eingerichtet und ohne Geheimnisse von Hand:**
+- Die Edge Function `send-reminders` erzeugt ihr VAPID-Schlüsselpaar beim ersten Aufruf selbst. Beide Schlüssel und das Zeitplan-Geheimnis liegen nur in `public.push_config` (für Clients unlesbar). Die App holt den öffentlichen Schlüssel von der Funktion.
+- pg_cron ruft die Funktion jede Minute auf und liest das Geheimnis zur Laufzeit aus der Tabelle. Ohne das Geheimnis antwortet die Funktion mit 403. Getestet: Zeitplan-Lauf mit HTTP 200.
+- Die App legt die Erinnerungen für heute und morgen in `reminders` ab. Der Server sendet fällige Erinnerungen und nach 10 Minuten ohne Reaktion die härtere Nachricht (nicht beim Abendcheck).
+- **Noch nie mit einem echten Gerät ausprobiert.** Das kann nur ein Gerät mit Homescreen-App: *Mehr > Benachrichtigungen > Erlauben*, dann *Push aktivieren*, danach *Test-Erinnerung*.
 
 Der gesamte Client-Code liegt in `src/core/notify.js` und `public/sw.js`. Eine spätere native App ersetzt nur dieses Modul.
 
@@ -168,18 +171,16 @@ Der Fokus der App heißt „Disziplin“, der iPhone-Kurzbefehl „Fokus Diszipl
 
 ## Bekannte Lücken
 
-- **Supabase ist noch nicht eingerichtet** (Tabellen, Push-Funktion, Zeitplan). Das kann ich ohne Zugriff auf dein Projekt nicht. Der Sync ist deshalb nicht gegen die echte Instanz getestet, die Migration nur lokal gegen Postgres. Erster echter Login ist der Test; Fehler stehen unter *Mehr > Cloud-Sync*.
-- **Push bei geschlossener App** ist geschrieben, aber nicht deployt und nicht auf einem iPhone ausprobiert.
-- **Kein Deployment**, Vercel gab 403.
+- **Push** ist serverseitig getestet (Schlüssel, Zeitplan, Zugriffsschutz), aber nicht mit einem echten iPhone. Ob eine Meldung ankommt, zeigt erst der Test auf deinem Gerät.
+- **Login und Sync** sind gegen die echte Datenbank noch nicht mit einem echten Konto gelaufen (das Anlegen eines Testkontos in deinem Projekt habe ich nicht gemacht). Gegen eine simulierte Datenbank mit zwei Geräten sind sie getestet.
 - **Gleichzeitige Bearbeitung** auf zwei Geräten: pro Eintrag gewinnt die jüngere Änderung. Wer auf beiden gleichzeitig Wasser einträgt, überschreibt sich.
 - **Echte App-Sperre** gibt es nicht (nur der Fokus-Kurzbefehl). Dafür braucht es die native App.
 - **Mündliche Abfrage** nutzt die Spracherkennung des Browsers. In der Homescreen-App ist sie unzuverlässig. Fallback: Diktierfunktion der Tastatur.
 - **Fokus-Kurzbefehl, Homescreen-Installation und Spracheingabe** habe ich nicht auf einem echten iPhone probiert.
-- **Inhalte** sind Platzhalter, nicht quellengeprüft.
+- **Inhalte** sind Platzhalter, nicht quellengeprüft (sichtbar gekennzeichnet). Echte Pakete entstehen mit dem Auftrag aus der App.
 - **Abendcheck-Texte** liegen im Klartext in der Datenbank deines Kontos, ohne Ende-zu-Ende-Verschlüsselung.
 - **Zeitzone** ist die des Geräts.
 - Die Bonuspunkte der Wochenherausforderung holt Nils in der Woche-Ansicht per Knopf ab.
-- **Übergänge:** Ich habe das Aufblitzen alten Inhalts beim Tab-Wechsel auf einfache Einblendung umgestellt und Schreibzugriffe beim Zeichnen entfernt, die zu einem zweiten Zeichnen führten. Ein Browser-Test sieht kein Flackern, auf deinem Gerät bitte nochmal prüfen.
 
 ## Daten und Sicherheit
 

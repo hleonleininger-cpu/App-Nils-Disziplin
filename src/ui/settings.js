@@ -61,7 +61,8 @@ export default {
       ${row('Kurzbefehl-Name (iPhone)', inp('focusShortcut', S.focusShortcut), 'Muss genau so in der Kurzbefehle-App heißen')}
       <p style="margin-top:8px">Status: <b>${perm === 'granted' ? 'erlaubt' : perm === 'denied' ? 'blockiert' : perm === 'unsupported' ? 'nicht unterstützt' : 'noch nicht gefragt'}</b>${N.isIOS() && !N.isStandalone() ? '<p class="warn">Auf dem iPhone gehen Benachrichtigungen nur, wenn die App zum Homescreen hinzugefügt und von dort geöffnet ist (iOS 16.4 oder neuer).</p>' : ''}</p>
       <div class="btns"><button class="btn" data-act="s-notif">${icon('bell', 16)} Erlauben</button><button class="btn" data-act="s-push">Push aktivieren</button><button class="btn" data-act="s-test">Test-Erinnerung</button></div>
-      <details style="margin-top:8px"><summary>Was geht auf iOS, was nicht?</summary><p class="muted" style="margin-top:6px">Mit der App geöffnet kommen alle Erinnerungen als Hinweis. Ist sie geschlossen, braucht es Server-Push (Supabase Edge Function, siehe README). Ohne den bekommst du keine Erinnerungen im Hintergrund. Eine echte App-Sperre geht erst mit einer nativen App.</p></details></div>
+      <p style="margin-top:8px">Push bei geschlossener App: <b>${N.serverPushOn() ? 'aktiv' : 'noch nicht aktiviert'}</b></p>
+      <details style="margin-top:8px"><summary>Was geht auf iOS, was nicht?</summary><p class="muted" style="margin-top:6px">Push geht auf dem iPhone nur, wenn die App zum Homescreen hinzugefügt ist und von dort geöffnet wird (iOS 16.4 oder neuer). Dann: Erlauben tippen, danach Push aktivieren. Meldungen haben dort keine Knöpfe, Tippen öffnet die App. Eine Zustellung auf die Minute ist nicht garantiert. Eine echte App-Sperre geht erst mit einer nativen App.</p></details></div>
     <div class="card"><h2>Cloud-Sync</h2>
       <p>${sync.cloudConfigured ? (st.user ? `Angemeldet als <b>${esc(st.user)}</b>. Status: ${st.state}${st.error ? ' · ' + esc(st.error) : ''}` : 'Nicht angemeldet.') : '<b>Nicht eingerichtet.</b> Die App läuft nur lokal auf diesem Gerät. Siehe README, Abschnitt Supabase.'}</p>
       ${sync.cloudConfigured ? `<div class="btns">${st.user ? '<button class="btn" data-act="s-sync">Jetzt synchronisieren</button><button class="btn danger" data-act="s-logout">Abmelden</button>' : '<button class="btn primary" data-act="s-login">Anmelden</button>'}</div>` : ''}</div>
@@ -151,6 +152,7 @@ ACT['s-push'] = async () => {
     await N.enableServerPush();
     await N.syncReminders();
     toast('Push ist aktiv. Erinnerungen kommen jetzt auch bei geschlossener App.', { kind: 'good', ms: 5000 });
+    document.dispatchEvent(new Event('app-refresh'));
   } catch (e) {
     toast(e.message || String(e), { kind: 'hard', ms: 6000 });
   }

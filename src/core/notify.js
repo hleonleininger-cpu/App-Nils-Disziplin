@@ -138,23 +138,44 @@ export function ackAllOnInteraction() {
   pending.clear();
 }
 
-// ---------- Server-Push (Grundgerüst, siehe README) ----------
-const VAPID = import.meta.env.VITE_VAPID_PUBLIC_KEY;
+// ---------- Server-Push (Erinnerungen auch bei geschlossener App) ----------
+// Der öffentliche VAPID-Schlüssel kommt von der Supabase Edge Function. Der private Schlüssel liegt nur serverseitig.
+const FN_URL = `${import.meta.env.VITE_SUPABASE_URL || ''}/functions/v1/send-reminders`;
 const b64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')), (c) => c.charCodeAt(0));
+const FLAG = 'disziplin.push';
+export const serverPushOn = () => {
+  try {
+    return localStorage.getItem(FLAG) === '1' && cloudConfigured && isLoggedIn() && permission() === 'granted';
+  } catch {
+    return false;
+  }
+};
+async function publicKey() {
+  const r = await fetch(`${FN_URL}?public_key=1`, { headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '' } });
+  if (!r.ok) throw new Error('Push-Server nicht erreichbar (' + r.status + ').');
+  return (await r.json()).publicKey;
+}
 export async function enableServerPush() {
-  if (!VAPID || !cloudConfigured || !isLoggedIn()) throw new Error('Server-Push braucht Cloud-Login und VITE_VAPID_PUBLIC_KEY.');
+  if (!cloudConfigured || !isLoggedIn()) throw new Error('Server-Push braucht die Anmeldung.');
+  if (!pushSupported()) throw new Error('Dieser Browser kann keine Benachrichtigungen. Auf dem iPhone: App zum Homescreen hinzufügen und von dort öffnen.');
   const perm = await requestPermission();
-  if (perm !== 'granted') throw new Error('Benachrichtigungen nicht erlaubt.');
+  if (perm !== 'granted') throw new Error('Benachrichtigungen sind nicht erlaubt. Ändere das in den Geräte-Einstellungen.');
   const reg = await navigator.serviceWorker.ready;
-  const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(VAPID) }));
+  const key = await publicKey();
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
   const c = getClient();
   const { data } = await c.auth.getUser();
-  await c.from('push_subscriptions').upsert({ user_id: data.user.id, endpoint: sub.endpoint, subscription: sub.toJSON() }, { onConflict: 'endpoint' });
+  const { error } = await c.from('push_subscriptions').upsert({ user_id: data.user.id, endpoint: sub.endpoint, subscription: sub.toJSON() }, { onConflict: 'endpoint' });
+  if (error) throw error;
+  try {
+    localStorage.setItem(FLAG, '1');
+  } catch {}
   return true;
 }
-/** Legt die Erinnerungen der nächsten 24 Stunden in der Cloud ab, damit eine Edge Function sie senden kann. */
+/** Legt die Erinnerungen für heute und morgen in der Cloud ab, damit der Server sie senden kann. */
 export async function syncReminders() {
-  if (!cloudConfigured || !isLoggedIn() || !VAPID || permission() !== 'granted') return;
+  if (!serverPushOn()) return;
   const c = getClient();
   const { data } = await c.auth.getUser();
   const today = todayStr();
@@ -163,10 +184,10 @@ export async function syncReminders() {
     for (const r of buildReminders(date)) {
       if (date === today && !r.cond()) continue; // schon erledigt, kein Push mehr nötig
       const d = new Date(`${date}T00:00:00`);
-      rows.push({ user_id: data.user.id, rid: `${date}|${r.id}`, fire_at: new Date(d.getTime() + r.at * 60000).toISOString(), title: r.title, body: r.body, hard_body: r.hard, tag: r.tag });
+      rows.push({ user_id: data.user.id, rid: `${date}|${r.id}`, fire_at: new Date(d.getTime() + r.at * 60000).toISOString(), title: r.title, body: r.body, hard_body: r.hard || null, tag: r.tag });
     }
   }
-  // Noch nicht gesendete, zukünftige Zeilen aktualisieren (gesendete bleiben unangetastet)
+  // Noch nicht gesendete Zeilen aktualisieren (gesendete bleiben unangetastet)
   const { data: sent } = await c.from('reminders').select('rid').eq('sent', true).in('rid', rows.map((r) => r.rid));
   const skip = new Set((sent || []).map((x) => x.rid));
   const fresh = rows.filter((r) => !skip.has(r.rid));

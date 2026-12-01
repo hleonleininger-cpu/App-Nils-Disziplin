@@ -150,6 +150,10 @@ function tick20s() {
 }
 
 export async function start() {
+  // Service Worker gleich zu Beginn registrieren, auch vor der Anmeldung (Offline-Hülle, Push)
+  if ('serviceWorker' in navigator && import.meta.env.PROD) {
+    navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('SW', e));
+  }
   initFx();
   setSoundEnabled(store.getSettings().sound);
   shell();
@@ -203,9 +207,6 @@ export async function start() {
   tick1s();
   setTimeout(() => N.tickReminders(), 1500);
 
-  if ('serviceWorker' in navigator && import.meta.env.PROD) {
-    navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('SW', e));
-  }
 }
 
 let bound = false;
