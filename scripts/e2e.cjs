@@ -279,6 +279,7 @@ async function waitServer() {
     await page.locator('#ov-time').fill('11:00');
     await page.locator('#ov-ok').click();
     await page.waitForTimeout(400);
+    if (await page.locator('.tl-fold').count()) await page.locator('.tl-fold').click(); // Erledigtes ist eingeklappt
     t = await text();
     ok(/11:00/.test(t), 'Verschlafen: neue Aufstehzeit 11:00 im Plan');
     await shot('verschlafen');
@@ -361,7 +362,9 @@ async function waitServer() {
     await page.locator('.celebrate').click();
     await page.waitForTimeout(400);
     t = await text();
-    ok((await page.locator('.tl-item.done').count()) >= 1, 'Erledigtes ist im Tagesverlauf abgehakt');
+    ok((await page.locator('.tl-fold').count()) >= 1 || (await page.locator('.tl-item.done').count()) >= 1, 'Erledigtes ist im Tagesverlauf (eingeklappt oder abgehakt)');
+    if (await page.locator('.tl-fold').count()) await page.locator('.tl-fold').click();
+    ok((await page.locator('.tl-item.done').count()) >= 1, 'Erledigtes ist nach dem Aufklappen im Tagesverlauf abgehakt');
     // Lesen mit Seiten
     await click('Anderes zuerst');
     await page.locator('[data-bid="read"]').click();
