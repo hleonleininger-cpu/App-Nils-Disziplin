@@ -372,3 +372,18 @@ input[type='time'], input[type='date'] { min-width: 0; }
 /* Plan ändern, Nachholen */
 .edit-b { padding: 6px 8px !important; margin-left: 6px; flex: none; }
 .carry .btns { margin-top: 10px; }
+
+/* Der Plan steht im Vordergrund */
+.planbox { margin-top: 14px; padding: 16px 14px 8px; border: 1.5px solid var(--accent); }
+.planbox h2 { font-size: 20px; }
+.planbox .tl-item { padding-top: 12px; padding-bottom: 12px; }
+.planbox .tl-item .n b { font-size: 17px; }
+.planbox .tl-item .t { font-size: 15px; font-weight: 800; }
+.planbox .tl-item.now { background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 12px; }
+details.more { margin-top: 12px; }
+details.more > summary { cursor: pointer; font-weight: 750; padding: 12px 4px; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary small { color: var(--muted); font-weight: 600; }
+details.more > summary::before { content: '▸'; margin-right: 6px; }
+details.more[open] > summary::before { content: '▾'; }
+.tl-fold { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--muted); font-weight: 700; font-size: 13px; padding: 8px 2px; cursor: pointer; }
