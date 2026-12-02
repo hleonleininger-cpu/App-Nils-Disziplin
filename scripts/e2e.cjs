@@ -557,7 +557,7 @@ async function waitServer() {
     await settle();
     await page.locator('input[data-path="autoSportTimes"]').uncheck({ force: true });
     await page.waitForTimeout(300);
-    await page.goto(URL + '#/plan?day=2026-12-02');
+    await at('2026-12-03', '15:00', '#/plan'); // ein Donnerstag, Gym laut Wochenplan
     await settle();
     ok((await page.locator('.slots .slot[data-k="sport"].empty').count()) === 1, 'Plan: Training ist ein leeres Feld "Wähle aus", keine automatische Zeit');
     ok(!(await page.locator('.tl').innerText()).includes('Gym'), 'Plan: ohne Eintrag keine automatische Trainingszeit');
