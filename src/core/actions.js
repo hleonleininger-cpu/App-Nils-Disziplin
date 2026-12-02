@@ -706,6 +706,13 @@ export function migrateSettings() {
       s.planV = 2;
     });
   }
+  // Version 3: Joggen bleibt wählbar, der Standard ist aber Gym. Einmalig: alle Joggen-Tage werden Gym.
+  if (store.getSettings().planV < 3) {
+    store.updateSettings((s) => {
+      for (const k of Object.keys(s.sport || {})) if (s.sport[k]?.type === 'jog') s.sport[k] = { type: 'gym' };
+      s.planV = 3;
+    });
+  }
   if (S.focusShortcut === 'Fokus Lernen') store.updateSettings((s) => (s.focusShortcut = 'Fokus Disziplin'));
 }
 

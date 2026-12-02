@@ -275,9 +275,24 @@ describe('Gute Taten', () => {
     store.updateSettings((s) => { s.planV = 1; s.sdMinutes = 15; });
     A.migrateSettings();
     expect(store.getSettings().sdMinutes).toBe(0);
-    expect(store.getSettings().planV).toBe(2);
+    expect(store.getSettings().planV).toBe(3);
     store.updateSettings((s) => (s.sdMinutes = 20));
     A.migrateSettings(); // zweiter Lauf ändert nichts mehr
     expect(store.getSettings().sdMinutes).toBe(20);
+  });
+});
+
+describe('Gym statt Joggen', () => {
+  it('Standard hat kein Joggen mehr und die Migration stellt Joggen-Tage einmalig auf Gym', async () => {
+    const { DEFAULT_SETTINGS } = await import('../src/core/defaults.js');
+    expect(Object.values(DEFAULT_SETTINGS.sport).some((x) => x.type === 'jog')).toBe(false);
+    boot('2026-11-24', '16:00');
+    store.updateSettings((s) => { s.planV = 2; s.sport[2] = { type: 'jog' }; s.sport[5] = { type: 'custom', name: 'Boxen', dur: 60 }; });
+    A.migrateSettings();
+    expect(store.getSettings().sport[2].type).toBe('gym');
+    expect(store.getSettings().sport[5].type).toBe('custom'); // eigener Sport bleibt
+    store.updateSettings((s) => (s.sport[2] = { type: 'jog' }));
+    A.migrateSettings(); // zweiter Lauf: bewusste Wahl bleibt
+    expect(store.getSettings().sport[2].type).toBe('jog');
   });
 });

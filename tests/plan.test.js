@@ -82,7 +82,8 @@ describe('Ausfall', () => {
   it('Ausfall am Joggen-Tag: Joggen passt ins Fenster und wird dann nicht doppelt geplant', () => {
     // Mi 2.12. (Woche A) = Joggen; 5/6 fällt aus: 11:35-13:10
     const D = { cancelled: [5, 6], assign: { w695: 'sport' } };
-    const d = buildDay({ date: '2026-12-02', S, TT, D, now: null });
+    const Sj = { ...S, sport: { ...S.sport, 2: { type: 'jog' } } }; // Joggen ist wählbar, aber nicht mehr Standard
+    const d = buildDay({ date: '2026-12-02', S: Sj, TT, D, now: null });
     const sports = d.blocks.filter((b) => b.kind === 'sport');
     expect(sports).toHaveLength(1);
     expect(sports[0].window).toBe(true);
@@ -163,7 +164,7 @@ describe('Selbstverteidigung, Gym, Handball', () => {
     expect(late.overflow.some((o) => o.id === 'sport')).toBe(true);
   });
   it('Joggen darf schon um 16:00 liegen', () => {
-    const d = buildDay({ date: '2026-11-25', S, TT, D: D0, now: m(15) }); // Mi = Joggen
+    const d = buildDay({ date: '2026-11-25', S: { ...S, sport: { ...S.sport, 2: { type: 'jog' } } }, TT, D: D0, now: m(15) }); // Mi auf Joggen gestellt
     const j = d.blocks.find((x) => x.id === 'sport');
     expect(j.title).toBe('Joggen');
     expect(j.start).toBeLessThan(m(19));

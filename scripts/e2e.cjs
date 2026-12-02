@@ -216,6 +216,10 @@ async function waitServer() {
     t = await text();
     ok(/Ausfall · 11:35–13:10/.test(t), 'Ausfall 5./6. Stunde erzeugt Fenster 11:35–13:10');
     await shot('plan-ausfall');
+    await page.goto(URL + '#/settings'); // Joggen ist wählbar, aber nicht mehr Standard: Mittwoch auf Joggen stellen
+    await settle();
+    await page.locator('select[data-path="sport.2.type"]').selectOption('jog');
+    await page.waitForTimeout(300);
     await page.goto(URL + '#/plan?day=2026-12-02'); // Mi Woche A -> Joggen
     await page.waitForSelector('.per');
     await page.locator('.per label', { hasText: '5. Std' }).click();
