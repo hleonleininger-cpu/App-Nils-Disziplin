@@ -468,3 +468,73 @@ describe('Nachträglich eintragen ("Hab ich gemacht")', () => {
     expect(store.getBooks().find((x) => x.id === b.id).page).toBe(32);
   });
 });
+
+describe('Plan selbst verändern und Nachholen (Aktionen)', () => {
+  it('Block ändern prüft Eingaben und lässt sich zurücksetzen', () => {
+    boot('2026-11-25', '15:00');
+    const r = A.planFor('2026-11-25').blocks.find((b) => b.kind === 'read');
+    expect(A.canEditBlock(r)).toBe(true);
+    expect(A.canEditBlock(A.planFor('2026-11-25').blocks.find((b) => b.kind === 'school'))).toBe(false);
+    expect(A.editBlock('2026-11-25', r.id, { title: '', start: '99:00', dur: 20 }).ok).toBe(false);
+    expect(A.editBlock('2026-11-25', r.id, { title: '', start: '', dur: 1 }).ok).toBe(false);
+    expect(A.editBlock('2026-11-25', r.id, { title: 'Kapitel 3', start: '18:00', dur: 40 }).ok).toBe(true);
+    const e = A.planFor('2026-11-25').blocks.find((b) => b.kind === 'read');
+    expect([e.start, e.dur, e.title]).toEqual([18 * 60, 40, 'Kapitel 3']);
+    A.resetBlockEdit('2026-11-25', r.id);
+    expect(A.planFor('2026-11-25').blocks.find((b) => b.kind === 'read').title).toBe('Lesen');
+  });
+  it('eigene Punkte: anlegen, ändern, abhaken, löschen', () => {
+    boot('2026-11-25', '15:00');
+    expect(A.addCustom('2026-11-25', { title: '', start: '', dur: 20 }).ok).toBe(false);
+    const { id } = A.addCustom('2026-11-25', { title: 'Zimmer aufräumen', start: '17:00', dur: 25 });
+    let b = A.planFor('2026-11-25').blocks.find((x) => x.id === `custom-${id}`);
+    expect(b.title).toBe('Zimmer aufräumen');
+    expect(A.editBlock('2026-11-25', b.id, { title: 'Zimmer und Schreibtisch', start: '17:30', dur: 30 }).ok).toBe(true);
+    b = A.planFor('2026-11-25').blocks.find((x) => x.id === `custom-${id}`);
+    expect([b.title, b.start, b.dur]).toEqual(['Zimmer und Schreibtisch', 17 * 60 + 30, 30]);
+    const p0 = store.getMeta().points;
+    A.startBlock('2026-11-25', b.id);
+    setSimulated('2026-11-25', '18:10');
+    A.finishBlock('2026-11-25', b);
+    expect(store.getMeta().points).toBeGreaterThan(p0);
+    const id2 = A.addCustom('2026-11-25', { title: 'Weg damit', start: '', dur: 10 }).id;
+    A.removeBlock('2026-11-25', `custom-${id2}`);
+    expect(A.planFor('2026-11-25').blocks.some((x) => x.id === `custom-${id2}`)).toBe(false);
+  });
+  it('Nachhol-Liste: anlegen, bearbeiten, Tag und Uhrzeit setzen, heute einplanen, löschen', () => {
+    boot('2026-11-25', '15:00');
+    expect(A.addCarry({ kind: 'learn', title: 'Vokabeln', min: 2, when: '', whenTime: '' }).ok).toBe(false);
+    expect(A.addCarry({ kind: 'nix', title: 'x', min: 20 }).ok).toBe(false);
+    expect(A.addCarry({ kind: 'learn', title: 'x', min: 20, when: '', whenTime: '17:00' }).ok).toBe(false); // Uhrzeit ohne Tag
+    const { id } = A.addCarry({ kind: 'learn', title: 'Vokabeln', min: 30, when: '', whenTime: '' });
+    expect(A.carryList()).toHaveLength(1);
+    expect(A.updateCarry(id, { when: '2026-11-27', whenTime: '16:30', min: 40 }).ok).toBe(true);
+    expect(A.carryList()[0]).toMatchObject({ when: '2026-11-27', whenTime: '16:30', min: 40, manual: true });
+    expect(A.planFor('2026-11-25').blocks.some((b) => b.carryId === id)).toBe(false);
+    expect(A.planFor('2026-11-27').blocks.find((b) => b.carryId === id)?.start).toBe(16 * 60 + 30);
+    expect(A.carryToday(id).ok).toBe(true);
+    expect(A.planFor('2026-11-25').blocks.some((b) => b.carryId === id)).toBe(true);
+    A.removeCarry(id);
+    expect(A.carryList()).toHaveLength(0);
+    expect(A.planFor('2026-11-25').blocks.some((b) => b.carryId === id)).toBe(false);
+  });
+  it('Block auf später verschieben: weg aus heute, in der Liste, mit Tag; Streichen holt nichts nach', () => {
+    boot('2026-11-25', '15:00');
+    const r = A.planFor('2026-11-25').blocks.find((b) => b.kind === 'read');
+    const res = A.moveBlockToCarry('2026-11-25', r.id, { when: '2026-11-28', whenTime: '10:30' });
+    expect(res.ok).toBe(true);
+    expect(A.planFor('2026-11-25').blocks.some((b) => b.kind === 'read' && !b.carryId && b.status !== 'skipped')).toBe(false);
+    expect(A.carryList()[0]).toMatchObject({ kind: 'read', when: '2026-11-28', whenTime: '10:30', min: r.dur });
+    const l = A.planFor('2026-11-25').blocks.find((b) => b.kind === 'learn' && !b.window);
+    A.removeBlock('2026-11-25', l.id);
+    expect(A.planFor('2026-11-25').blocks.some((b) => b.id === l.id && b.status !== 'skipped')).toBe(false);
+    expect(A.carryList()).toHaveLength(1);
+  });
+  it('automatisch Liegengebliebenes verschmilzt nicht mit deinen eigenen Einträgen', () => {
+    boot('2026-11-20', '15:00');
+    A.addCarry({ kind: 'learn', title: 'Eigener', min: 30, when: '', whenTime: '' });
+    setSimulated('2026-11-23', '08:00');
+    A.rollover();
+    expect(A.carryList().find((c) => c.title === 'Eigener').min).toBe(30);
+  });
+});

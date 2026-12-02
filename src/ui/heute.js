@@ -15,6 +15,7 @@ import { modal, toast } from './fx.js';
 import { isIOS } from '../core/notify.js';
 import { trackSeen } from './track.js';
 import { slotsHtml, lateButton, todoItems } from './tag.js';
+import { editButton } from './aendern.js';
 
 export function greeting() {
   const h = nowDate().getHours();
@@ -128,7 +129,7 @@ function timeline(plan) {
     .map((b) => {
       const isNow = plan.current && plan.current.id === b.id;
       const st = b.status === 'done' ? icon('check', 16) : b.status === 'slept' ? icon('moon', 16) : b.status === 'missed' ? `<span class="bad">${icon('x', 16)}</span>` : b.status === 'running' ? icon('play', 14) : '';
-      return `<div class="tl-item ${b.status === 'done' || b.status === 'slept' ? 'done' : ''} ${isNow ? 'now' : ''}" style="--c:${b.color}"><div class="t">${fmt(b.start)}</div><div class="n"><b>${esc(b.title)}</b><small>${esc(b.sub || '')}</small>${b.unpicked && b.status === 'pending' ? '<small class="pickme">Wähle aus</small>' : ''}</div>${lateButton(b, plan.date)}<div class="st ${b.status === 'missed' ? 'bad' : ''}">${st}</div></div>`;
+      return `<div class="tl-item ${b.status === 'done' || b.status === 'slept' ? 'done' : ''} ${isNow ? 'now' : ''}" style="--c:${b.color}"><div class="t">${fmt(b.start)}</div><div class="n"><b>${esc(b.title)}</b><small>${esc(b.sub || '')}</small>${b.unpicked && b.status === 'pending' ? '<small class="pickme">Wähle aus</small>' : ''}</div>${lateButton(b, plan.date)}${editButton(b, plan.date)}<div class="st ${b.status === 'missed' ? 'bad' : ''}">${st}</div></div>`;
     })
     .join('')}</div>`;
 }
@@ -172,6 +173,7 @@ export default {
     <div class="card"><div class="row sp"><h2>Freizeit</h2><small>${free.takenMin ? `${free.takenMin} Min genommen` : 'noch nichts genommen'}${free.pending ? ` · ${free.pending} geplant` : ''}</small></div>
       <p class="muted" style="margin:6px 0 0;font-size:13px">Erst die Aufgaben. Jeder Druck schiebt den Rest des Tages um 15 Minuten nach hinten, aber nur, wenn danach noch alles reinpasst.</p>
       <div class="btns"><button class="btn" data-act="h-free">15 Minuten Freizeit</button></div></div>
+    <div class="card tight"><div class="row sp"><div><b>Nachholen${A.carryList().length ? ` (${A.carryList().length})` : ''}</b><div class="muted" style="font-size:13px">Liegen geblieben oder auf später verschoben. Du bestimmst, wann.</div></div><a class="btn sm" href="#/nachholen">Öffnen</a></div></div>
     <div class="card tight"><div class="row sp"><div><b>Aufgehalten?</b><div class="muted" style="font-size:13px">Du isst noch oder bist später dran? Sag, wie lange. Der Rest des Tages rückt nach hinten.</div></div><button class="btn sm" data-act="h-delay">Eintragen</button></div></div>
     <div class="card"><div class="row sp"><h2>${icon('star', 16)} Gute Taten</h2><small class="num">${(D.deeds || []).length} heute</small></div>
       <p class="muted" style="margin:6px 0 8px;font-size:13px">Etwas Gutes getan? Trag es ein. Für die ersten ${disc.POINTS.deedsPerDay} am Tag gibt es je ${disc.POINTS.deed} Punkte.</p>
