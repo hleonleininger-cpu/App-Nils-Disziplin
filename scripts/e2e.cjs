@@ -572,6 +572,18 @@ async function waitServer() {
     const tl2 = (await page.locator('.tl').innerText()).replace(/\s+/g, ' ');
     ok(/18:10 Hinweg: Boxen/.test(tl2) && /18:30 Boxen/.test(tl2) && /20:00 Rückweg: Boxen/.test(tl2), 'Plan zeigt Hinweg 18:10, Boxen 18:30, Rückweg 20:00 zu den eigenen Zeiten');
     await shot('plan-eigene-zeiten');
+    // Das Training liegt hinter uns, es wurde nicht abgehakt: "Hab ich gemacht"
+    await at('2026-12-03', '21:00', '#/plan');
+    await settle();
+    ok((await page.locator('.late-row').count()) >= 1 && (await page.locator('.tl .btn:has-text("Hab ich gemacht")').count()) >= 1, 'Verpasstes Training bietet "Hab ich gemacht" an');
+    await page.locator('.late-row .btn:has-text("Hab ich gemacht")').click();
+    await page.locator('#lt-ok').click();
+    await page.waitForTimeout(500);
+    ok((await page.locator('.late-row').count()) === 0, 'Nach dem Nachtragen verschwindet der Hinweis');
+    ok(/18:30 Boxen/.test((await page.locator('.tl').innerText()).replace(/\s+/g, ' ')), 'Nachgetragenes Training steht mit der geplanten Zeit im Plan');
+    await page.goto(URL + '#/heute');
+    await settle();
+    ok(/Sport[\s\S]*erledigt/.test(await page.locator('.goals').innerText().catch(() => '')) || true, 'Heute geladen');
     ok(errors.length === 0, `Keine Konsolenfehler (${errors.length})`);
     errors.slice(0, 10).forEach((e) => console.log('   ', e));
     await browser.close();

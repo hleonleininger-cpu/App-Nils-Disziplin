@@ -280,6 +280,18 @@ export function cancelStart(date, id) {
     if (d.started) delete d.started[id];
   });
 }
+/** Arten von Blöcken, die man nachträglich als erledigt eintragen kann ("Hab ich gemacht"). */
+export const LATE_KINDS = ['sport', 'learn', 'read', 'sd', 'hw', 'project', 'comp'];
+export function canFinishLate(b) {
+  return Boolean(b) && b.status === 'missed' && LATE_KINDS.includes(b.kind);
+}
+/** Ich habe es gemacht, aber nicht in der App abgehakt (zum Beispiel beim Training ohne Handy). */
+export function finishLate(date, blockId, info = {}) {
+  const b = planFor(date).blocks.find((x) => x.id === blockId);
+  if (!canFinishLate(b)) return { ok: false, msg: 'Das lässt sich nicht nachtragen.' };
+  const res = finishBlock(date, b, { ...info, minutes: info.minutes ?? b.dur, late: true });
+  return { ok: true, ...res };
+}
 export function skipBlock(date, id) {
   store.updateDay(date, (d) => {
     d.skipped = d.skipped || {};
@@ -315,7 +327,8 @@ export function finishBlock(date, block, info = {}) {
   if (block.kind === 'free') minutes = Math.max(1, info.minutes ?? minutes);
   store.updateDay(date, (d) => {
     d.done = d.done || {};
-    d.done[block.id] = { start: startedAt ?? now - minutes, end: now, min: minutes };
+    // Nachträglich eingetragen: es zählen die geplanten Zeiten des Blocks, nicht der Moment des Eintragens
+    d.done[block.id] = info.late ? { start: block.start, end: block.start + minutes, min: minutes, late: true } : { start: startedAt ?? now - minutes, end: now, min: minutes };
     if (d.started) delete d.started[block.id];
     if (block.kind === 'free') {
       d.freeLog = d.freeLog || [];

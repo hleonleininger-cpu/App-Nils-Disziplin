@@ -436,3 +436,35 @@ describe('Eigene Zeiten (Aktionen)', () => {
     expect(A.picksOf('2026-11-25').read.time).toBeUndefined();
   });
 });
+
+describe('Nachträglich eintragen ("Hab ich gemacht")', () => {
+  it('ein verpasstes Training lässt sich mit den geplanten Zeiten nachtragen, einmal, mit Punkten', () => {
+    boot('2026-11-25', '15:00');
+    store.updateSettings((s) => (s.autoSportTimes = false));
+    A.setSportPick('2026-11-25', { name: 'MMA', start: '18:00', dur: 90, travel: 30 });
+    setSimulated('2026-11-25', '21:00'); // das Training liegt hinter uns, nichts wurde abgehakt
+    let sp = A.planFor('2026-11-25').blocks.find((b) => b.kind === 'sport');
+    expect(sp.status).toBe('missed');
+    expect(A.canFinishLate(sp)).toBe(true);
+    expect(A.statsFor('2026-11-25').sport).toBe(false);
+    const p0 = store.getMeta().points;
+    expect(A.finishLate('2026-11-25', sp.id).ok).toBe(true);
+    sp = A.planFor('2026-11-25').blocks.find((b) => b.kind === 'sport');
+    expect(sp.status).toBe('done');
+    expect([sp.start, sp.dur]).toEqual([18 * 60, 90]); // geplante Zeit, nicht "jetzt"
+    expect(A.statsFor('2026-11-25').sport).toBe(true);
+    expect(store.getMeta().points).toBeGreaterThan(p0);
+    expect(A.finishLate('2026-11-25', sp.id).ok).toBe(false); // nicht doppelt
+  });
+  it('Lesen nachträglich mit Seiten, gestern und heute, aber nicht, was noch bevorsteht', () => {
+    boot('2026-11-25', '15:00');
+    const b = store.getBooks()[0];
+    A.setReadPick('2026-11-25', b.id, 20, { start: '16:00', dur: 20 });
+    expect(A.canFinishLate(A.planFor('2026-11-25').blocks.find((x) => x.kind === 'read'))).toBe(false); // noch nicht dran
+    setSimulated('2026-11-25', '18:00');
+    const r = A.planFor('2026-11-25').blocks.find((x) => x.kind === 'read');
+    expect(A.finishLate('2026-11-25', r.id, { pages: 12 }).ok).toBe(true);
+    expect(store.getDay('2026-11-25').pages).toBe(12);
+    expect(store.getBooks().find((x) => x.id === b.id).page).toBe(32);
+  });
+});

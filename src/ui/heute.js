@@ -14,7 +14,7 @@ import { ACT, go } from './nav.js';
 import { modal, toast } from './fx.js';
 import { isIOS } from '../core/notify.js';
 import { trackSeen } from './track.js';
-import { slotsHtml } from './tag.js';
+import { slotsHtml, lateButton } from './tag.js';
 
 export function greeting() {
   const h = nowDate().getHours();
@@ -127,7 +127,7 @@ function timeline(plan) {
     .map((b) => {
       const isNow = plan.current && plan.current.id === b.id;
       const st = b.status === 'done' ? icon('check', 16) : b.status === 'slept' ? icon('moon', 16) : b.status === 'missed' ? `<span class="bad">${icon('x', 16)}</span>` : b.status === 'running' ? icon('play', 14) : '';
-      return `<div class="tl-item ${b.status === 'done' || b.status === 'slept' ? 'done' : ''} ${isNow ? 'now' : ''}" style="--c:${b.color}"><div class="t">${fmt(b.start)}</div><div class="n"><b>${esc(b.title)}</b><small>${esc(b.sub || '')}</small>${b.unpicked && b.status === 'pending' ? '<small class="pickme">Wähle aus</small>' : ''}</div><div class="st ${b.status === 'missed' ? 'bad' : ''}">${st}</div></div>`;
+      return `<div class="tl-item ${b.status === 'done' || b.status === 'slept' ? 'done' : ''} ${isNow ? 'now' : ''}" style="--c:${b.color}"><div class="t">${fmt(b.start)}</div><div class="n"><b>${esc(b.title)}</b><small>${esc(b.sub || '')}</small>${b.unpicked && b.status === 'pending' ? '<small class="pickme">Wähle aus</small>' : ''}</div>${lateButton(b, plan.date)}<div class="st ${b.status === 'missed' ? 'bad' : ''}">${st}</div></div>`;
     })
     .join('')}</div>`;
 }
