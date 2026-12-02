@@ -484,7 +484,7 @@ async function waitServer() {
     await page.locator('.modal').count().then(async (c) => { if (c) await dismissAlert(); });
     t = await text();
     ok(!/Du Versager/.test(t), 'Entschuldigter Tag löst keine Versager-Meldung aus');
-    ok(/Ausgleich für gestern/.test(t), 'Ausgleich am Folgetag steht im Plan (vor der Freizeit)');
+    ok(!/Ausgleich für gestern|Strafe für gestern/.test(t), 'Echter Grund: am Folgetag weder Ausgleich noch Strafe im Plan');
 
     // Mobile Breite: kein horizontales Scrollen
     for (const r of ['heute', 'lernen', 'plan', 'woche', 'settings', 'hausaufgaben', 'import', 'buecher', 'stundenplan']) {

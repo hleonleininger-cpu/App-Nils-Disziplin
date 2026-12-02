@@ -108,6 +108,7 @@ function showAlerts() {
     const when = al.date === addDays(todayStr(), -1) ? 'Gestern' : niceDate(al.date);
     modal(`<div class="alert-miss big-msg"><div class="big-ic" style="color:#ff9b99">${icon('warn', 30)}</div><h2>${hard ? `${name ? `${esc(name)}. ` : ''}${when} ist komplett ausgefallen. Du Versager.` : `${name ? `${esc(name)}, ` : ''}${name ? when.charAt(0).toLowerCase() + when.slice(1) : when} ist komplett ausgefallen.`}</h2>
       <p>${al.prev ? `Deine Kette von <b>${al.prev}</b> ${al.prev === 1 ? 'Tag' : 'Tagen'} ist gerissen.` : 'Die Kette ist weg.'}</p>
+      ${store.getMeta().comps?.[todayStr()]?.punish ? `<p style="margin-top:8px;color:#ff9b99"><b>Strafe: Heute kommen ${store.getMeta().comps[todayStr()].freeMinus} Minuten Extra-Lernen dazu.</b> Du findest sie im Plan.</p>` : ''}
       <p class="muted" style="margin-top:8px">${hard ? 'Das war es. Aber das hier ist nicht das Ende:' : ''} Mach heute <b>drei Mini-Lektionen</b> ${al.prev ? `und deine Streak steht wieder bei <b>${restore}</b>.` : 'und du bist wieder drin.'}</p>
       <p style="margin-top:8px"><b>Nächster Schritt: Mini-Lektion 1 von 3. Jetzt.</b></p></div>
       <div class="btns"><a class="btn primary big" href="#/session?mini=1" data-close>Mini-Lektion starten</a></div>`, {

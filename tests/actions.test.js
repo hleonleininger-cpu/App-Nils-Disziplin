@@ -96,16 +96,15 @@ describe('Begründung (eine pro Woche)', () => {
 });
 
 describe('Begründung', () => {
-  it('plausible Begründung rettet den Tag und gibt Ausgleich für morgen', () => {
+  it('plausible Begründung rettet den Tag, ohne Strafe und ohne Ausgleich für morgen', () => {
     boot('2026-11-24', '22:00');
     const v = A.submitExcuse('2026-11-24', { cat: 'krank', text: 'Ich hatte Fieber und lag den ganzen Tag im Bett.' });
     expect(v.ok).toBe(true);
     const m = store.getMeta();
-    expect(m.comps['2026-11-25']).toMatchObject({ freeMinus: 15, extraPages: 1 });
+    expect(m.comps['2026-11-25']).toBeUndefined();
     setSimulated('2026-11-25', '12:00');
     const plan = A.planFor('2026-11-25');
-    const comp = plan.blocks.find((b) => b.id === 'comp');
-    expect(comp.dur).toBe(15); // Ausgleich kommt vor die Freizeit
+    expect(plan.blocks.some((b) => b.id === 'comp')).toBe(false);
     // Tag zählt als entschuldigt, Streak bleibt
     expect(A.streakNow()).toBe(0);
     setSimulated('2026-11-26', '08:00');
@@ -536,5 +535,62 @@ describe('Plan selbst verändern und Nachholen (Aktionen)', () => {
     setSimulated('2026-11-23', '08:00');
     A.rollover();
     expect(A.carryList().find((c) => c.title === 'Eigener').min).toBe(30);
+  });
+});
+
+describe('Strafe bei Faulheit, keine Strafe bei echtem Grund', () => {
+  const lazy = [
+    'Ich war zu faul und habe Zeit mit Schach vergeudet.',
+    'Ich hatte einfach keinen Bock auf gar nichts heute.',
+    'Habe das vergessen und stattdessen YouTube geguckt den ganzen Tag.',
+    'Ich habe den ganzen Nachmittag gezockt und die Zeit verloren.',
+    'Hatte keine Zeit, weil ich Netflix geschaut habe heute.',
+  ];
+  const real = [
+    ['krank', 'Ich hatte Fieber und lag den ganzen Tag im Bett, Arzt war da.'],
+    ['familie', 'Meine Oma ist gestürzt und wir waren den ganzen Abend im Krankenhaus.'],
+    ['schule', 'Ich hatte bis spät eine Klausurvorbereitung und danach den Elternabend.'],
+    ['notfall', 'Bei uns ist ein Wasserrohr geplatzt und ich habe bis Mitternacht geholfen.'],
+  ];
+  it('Faulheit und Zeitvertreib werden abgelehnt und nennen die Strafe', () => {
+    for (const t of lazy) {
+      boot('2026-11-24', '22:00');
+      const v = A.submitExcuse('2026-11-24', { cat: 'sonst', text: t });
+      expect(v.ok, t).toBe(false);
+      expect(v.msg, t).toMatch(/Strafe/);
+    }
+  });
+  it('echte Gründe werden angenommen', () => {
+    for (const [cat, t] of real) {
+      boot('2026-11-24', '22:00');
+      expect(A.submitExcuse('2026-11-24', { cat, text: t }).ok, t).toBe(true);
+    }
+  });
+  it('verpasster Tag ohne Grund: Strafe am nächsten Tag (30 Min Extra-Lernen), nicht änderbar, zählt als Lernzeit, ohne Punkte', () => {
+    boot('2026-11-24', '22:00');
+    A.submitExcuse('2026-11-24', { cat: 'sonst', text: lazy[0] });
+    setSimulated('2026-11-25', '08:00');
+    A.rollover();
+    expect(store.getMeta().comps['2026-11-25']).toMatchObject({ freeMinus: 30, punish: true });
+    const c = A.planFor('2026-11-25').blocks.find((b) => b.id === 'comp');
+    expect([c.title, c.dur, c.punish]).toEqual(['Strafe für gestern', 30, true]);
+    expect(A.canEditBlock(c)).toBe(false);
+    A.startBlock('2026-11-25', 'comp');
+    setSimulated('2026-11-25', '17:00');
+    A.finishBlock('2026-11-25', c);
+    expect(store.getDay('2026-11-25').learnSec).toBeGreaterThanOrEqual(25 * 60);
+    expect(store.getMeta().pointsLog.some((x) => x.why === 'Strafe für gestern')).toBe(false); // keine Punkte für die Strafe selbst
+  });
+  it('entschuldigter Tag: am nächsten Tag keine Strafe, die Serie bleibt', () => {
+    boot('2026-11-20', '10:00');
+    store.updateMeta((m) => (m.startDate = '2026-11-10'));
+    for (let i = 10; i <= 19; i++) store.updateDay(`2026-11-${i}`, (D) => (D.learnSec = 900));
+    setSimulated('2026-11-20', '22:00');
+    expect(A.submitExcuse('2026-11-20', { cat: 'krank', text: real[0][1] }).ok).toBe(true);
+    setSimulated('2026-11-21', '08:00');
+    A.rollover();
+    expect(store.getMeta().comps['2026-11-21']).toBeUndefined();
+    expect(A.streakNow()).toBe(10);
+    expect(store.getMeta().alerts.some((a) => a.type === 'missed')).toBe(false);
   });
 });

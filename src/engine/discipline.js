@@ -72,12 +72,16 @@ export function acceptedExcusesInWeek(days, date) {
   for (const d of weekDates(date)) if (d !== date && days[d]?.excuse?.accepted) n++;
   return n;
 }
+/** Strafe für einen Tag ohne Lernen und ohne echten Grund: so viele Minuten Extra-Lernen am nächsten Tag. */
+export const PUNISH_MIN = 30;
+/** Wörter, die zeigen: Das war Faulheit oder Zeitvertreib, kein Grund. */
+export const LAZY_RE = /(kein(e|en)?\s+(bock|lust|zeit|antrieb)|\bfaul|faulheit|vergessen|vergeudet|verbummelt|verdaddelt|gedaddelt|gezockt|zeit totgeschlagen|nicht gewollt|prokrastin|aufgeschoben|youtube|netflix|tiktok|instagram|langeweile|nichts gemacht|einfach nicht)/i;
 export function validateExcuse({ cat, text }, recent, max = 1) {
   const t = (text || '').trim();
   if (!cat) return { ok: false, msg: 'Such dir einen Grund aus.' };
   if (t.length < 20 || t.split(/\s+/).length < 4) return { ok: false, msg: 'Zu dünn. Schreib ausführlich, was los war: mindestens ein bis zwei vollständige Sätze.' };
-  if (/\b(kein(e|en)? (bock|lust)|faul|vergessen|nicht gewollt|hatte keine zeit)\b/i.test(t)) return { ok: false, msg: '"Kein Bock", "vergessen" oder "keine Zeit" ist kein Grund. Das ist genau das, wogegen Disziplin da ist.' };
-  if (recent >= max) return { ok: false, msg: `Du hattest diese Woche schon ${recent === 1 ? 'eine akzeptierte Begründung' : recent + ' akzeptierte Begründungen'}. Pro Woche gibt es ${max === 1 ? 'eine' : max}. Dieser Tag zählt als verloren, wenn du nicht noch 5 Minuten lernst.` };
+  if (LAZY_RE.test(t)) return { ok: false, msg: `Das ist kein Grund, das ist Faulheit oder Zeitvertreib. Dafür gibt es die Strafe: Der Tag zählt als ausgefallen, die Serie reißt und morgen kommen ${PUNISH_MIN} Minuten Extra-Lernen dazu. Es sei denn, du lernst jetzt noch 5 Minuten.` };
+  if (recent >= max) return { ok: false, msg: `Du hattest diese Woche schon ${recent === 1 ? 'eine akzeptierte Begründung' : recent + ' akzeptierte Begründungen'}. Pro Woche gibt es ${max === 1 ? 'eine' : max}. Dieser Tag zählt als ausgefallen (Serie reißt, morgen ${PUNISH_MIN} Minuten Extra), wenn du nicht noch 5 Minuten lernst.` };
   return { ok: true };
 }
 

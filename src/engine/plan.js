@@ -372,7 +372,11 @@ export function buildDay(ctx) {
   }
   // 4) Ausgleich nach einer akzeptierten Begründung (ersetzt die früheren "15 Minuten weniger Freizeit")
   if (comp?.freeMinus) {
-    flexDefs.push({ id: 'comp', kind: 'comp', title: 'Ausgleich für gestern', sub: `${comp.freeMinus} Min extra${comp.extraPages ? ` und ${comp.extraPages} Seite mehr lesen` : ''}`, dur: comp.freeMinus, min: comp.freeMinus, color: COLORS.comp, icon: 'bolt', carryable: false });
+    flexDefs.push({
+      id: 'comp', kind: 'comp', punish: Boolean(comp.punish), title: comp.punish ? 'Strafe für gestern' : 'Ausgleich für gestern',
+      sub: comp.punish ? `${comp.freeMinus} Min Extra-Lernen, weil gestern nichts lief` : `${comp.freeMinus} Min extra${comp.extraPages ? ` und ${comp.extraPages} Seite mehr lesen` : ''}`,
+      dur: comp.freeMinus, min: comp.freeMinus, color: COLORS.comp, icon: 'bolt', carryable: false,
+    });
   }
   // Nachholen: Einträge mit eigenem Tag erscheinen nur an diesem Tag (mit Uhrzeit, wenn gewählt), die übrigen wie bisher
   // automatisch (höchstens zwei). Einträge für einen späteren Tag bleiben bis dahin unsichtbar.
