@@ -32,10 +32,11 @@ export default {
     return `${pageHead('Plan', `Woche ${wt} · KW ${kw}`)}
     <div class="row sp"><button class="btn sm" data-act="p-week" data-d="-7">‹ Woche</button><span class="badge">Woche ${wt}</span><button class="btn sm" data-act="p-week" data-d="7">Woche ›</button></div>
     <div class="days" style="margin-top:10px">${days.map((d, i) => `<div class="dtab ${d === sel ? 'on' : ''} ${d === today ? 'today' : ''}" data-act="p-day" data-d="${d}">${WD_SHORT[i]}<small>${parseYmd(d).getDate()}.</small></div>`).join('')}</div>
-    ${sel >= today ? slotsHtml(sel) : ''}
+    ${sel >= today && A.picksMissing(sel).length ? slotsHtml(sel) : ''}
     <div class="card"><div class="row sp"><b>${niceDate(sel)}</b><small>${plan.weekend ? 'Wochenende' : plan.noSchool ? 'Kein Unterricht' : `Schule bis ${fmt(plan.schoolEnd)}`}</small></div>
       <div class="tl">${plan.blocks.filter((b) => b.kind !== 'bock' && b.dur > 0 && b.status !== 'skipped').map((b) => `<div class="tl-item ${b.status === 'done' || b.status === 'slept' ? 'done' : ''}" style="--c:${b.color}"><div class="t">${fmt(b.start)}</div><div class="n"><b>${esc(b.title)}</b><small>${fmtDur(b.dur)}${b.sub ? ' · ' + esc(b.sub) : ''}</small>${b.unpicked && b.status === 'pending' ? '<small class="pickme">Wähle aus</small>' : ''}</div>${sel <= today ? lateButton(b, sel) : ''}${sel >= today ? editButton(b, sel) : ''}<div class="st ${b.status === 'missed' ? 'bad' : ''}">${b.status === 'done' ? icon('check', 16) : b.status === 'missed' ? icon('x', 16) : b.status === 'slept' ? icon('moon', 16) : ''}</div></div>`).join('')}</div>
       ${plan.overflow.length ? `<p class="warn">Passt heute nicht mehr: ${plan.overflow.map((o) => esc(o.title)).join(', ')}. Wird auf die nächsten Tage verteilt.</p>` : ''}</div>
+    ${sel >= today && !A.picksMissing(sel).length ? slotsHtml(sel) : ''}
     ${sel >= today ? `<div class="btns"><button class="btn" data-act="a-custom" data-d="${sel}">+ Eigener Punkt</button><a class="btn" href="#/nachholen">Nachholen${A.carryList().length ? ` (${A.carryList().length})` : ''}</a></div>` : '<div class="btns"><a class="btn" href="#/nachholen">Nachholen</a></div>'}
     ${wd <= 4 ? cancelPanel(sel, plan, D) : ''}
     <div class="card tight"><small>Der Stundenplan ist bearbeitbar unter Mehr > Stundenplan. Wochentyp A/B richtet sich automatisch nach der Kalenderwoche.</small></div>`;

@@ -14,7 +14,7 @@ import { ACT, go } from './nav.js';
 import { modal, toast } from './fx.js';
 import { isIOS } from '../core/notify.js';
 import { trackSeen } from './track.js';
-import { slotsHtml, lateButton, todoItems } from './tag.js';
+import { slotsHtml, lateButton } from './tag.js';
 import { editButton } from './aendern.js';
 
 export function greeting() {
@@ -30,6 +30,23 @@ function until(minTarget, now) {
   const m = Math.ceil(d % 60);
   return h ? `${h}:${String(m === 60 ? 59 : m).padStart(2, '0')} Std` : `${m} Min`;
 }
+
+const MORE = 'disziplin.moreOpen';
+const moreOpen = () => {
+  try {
+    return localStorage.getItem(MORE) !== '0';
+  } catch {
+    return true;
+  }
+};
+document.addEventListener('toggle', (e) => {
+  if (!e.target?.classList?.contains('more')) return;
+  try {
+    localStorage.setItem(MORE, e.target.open ? '1' : '0');
+  } catch (err) {
+    console.warn('Anzeige nicht gespeichert', err);
+  }
+}, true);
 
 function heroHtml(plan, today, S) {
   const now = nowMin();
@@ -81,8 +98,7 @@ function heroHtml(plan, today, S) {
       break;
     case 'bock':
       title = addressed(S, 'was jetzt?');
-      sub = 'Du entscheidest, der Tag passt sich an.';
-      extra = `<ul class="todo-mini">${todoItems(plan).slice(0, 4).map((x) => `<li><b>${fmt(x.start)}</b> ${esc(x.title)} <small>${fmtDur(x.dur)}</small></li>`).join('')}${plan.sportNeedsPick ? '<li class="todo-open"><b>–</b> Training: noch keine Zeit eingetragen</li>' : ''}</ul>`;
+      sub = 'Du entscheidest, der Tag passt sich an. Dein Plan steht direkt darunter.';
       actions = `<button class="btn big" data-act="h-bock">Auswählen</button>`;
       break;
     case 'evening':
@@ -123,9 +139,14 @@ function heroHtml(plan, today, S) {
     <div class="actions">${actions}</div></div>`;
 }
 
+let foldOpen = false;
 function timeline(plan) {
-  const items = plan.blocks.filter((b) => b.kind !== 'bock' && b.status !== 'skipped' && b.dur > 0);
-  return `<div class="tl">${items
+  const all = plan.blocks.filter((b) => b.kind !== 'bock' && b.status !== 'skipped' && b.dur > 0);
+  // Schon Erledigtes klappt zusammen, damit das, was jetzt und gleich dran ist, oben steht
+  const doneN = all.filter((b) => b.status === 'done' || b.status === 'slept').length;
+  const fold = doneN > 0 && doneN < all.length;
+  const items = fold && !foldOpen ? all.filter((b) => !(b.status === 'done' || b.status === 'slept')) : all;
+  return `${fold ? `<button class="tl-fold" data-act="h-fold" aria-expanded="${foldOpen}">${foldOpen ? '▾ Erledigtes ausblenden' : `▸ ${doneN} schon erledigt anzeigen`}</button>` : ''}<div class="tl">${items
     .map((b) => {
       const isNow = plan.current && plan.current.id === b.id;
       const st = b.status === 'done' ? icon('check', 16) : b.status === 'slept' ? icon('moon', 16) : b.status === 'missed' ? `<span class="bad">${icon('x', 16)}</span>` : b.status === 'running' ? icon('play', 14) : '';
@@ -153,6 +174,7 @@ export default {
     const teaser = pick(DAILY_TEASERS, today + 't');
     const waterFrac = Math.min(1, (D.water || 0) / S.waterGoal);
     const free = plan.free;
+    const miss = A.picksMissing(today);
     const st0 = sync.syncStatus();
     const speed = getLearnSpeed();
     const warn = `${st0.state === 'error' ? `<div class="card tight" style="border-color:var(--bad);margin-top:12px"><b>Sync-Problem</b><div class="muted" style="font-size:13px;margin-top:2px">Deine Daten bleiben auf diesem Gerät und werden später hochgeladen. ${esc(st0.error || '')}</div></div>` : ''}${speed !== 1 ? `<div class="card tight" style="border-color:#e8b04a;margin-top:12px"><b>Test-Beschleuniger ×${speed} aktiv</b><div class="muted" style="font-size:13px;margin-top:2px">Lernzeit zählt auf diesem Gerät schneller. Unter Mehr, Test-Werkzeuge, auf ×1 stellen.</div></div>` : ''}`;
@@ -163,13 +185,17 @@ export default {
       ${S.mechanics.points ? `<div class="pts" data-act="h-points"><b>${meta.points}</b><span class="lvl">${S.mechanics.titles ? disc.titleFor(lvl.level) + ' · ' : ''}Level ${lvl.level}</span></div>` : ''}</div>
     ${warn}${recBanner}
     ${heroHtml(plan, today, S)}
-    ${slotsHtml(today)}
-    ${plan.next && plan.current ? `<div class="next">${icon(plan.next.icon || 'arrow', 20)}<div class="grow"><small>Danach · ${fmt(plan.next.start)}</small><b>${esc(plan.next.title)}</b></div><small>${fmtDur(plan.next.dur)}</small></div>` : ''}
+    ${miss.length ? slotsHtml(today) : ''}
+    <div class="card planbox"><div class="row sp"><h2>Dein Plan heute</h2><div class="row" style="gap:6px"><button class="btn sm" data-act="a-custom" data-d="${today}">+ Punkt</button><a class="btn sm" href="#/plan">Plan</a></div></div>
+      ${timeline(plan)}</div>
     <div class="stats">
       <div class="stat flame ${S.mechanics.streak ? '' : 'off'}" data-act="h-streak">${icon('flame', 22)}<span class="big">${S.mechanics.streak ? streak : '–'}</span><span class="lab2">${plural(streak, 'Tag', 'Tage')} Streak${doneToday && S.mechanics.streak ? ' · heute gesichert' : ''}</span></div>
       <div class="stat" data-act="h-goals">${ring(frac, { size: 56, stroke: 6, color: frac >= 1 ? '#34c98b' : '#ff6b2c', label: Math.round(frac * 100) + '%' })}<span class="lab2">Tagesziele</span></div>
       <div class="stat" data-act="h-plan">${icon('clock', 22)}<span class="big num" style="font-size:22px" data-clock>${fmt(now)}</span><span class="lab2">${nf ? `${esc(nf.title)} ${fmt(nf.start)}, in ${until(nf.start, now)}` : 'Kein fester Termin mehr'}</span></div>
     </div>
+    <details class="more" ${moreOpen() ? 'open' : ''}><summary>Weiteres für heute <small>Wasser ${((D.water || 0) / 1000).toFixed(1).replace('.', ',')} L · Gute Taten ${(D.deeds || []).length} · Nachholen ${A.carryList().length}</small></summary>
+    ${miss.length ? '' : slotsHtml(today)}
+    ${S.mechanics.goals ? `<div class="goals">${stats.goals.map((g) => `<div class="goal ${g.frac >= 1 ? 'ok' : ''}">${icon(g.icon, 18)}${g.label}${bar(g.frac, g.frac >= 1 ? '#34c98b' : '#ff6b2c')}</div>`).join('')}</div>` : ''}
     <div class="card"><div class="row sp"><h2>Freizeit</h2><small>${free.takenMin ? `${free.takenMin} Min genommen` : 'noch nichts genommen'}${free.pending ? ` · ${free.pending} geplant` : ''}</small></div>
       <p class="muted" style="margin:6px 0 0;font-size:13px">Erst die Aufgaben. Jeder Druck schiebt den Rest des Tages um 15 Minuten nach hinten, aber nur, wenn danach noch alles reinpasst.</p>
       <div class="btns"><button class="btn" data-act="h-free">15 Minuten Freizeit</button></div></div>
@@ -184,12 +210,9 @@ export default {
       <div class="water" style="margin-top:10px"><div class="bottle"><i style="height:${Math.round(waterFrac * 100)}%"></i></div>
       <div class="grow"><div class="btns" style="margin:0"><button class="btn" data-act="h-water" data-ml="250">+250 ml</button><button class="btn" data-act="h-water" data-ml="500">+500 ml</button></div>
       <div class="btns" style="margin-top:8px"><button class="btn sm ghost" data-act="h-water" data-ml="-250" ${(D.water || 0) <= 0 ? 'disabled' : ''}>−250 ml korrigieren</button></div></div></div></div>
-    ${S.mechanics.goals ? `<div class="goals">${stats.goals.map((g) => `<div class="goal ${g.frac >= 1 ? 'ok' : ''}">${icon(g.icon, 18)}${g.label}${bar(g.frac, g.frac >= 1 ? '#34c98b' : '#ff6b2c')}</div>`).join('')}</div>` : ''}
     <div class="card tight" data-act="h-teaser"><div class="row sp"><h2>${icon('bulb', 16)} Denkaufgabe des Tages</h2><small>Tippen für Lösung</small></div><p style="margin-top:6px">${esc(teaser.q)}</p><p class="ok teaser-a" hidden>${esc(teaser.a)}</p></div>
-    <div class="sec-title"><h2>Der ganze Tag</h2><a href="#/plan">Plan</a></div>
-    ${timeline(plan)}
     <div class="btns"><a class="btn" href="#/hausaufgaben">${icon('pencil', 16)} Hausaufgabe eintragen</a></div>
-    <div class="btns"><button class="btn" data-act="h-oversleep">Verschlafen</button><button class="btn" data-act="h-evening">Abendcheck</button></div>`;
+    <div class="btns"><button class="btn" data-act="h-oversleep">Verschlafen</button><button class="btn" data-act="h-evening">Abendcheck</button></div></details>`;
   },
   mount() {
     trackSeen();
@@ -230,6 +253,10 @@ ACT['h-free'] = () => {
   else toast(r.msg, { kind: 'hard', ms: 6500 });
 };
 ACT['h-lunch'] = () => A.completeLunch();
+ACT['h-fold'] = () => {
+  foldOpen = !foldOpen;
+  document.dispatchEvent(new Event('app-refresh'));
+};
 ACT['h-delay'] = () => {
   const reasons = ['Esse noch', 'Familie', 'Telefon', 'Bus zu spät', 'Hausarbeit'];
   modal(`<h2>Was hält dich auf?</h2><p class="muted">Der Rest des Tages rückt um die Zeit nach hinten. Wenn dann nicht mehr alles reinpasst, siehst du es im Plan.</p>

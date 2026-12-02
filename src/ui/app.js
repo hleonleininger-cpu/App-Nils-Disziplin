@@ -34,8 +34,8 @@ import { shouldAsk, openDaySetup } from './tag.js';
 const SCREENS = Object.fromEntries([heute, bock, lernen, session, plan, abend, woche, settings, stundenplan, buecher, importScreen, hausaufgaben, nachholen].map((s) => [s.route, s]));
 const TABS = [
   ['heute', 'home', 'Heute'],
-  ['lernen', 'book', 'Lernen'],
   ['plan', 'calendar', 'Plan'],
+  ['lernen', 'book', 'Lernen'],
   ['woche', 'chart', 'Woche'],
   ['settings', 'gear', 'Mehr'],
 ];
