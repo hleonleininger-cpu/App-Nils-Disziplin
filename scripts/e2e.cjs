@@ -305,6 +305,11 @@ async function waitServer() {
     await shot('heute-testdaten');
     t = await text();
     ok(/Streak/.test(t), 'Testdaten laden funktioniert');
+    // Testdaten setzen die Einstellungen zurück: automatische Trainingszeiten für die folgenden Prüfungen wieder einschalten
+    await page.goto(URL + '#/settings');
+    await settle();
+    await page.locator('input[data-path="autoSportTimes"]').check({ force: true });
+    await page.waitForTimeout(300);
 
     // ================= Teil 2: Bedienwege =================
     await page.goto(URL + '#/settings');
