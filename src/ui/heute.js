@@ -14,7 +14,7 @@ import { ACT, go } from './nav.js';
 import { modal, toast } from './fx.js';
 import { isIOS } from '../core/notify.js';
 import { trackSeen } from './track.js';
-import { slotsHtml, lateButton } from './tag.js';
+import { slotsHtml, lateButton, todoItems } from './tag.js';
 
 export function greeting() {
   const h = nowDate().getHours();
@@ -80,7 +80,8 @@ function heroHtml(plan, today, S) {
       break;
     case 'bock':
       title = addressed(S, 'was jetzt?');
-      sub = 'Lernen, Lesen oder Freizeit. Du entscheidest, der Tag passt sich an.';
+      sub = 'Du entscheidest, der Tag passt sich an.';
+      extra = `<ul class="todo-mini">${todoItems(plan).slice(0, 4).map((x) => `<li><b>${fmt(x.start)}</b> ${esc(x.title)} <small>${fmtDur(x.dur)}</small></li>`).join('')}${plan.sportNeedsPick ? '<li class="todo-open"><b>–</b> Training: noch keine Zeit eingetragen</li>' : ''}</ul>`;
       actions = `<button class="btn big" data-act="h-bock">Auswählen</button>`;
       break;
     case 'evening':

@@ -3,7 +3,7 @@ import * as store from '../core/store.js';
 import * as A from '../core/actions.js';
 import { todayStr } from '../lib/clock.js';
 import { esc } from '../lib/util.js';
-import { fmt } from '../lib/dates.js';
+import { fmt, fmtDur } from '../lib/dates.js';
 import { sportTitle } from '../engine/plan.js';
 import { ACT } from './nav.js';
 import { modal, toast } from './fx.js';
@@ -60,6 +60,22 @@ export function slotsHtml(date, { showTitle = true } = {}) {
     ${missedSport ? `<div class="late-row"><span class="warn">Als nicht gemacht eingetragen. Warst du da?</span>${lateButton(missedSport, date)}</div>` : ''}
     ${row('book', 'Lernen', learnTxt, 'learn')}
     ${row('read', 'Lesen', readTxt, 'read')}</div>`;
+}
+
+/** "Das steht heute an": Training, Lernen, Lesen und was sonst noch offen ist, mit Uhrzeiten. */
+const TODO_KINDS = ['sport', 'learn', 'read', 'hw', 'sd', 'project', 'comp'];
+export function todoItems(plan) {
+  return plan.blocks
+    .filter((b) => TODO_KINDS.includes(b.kind) && b.dur > 0 && ['pending', 'running', 'missed'].includes(b.status))
+    .sort((a, b) => a.start - b.start);
+}
+export function todoHtml(plan, date = plan.date) {
+  const items = todoItems(plan);
+  const miss = A.picksMissing(date);
+  const sportLine = plan.sportNeedsPick ? `<div class="todo-i todo-open" data-act="t-pick" data-k="sport" data-d="${date}" role="button" tabindex="0"><span class="todo-t">–</span><div class="grow"><b>Training</b><small>Noch keine Zeit eingetragen</small></div><span class="sl-go">Eintragen</span></div>` : '';
+  return `<div class="card todo"><div class="row sp"><h2>Heute steht an</h2><small>${items.length + (plan.sportNeedsPick ? 1 : 0)} Dinge</small></div>
+    ${sportLine}${items.map((b) => `<div class="todo-i ${b.status === 'missed' ? 'todo-miss' : ''}"><span class="todo-t">${fmt(b.start)}${b.scheduled ? '' : '<br><small>ca.</small>'}</span><div class="grow"><b>${esc(b.title)}</b><small>${fmtDur(b.dur)}${b.sub ? ' · ' + esc(b.sub) : ''}</small></div>${lateButton(b, date)}</div>`).join('') || (sportLine ? '' : '<p class="muted">Nichts mehr offen.</p>')}
+    ${miss.some((k) => k !== 'sport') ? `<div class="btns"><button class="btn sm" data-act="t-setup">Lernen und Lesen auswählen</button></div>` : ''}</div>`;
 }
 
 /** Kleiner Knopf bei verpassten Blöcken: "Hab ich gemacht". */
