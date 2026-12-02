@@ -11,6 +11,7 @@ function boot(date, time = '10:00') {
   setSimulated(date, time);
   A.startFresh();
   A.rollover();
+  store.updateSettings((s) => (s.autoSportTimes = true)); // ältere Tests prüfen die automatische Planung
 }
 
 beforeEach(() => resetClock());
@@ -392,5 +393,46 @@ describe('Tagesauswahl: Lernen und Lesen', () => {
     const s = A.schoolSubjects();
     expect(s).toEqual(expect.arrayContaining(['Mathe', 'Englisch', 'Informatik', 'Deutsch']));
     expect(new Set(s).size).toBe(s.length);
+  });
+});
+
+describe('Eigene Zeiten (Aktionen)', () => {
+  it('Training: prüft die Eingaben, speichert, merkt sich die Zeiten', () => {
+    boot('2026-11-25', '15:00');
+    store.updateSettings((s) => (s.autoSportTimes = false));
+    expect(A.picksMissing('2026-11-25')).toEqual(['sport', 'learn', 'read']);
+    expect(A.setSportPick('2026-11-25', { name: '', start: '18:00', dur: 60, travel: 20 }).ok).toBe(false);
+    expect(A.setSportPick('2026-11-25', { name: 'Boxen', start: '25:99', dur: 60, travel: 20 }).ok).toBe(false);
+    expect(A.setSportPick('2026-11-25', { name: 'Boxen', start: '18:00', dur: 5, travel: 20 }).ok).toBe(false);
+    expect(A.setSportPick('2026-11-25', { name: 'Boxen', start: '18:00', dur: 60, travel: 999 }).ok).toBe(false);
+    expect(A.setSportPick('2026-11-25', { name: 'Boxen', start: '18:00', dur: 60, travel: 20 }).ok).toBe(true);
+    expect(A.picksMissing('2026-11-25')).toEqual(['learn', 'read']);
+    expect(store.getSettings().sportMem.boxen).toEqual({ start: '18:00', dur: 60, travel: 20 });
+    const sp = A.planFor('2026-11-25').blocks.find((b) => b.kind === 'sport');
+    expect(sp.title).toBe('Boxen');
+    A.startBlock('2026-11-25', sp.id);
+    setSimulated('2026-11-25', '19:00');
+    A.finishBlock('2026-11-25', sp);
+    expect(A.statsFor('2026-11-25').sport).toBe(true);
+  });
+  it('Heute kein Training: der Dialog fragt nicht mehr', () => {
+    boot('2026-11-25', '15:00');
+    store.updateSettings((s) => (s.autoSportTimes = false));
+    A.setNoSport('2026-11-25');
+    expect(A.picksMissing('2026-11-25')).toEqual(['learn', 'read']);
+    expect(A.planFor('2026-11-25').blocks.some((b) => b.kind === 'sport')).toBe(false);
+  });
+  it('Lernen und Lesen: eigene Zeit wird geprüft und gespeichert', () => {
+    boot('2026-11-25', '15:00');
+    expect(A.setLearnPick('2026-11-25', { mode: 'school', subject: 'Mathe', time: { start: '99:00', dur: 45 } }).ok).toBe(false);
+    expect(A.setLearnPick('2026-11-25', { mode: 'school', subject: 'Mathe', time: { start: '17:00', dur: 5 } }).ok).toBe(false);
+    expect(A.setLearnPick('2026-11-25', { mode: 'school', subject: 'Mathe', time: { start: '17:00', dur: 50 } }).ok).toBe(true);
+    expect(A.picksOf('2026-11-25').learn.time).toEqual({ start: '17:00', dur: 50 });
+    const b = store.getBooks()[0];
+    expect(A.setReadPick('2026-11-25', b.id, 10, { start: '20:30', dur: 25 }).ok).toBe(true);
+    expect(A.picksOf('2026-11-25').read.time).toEqual({ start: '20:30', dur: 25 });
+    expect(A.setReadPick('2026-11-25', b.id, 10, { start: '20:30', dur: 999 }).ok).toBe(false);
+    expect(A.setReadPick('2026-11-25', b.id, 10, null).ok).toBe(true);
+    expect(A.picksOf('2026-11-25').read.time).toBeUndefined();
   });
 });

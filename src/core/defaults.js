@@ -5,6 +5,8 @@ export const DEFAULT_SETTINGS = {
   weekFlip: false,
   sdMinutes: 0, // Selbstverteidigung als eigener Plan-Block: 0 = aus (Standard), sonst 15, 20 oder 30 Minuten
   commute: 40, // Heimweg von der Schule in Minuten (Schulschluss 15:20 + 40 = zu Hause um 16:00)
+  autoSportTimes: false, // false: Zeiten für das Training trägst du selbst ein. true: die App schlägt Zeiten vor (Gym ab 19:00, Handball fest).
+  sportMem: {}, // zuletzt benutzte Zeiten je Training
   planV: 3, // 2 = drei Kernaufgaben pro Tag (Lernen, Sport, Lesen), 3 = Gym statt Joggen als Standard
   hardTone: true,
   sound: false,

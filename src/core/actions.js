@@ -2,7 +2,7 @@ import * as store from './store.js';
 import { nowMin, nowTs, todayStr } from '../lib/clock.js';
 import { addDays, diffDays, weekdayIdx } from '../lib/dates.js';
 import { rng, uid } from '../lib/util.js';
-import { buildDay } from '../engine/plan.js';
+import { buildDay, sportOf } from '../engine/plan.js';
 import * as disc from '../engine/discipline.js';
 import * as learning from '../engine/learning.js';
 import { DEFAULT_TOPICS } from '../data/topics.js';
@@ -148,8 +148,20 @@ export function schoolSubjects() {
   return [...set].filter(Boolean).sort((a, b) => a.localeCompare(b, 'de'));
 }
 /** Lernen heute: { mode: 'school', subject, what } oder { mode: 'topic', topicId }. */
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+/** Eigene Zeit für einen Punkt: { start: 'HH:MM', dur: Minuten }. Leer = automatisch geplant. */
+function cleanTime(t, min, max, def) {
+  if (!t || !t.start) return null;
+  if (!TIME_RE.test(t.start)) return undefined; // ungültig
+  const d = Math.round(Number(t.dur) || def);
+  if (d < min || d > max) return undefined;
+  return { start: t.start, dur: d };
+}
 export function setLearnPick(date, pick) {
+  const time = cleanTime(pick.time, 10, 240, 45);
+  if (time === undefined) return { ok: false, msg: 'Die Zeit für das Lernen stimmt nicht: Beginn als Uhrzeit, Dauer 10 bis 240 Minuten.' };
   const p = { mode: pick.mode === 'topic' ? 'topic' : 'school' };
+  if (time) p.time = time;
   if (p.mode === 'school') {
     p.subject = String(pick.subject || '').trim().slice(0, 40) || 'Schule';
     p.what = String(pick.what || '').trim().slice(0, 80);
@@ -173,9 +185,11 @@ export function setLearnPick(date, pick) {
   return { ok: true };
 }
 /** Lesen heute: welches Buch, auf welcher Seite du gerade bist. */
-export function setReadPick(date, bookId, page) {
+export function setReadPick(date, bookId, page, rawTime) {
   const book = store.getBooks().find((b) => b.id === bookId);
   if (!book) return { ok: false, msg: 'Wähle ein Buch aus.' };
+  const time = cleanTime(rawTime, 5, 180, store.getSettings().readMinutes || 20);
+  if (time === undefined) return { ok: false, msg: 'Die Zeit für das Lesen stimmt nicht: Beginn als Uhrzeit, Dauer 5 bis 180 Minuten.' };
   const pg = Math.max(0, Math.min(book.pages || 99999, Math.round(Number(page) || 0)));
   const isToday = date <= todayStr(); // für spätere Tage wird nur das Buch vorgemerkt, die Seite ändert sich erst dann
   if (isToday) {
@@ -186,16 +200,45 @@ export function setReadPick(date, bookId, page) {
     });
   }
   store.updateDay(date, (d) => {
-    d.picks = { ...(d.picks || {}), read: { bookId }, at: nowTs() };
+    d.picks = { ...(d.picks || {}), read: time ? { bookId, time } : { bookId }, at: nowTs() };
     d.readStart = { bookId, page: pg };
   });
   return { ok: true };
 }
+/** Training heute: Art, Beginn, Dauer und Fahrzeit (hin und zurück zusammen). Die Zeiten legt Nils selbst fest. */
+export function setSportPick(date, { name, start, dur, travel }) {
+  const n = String(name || '').trim().slice(0, 30);
+  if (!n) return { ok: false, msg: 'Was trainierst du? Zum Beispiel Handball, Gym, Boxen, MMA.' };
+  if (!TIME_RE.test(String(start || ''))) return { ok: false, msg: 'Wann beginnt das Training? Bitte eine Uhrzeit eintragen.' };
+  const d = Math.round(Number(dur));
+  if (!Number.isFinite(d) || d < 15 || d > 300) return { ok: false, msg: 'Die Dauer des Trainings liegt zwischen 15 und 300 Minuten.' };
+  const t = Math.round(Number(travel) || 0);
+  if (t < 0 || t > 240) return { ok: false, msg: 'Hin- und Rückweg zusammen: 0 bis 240 Minuten.' };
+  store.updateDay(date, (x) => {
+    x.picks = { ...(x.picks || {}), sport: { name: n, start, dur: d, travel: t }, at: nowTs() };
+    // Eine alte Absage oder Erledigung des Sports gilt für das neue Training nicht mehr
+    if (x.skipped) delete x.skipped.sport;
+  });
+  // Merken: nächstes Mal sind Dauer und Fahrzeit für dieses Training schon eingetragen
+  store.updateSettings((s) => {
+    s.sportMem = { ...(s.sportMem || {}), [n.toLowerCase()]: { start, dur: d, travel: t } };
+  });
+  return { ok: true };
+}
+/** Heute kein Training: der Dialog fragt nicht mehr danach. */
+export function setNoSport(date) {
+  store.updateDay(date, (x) => {
+    x.picks = { ...(x.picks || {}), sport: { none: true }, at: nowTs() };
+  });
+}
 export const picksOf = (date) => store.getDay(date).picks || {};
-/** Fehlt für heute noch eine Auswahl? Sport steht fest, also nur Lernen und Lesen. */
+/** Fehlt für heute noch eine Auswahl? Training (wenn eines geplant ist), Lernen, Lesen. */
 export const picksMissing = (date) => {
   const p = picksOf(date);
-  return [!p.learn && 'learn', !p.read && 'read'].filter(Boolean);
+  const S = store.getSettings();
+  const sp = sportOf(S, weekdayIdx(date));
+  const needSport = !S.autoSportTimes && sp.type !== 'none' && !p.sport;
+  return [needSport && 'sport', !p.learn && 'learn', !p.read && 'read'].filter(Boolean);
 };
 function ensureReadStart(date) {
   const D = store.getDay(date);

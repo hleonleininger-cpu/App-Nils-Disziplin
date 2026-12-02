@@ -5,6 +5,7 @@ import { DEFAULT_SETTINGS } from '../src/core/defaults.js';
 import { DEFAULT_TIMETABLE } from '../src/data/timetable.js';
 
 const S = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+S.autoSportTimes = true; // diese Tests prüfen die automatische Planung. Eigene Zeiten: siehe unten
 const TT = DEFAULT_TIMETABLE;
 const m = (h, mi = 0) => h * 60 + mi;
 
@@ -413,5 +414,65 @@ describe('Verzögerung melden', () => {
     const d = buildDay({ date: '2026-11-25', S, TT, D: { ...D0, delays: [{ id: 'd1', reason: 'Besuch', min: 120, at: m(19) }] }, now: m(19) });
     const real = d.blocks.filter((x) => x.dur > 0 && x.status !== 'skipped' && x.kind !== 'bock' && x.kind !== 'evening').sort((a, c) => a.start - c.start);
     for (let i = 1; i < real.length; i++) expect(real[i].start).toBeGreaterThanOrEqual(real[i - 1].end);
+  });
+});
+
+describe('Eigene Zeiten für Training, Lernen und Lesen', () => {
+  const Sm = { ...S, autoSportTimes: false }; // Standard: keine automatischen Trainingszeiten
+  const D0 = { wake: m(7), done: { lunch: { start: 920, end: 960, min: 40 } } };
+  const real = (d) => d.blocks.filter((x) => x.dur > 0 && x.status !== 'skipped' && x.kind !== 'bock' && x.kind !== 'evening').sort((a, c) => a.start - c.start);
+  it('ohne Eintrag gibt es keine Trainingszeit im Plan, aber der Hinweis zum Auswählen', () => {
+    const d = buildDay({ date: '2026-11-25', S: Sm, TT, D: D0, now: m(16) }); // Mi = Gym
+    expect(d.blocks.some((x) => x.kind === 'sport')).toBe(false);
+    expect(d.sportNeedsPick).toBe(true);
+    const mo = buildDay({ date: '2026-11-23', S: Sm, TT, D: D0, now: m(16) }); // Mo = Handball
+    expect(mo.blocks.some((x) => x.kind === 'sport' || x.kind === 'travel')).toBe(false);
+  });
+  it('Training mit Beginn, Dauer und Fahrzeit: Hinweg, Training, Rückweg genau dort, der Rest drumherum', () => {
+    const picks = { sport: { name: 'Boxen', start: '18:30', dur: 90, travel: 40 } };
+    const d = buildDay({ date: '2026-11-25', S: Sm, TT, D: { ...D0, picks }, now: m(16) });
+    const sp = d.blocks.find((x) => x.kind === 'sport');
+    expect([sp.title, sp.start, sp.end]).toEqual(['Boxen', m(18, 30), m(20)]);
+    const hin = d.blocks.find((x) => x.id === 'sport-hin');
+    const back = d.blocks.find((x) => x.id === 'sport-rueck');
+    expect([hin.start, hin.end]).toEqual([m(18, 10), m(18, 30)]);
+    expect([back.start, back.end]).toEqual([m(20), m(20, 20)]);
+    const r = real(d);
+    for (let i = 1; i < r.length; i++) expect(r[i].start, `${r[i - 1].id}->${r[i].id}`).toBeGreaterThanOrEqual(r[i - 1].end);
+    expect(d.sportNeedsPick).toBe(false);
+  });
+  it('Handball geht genauso, mit anderer Fahrzeit', () => {
+    const d = buildDay({ date: '2026-11-23', S: Sm, TT, D: { ...D0, picks: { sport: { name: 'Handball', start: '18:00', dur: 120, travel: 60 } } }, now: m(16) });
+    expect(d.blocks.find((x) => x.id === 'sport-hin').dur).toBe(30);
+    expect(d.blocks.find((x) => x.id === 'sport-rueck').start).toBe(m(20));
+    expect(d.blocks.find((x) => x.kind === 'sport').icon).toBe('ball');
+  });
+  it('Lernen und Lesen mit eigener Zeit stehen genau dort als Fenster', () => {
+    const picks = { learn: { mode: 'school', subject: 'Mathe', what: 'Blatt 4', time: { start: '17:00', dur: 50 } }, read: { bookId: 'x', time: { start: '20:30', dur: 25 } }, sport: { name: 'Gym', start: '18:30', dur: 75, travel: 30 } };
+    const d = buildDay({ date: '2026-11-25', S: Sm, TT, D: { ...D0, picks }, now: m(16) });
+    const l = d.blocks.find((x) => x.kind === 'learn');
+    const r = d.blocks.find((x) => x.kind === 'read');
+    expect([l.start, l.dur, l.scheduled]).toEqual([m(17), 50, true]);
+    expect([r.start, r.dur, r.scheduled]).toEqual([m(20, 30), 25, true]);
+    const all = real(d);
+    for (let i = 1; i < all.length; i++) expect(all[i].start).toBeGreaterThanOrEqual(all[i - 1].end);
+  });
+  it('mit Eintrag sieht der Tag aus wie vorher, nur zu deinen Zeiten: Lernen, Sport, Lesen', () => {
+    const d = buildDay({ date: '2026-11-25', S: Sm, TT, D: { ...D0, picks: { sport: { name: 'Gym', start: '19:00', dur: 75, travel: 40 } } }, now: m(16) });
+    const kinds = [...new Set(d.blocks.filter((x) => !['morning', 'school', 'lunch', 'bock', 'evening', 'travel'].includes(x.kind)).map((x) => x.kind))].sort();
+    expect(kinds).toEqual(['learn', 'read', 'sport']);
+    expect(d.overflow).toEqual([]);
+  });
+  it('gestartet und erledigt wird das Training wie jede andere Aufgabe', () => {
+    const picks = { sport: { name: 'MMA', start: '18:00', dur: 60, travel: 20 } };
+    const run = buildDay({ date: '2026-11-25', S: Sm, TT, D: { ...D0, picks, started: { sport: { min: m(18, 5), ts: 1 } } }, now: m(18, 30) });
+    expect(run.blocks.find((x) => x.kind === 'sport').status).toBe('running');
+    const done = buildDay({ date: '2026-11-25', S: Sm, TT, D: { ...D0, picks, done: { ...D0.done, sport: { start: m(18, 5), end: m(19, 5), min: 60 } } }, now: m(19, 10) });
+    expect(done.sportDone).toBe(true);
+  });
+  it('mit eingeschalteten automatischen Zeiten bleibt alles wie früher (Gym ab 19:00)', () => {
+    const d = buildDay({ date: '2026-11-25', S, TT, D: D0, now: m(16) });
+    expect(d.blocks.find((x) => x.kind === 'sport').start).toBeGreaterThanOrEqual(m(19));
+    expect(d.sportNeedsPick).toBe(false);
   });
 });
