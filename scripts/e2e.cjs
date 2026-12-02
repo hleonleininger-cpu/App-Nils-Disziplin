@@ -38,8 +38,6 @@ async function waitServer() {
     const errors = [];
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     page.on('console', (m) => m.type() === 'error' && errors.push('console: ' + m.text()));
-    page.on('crash', () => console.log('DEBUG PAGE CRASH'));
-    page.on('close', () => console.log('DEBUG PAGE CLOSED'));
     let n = 0;
     const shot = async (name) => (await page.waitForTimeout(700), page.screenshot({ path: path.join(SHOTS, `${String(++n).padStart(2, '0')}-${name}.png`), fullPage: false }));
 
@@ -470,9 +468,8 @@ async function waitServer() {
     await page.locator('[data-act="e-pages"]').click();
     t = await page.locator('#eve').innerText();
     ok(/Heute ist nichts gelaufen/.test(t), 'Abendcheck ohne Lernen verlangt Begründung');
-    await page.locator('[data-act="e-next"]').last().click({ force: true }).catch(() => {});
+    await page.locator('[data-act="e-next"]').last().evaluate((el) => el.click()); // direkt auslösen: ein erzwungener Klick träfe die untere Leiste
     ok(/Heute ist nichts gelaufen/.test(await page.locator('#eve').innerText()), 'Ohne Begründung kein Weiterkommen');
-    console.log('DEBUG vor e-cat: url', page.url(), 'closed', page.isClosed());
     await page.locator('[data-act="e-cat"][data-id="krank"]').click();
     await page.locator('#ex').fill('krank');
     await page.locator('[data-act="e-excuse"]').click();
