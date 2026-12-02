@@ -470,6 +470,7 @@ async function waitServer() {
     ok(/Heute ist nichts gelaufen/.test(t), 'Abendcheck ohne Lernen verlangt Begründung');
     await page.locator('[data-act="e-next"]').last().click({ force: true }).catch(() => {});
     ok(/Heute ist nichts gelaufen/.test(await page.locator('#eve').innerText()), 'Ohne Begründung kein Weiterkommen');
+    if (!(await page.locator('[data-act="e-cat"][data-id="krank"]').count())) console.log('DEBUG #eve:', (await page.locator('#eve').innerText()).slice(0, 300).replace(/\s+/g, ' '), '| toasts:', (await page.locator('#toasts').innerText().catch(() => '')).replace(/\s+/g, ' '));
     await page.locator('[data-act="e-cat"][data-id="krank"]').click();
     await page.locator('#ex').fill('krank');
     await page.locator('[data-act="e-excuse"]').click();
