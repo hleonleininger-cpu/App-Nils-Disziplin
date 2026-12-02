@@ -368,3 +368,7 @@ input[type='time'], input[type='date'] { min-width: 0; }
 .todo-mini { list-style: none; margin: 10px 0 0; padding: 0; font-size: 15px; }
 .todo-mini li { padding: 3px 0; }
 .todo-mini small { color: var(--muted); }
+
+/* Plan ändern, Nachholen */
+.edit-b { padding: 6px 8px !important; margin-left: 6px; flex: none; }
+.carry .btns { margin-top: 10px; }

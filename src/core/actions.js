@@ -281,7 +281,7 @@ export function cancelStart(date, id) {
   });
 }
 /** Arten von Blöcken, die man nachträglich als erledigt eintragen kann ("Hab ich gemacht"). */
-export const LATE_KINDS = ['sport', 'learn', 'read', 'sd', 'hw', 'project', 'comp'];
+export const LATE_KINDS = ['sport', 'learn', 'read', 'sd', 'hw', 'project', 'comp', 'custom'];
 export function canFinishLate(b) {
   return Boolean(b) && b.status === 'missed' && LATE_KINDS.includes(b.kind);
 }
@@ -469,6 +469,129 @@ export function extendDelay(date, id, min) {
     const x = (d.delays || []).find((y) => y.id === id);
     if (x && !x.ended) x.min = Math.min(120, x.min + Math.max(5, Math.round(min)));
   });
+}
+
+// ---------- Plan selbst verändern ----------
+const TIME_OK = /^([01]\d|2[0-3]):[0-5]\d$/;
+/** Welche Blöcke Nils im Plan selbst ändern darf. Unterricht, Wege und Abendcheck sind fest. */
+export const EDITABLE_KINDS = ['learn', 'read', 'sport', 'sd', 'hw', 'project', 'comp', 'custom', 'free'];
+export const canEditBlock = (b) => Boolean(b) && !b.fixed && !b.window && EDITABLE_KINDS.includes(b.kind) && (b.status === 'pending' || b.status === 'missed');
+
+/** Titel, Beginn und Dauer eines Blocks für diesen Tag ändern. Leere Felder = automatisch bzw. Standard. */
+export function editBlock(date, blockId, { title, start, dur }) {
+  if (start && !TIME_OK.test(start)) return { ok: false, msg: 'Bitte eine Uhrzeit eintragen oder das Feld leer lassen.' };
+  const d = dur === '' || dur == null ? null : Math.round(Number(dur));
+  if (d != null && (!Number.isFinite(d) || d < 5 || d > 300)) return { ok: false, msg: 'Die Dauer liegt zwischen 5 und 300 Minuten.' };
+  const t = String(title || '').trim().slice(0, 60);
+  store.updateDay(date, (x) => {
+    if (blockId.startsWith('custom-')) {
+      const c = (x.custom || []).find((y) => `custom-${y.id}` === blockId);
+      if (c) {
+        if (t) c.title = t;
+        c.start = start || '';
+        if (d) c.dur = d;
+      }
+      return;
+    }
+    x.edits = x.edits || {};
+    const e = {};
+    if (t) e.title = t;
+    if (start) e.start = start;
+    if (d) e.dur = d;
+    if (Object.keys(e).length) x.edits[blockId] = e;
+    else delete x.edits[blockId];
+  });
+  return { ok: true };
+}
+export function resetBlockEdit(date, blockId) {
+  store.updateDay(date, (x) => {
+    if (x.edits) delete x.edits[blockId];
+  });
+}
+/** Eigenen Punkt für einen Tag anlegen (zum Beispiel "Zimmer aufräumen" oder "Friseur"). */
+export function addCustom(date, { title, start, dur }) {
+  const t = String(title || '').trim().slice(0, 60);
+  if (!t) return { ok: false, msg: 'Wie heißt der Punkt?' };
+  if (start && !TIME_OK.test(start)) return { ok: false, msg: 'Bitte eine Uhrzeit eintragen oder das Feld leer lassen.' };
+  const d = Math.round(Number(dur) || 30);
+  if (d < 5 || d > 300) return { ok: false, msg: 'Die Dauer liegt zwischen 5 und 300 Minuten.' };
+  let id = null;
+  store.updateDay(date, (x) => {
+    x.custom = x.custom || [];
+    if (x.custom.length >= 20) return;
+    id = uid();
+    x.custom.push({ id, title: t, start: start || '', dur: d });
+  });
+  return id ? { ok: true, id } : { ok: false, msg: 'Für diesen Tag gibt es schon viele eigene Punkte.' };
+}
+/** Block für heute streichen (er wird nicht nachgeholt). Eigene Punkte werden ganz gelöscht. */
+export function removeBlock(date, blockId) {
+  if (blockId.startsWith('custom-')) {
+    store.updateDay(date, (x) => {
+      x.custom = (x.custom || []).filter((y) => `custom-${y.id}` !== blockId);
+      if (x.done) delete x.done[blockId];
+      if (x.started) delete x.started[blockId];
+    });
+    return;
+  }
+  const b = planFor(date).blocks.find((y) => y.id === blockId);
+  if (b?.carryId) store.updateMeta((m) => (m.carry = m.carry.filter((c) => c.id !== b.carryId)));
+  skipBlock(date, blockId);
+}
+
+// ---------- Nachholen: eine Liste, die du selbst verwaltest ----------
+export const CARRY_KINDS = [['learn', 'Lernen'], ['read', 'Lesen'], ['sport', 'Sport'], ['sd', 'Selbstverteidigung'], ['custom', 'Sonstiges']];
+export const carryList = () => [...(store.getMeta().carry || [])].sort((a, b) => (a.when || '9999').localeCompare(b.when || '9999') || (a.from || '').localeCompare(b.from || ''));
+function checkCarry({ kind, title, min, when, whenTime }) {
+  if (!CARRY_KINDS.some(([k]) => k === kind)) return { msg: 'Wähle, was es ist.' };
+  const m = Math.round(Number(min));
+  if (!Number.isFinite(m) || m < 5 || m > 240) return { msg: 'Die Dauer liegt zwischen 5 und 240 Minuten.' };
+  if (when && !/^\d{4}-\d{2}-\d{2}$/.test(when)) return { msg: 'Bitte ein Datum wählen oder leer lassen.' };
+  if (whenTime && !TIME_OK.test(whenTime)) return { msg: 'Bitte eine Uhrzeit eintragen oder das Feld leer lassen.' };
+  if (whenTime && !when) return { msg: 'Für eine Uhrzeit brauche ich auch den Tag.' };
+  return { ok: true, m, t: String(title || '').trim().slice(0, 60) };
+}
+/** Neuen Nachhol-Eintrag anlegen. when = Tag (YYYY-MM-DD), whenTime = Uhrzeit, beides freiwillig. */
+export function addCarry(item) {
+  const c = checkCarry(item);
+  if (!c.ok) return { ok: false, msg: c.msg };
+  const id = uid();
+  store.updateMeta((m) => {
+    m.carry = m.carry || [];
+    m.carry.push({ id, kind: item.kind, title: c.t, min: c.m, from: item.from || todayStr(), when: item.when || '', whenTime: item.whenTime || '', manual: true });
+  });
+  return { ok: true, id };
+}
+export function updateCarry(id, patch) {
+  const cur = (store.getMeta().carry || []).find((c) => c.id === id);
+  if (!cur) return { ok: false, msg: 'Den Eintrag gibt es nicht mehr.' };
+  const next = { ...cur, ...patch };
+  const c = checkCarry(next);
+  if (!c.ok) return { ok: false, msg: c.msg };
+  store.updateMeta((m) => {
+    const x = m.carry.find((y) => y.id === id);
+    Object.assign(x, { kind: next.kind, title: c.t, min: c.m, when: next.when || '', whenTime: next.whenTime || '', manual: true });
+  });
+  return { ok: true };
+}
+export function removeCarry(id) {
+  store.updateMeta((m) => (m.carry = (m.carry || []).filter((c) => c.id !== id)));
+}
+/** Ab sofort: der Eintrag kommt heute dran (ohne feste Uhrzeit, die App sucht den nächsten freien Platz). */
+export function carryToday(id) {
+  return updateCarry(id, { when: todayStr(), whenTime: '' });
+}
+/** Einen Block aus dem Plan auf später verschieben: er verschwindet heute und steht in der Nachhol-Liste. */
+export function moveBlockToCarry(date, blockId, { when = '', whenTime = '' } = {}) {
+  const b = planFor(date).blocks.find((x) => x.id === blockId);
+  if (!b) return { ok: false, msg: 'Den Block gibt es nicht mehr.' };
+  const kind = b.kind === 'hw' ? 'learn' : ['learn', 'read', 'sport', 'sd'].includes(b.kind) ? b.kind : 'custom';
+  const title = b.kind === 'custom' || b.kind === 'hw' || b.kind === 'project' || b.kind === 'comp' ? b.title.replace(/^Nachholen: /, '') : b.sub && b.kind === 'learn' && b.school ? b.title.replace(/^Lernen: /, '') : '';
+  const r = addCarry({ kind, title, min: b.dur, when, whenTime, from: date });
+  if (!r.ok) return r;
+  if (b.carryId) store.updateMeta((m) => (m.carry = m.carry.filter((c) => c.id !== b.carryId)));
+  removeBlock(date, blockId);
+  return { ok: true, id: r.id };
 }
 
 // ---------- Gute Taten ----------
@@ -777,11 +900,11 @@ export function rollover() {
     store.updateMeta((mm) => {
       // liegen gebliebenes in die Warteschlange (ohne Doppelungen je Art)
       for (const l of left) {
-        const ex = mm.carry.find((c) => c.kind === l.kind);
+        const ex = mm.carry.find((c) => c.kind === l.kind && !c.manual && !c.when);
         if (ex) ex.min = Math.min(60, Math.max(ex.min, l.min));
         else mm.carry.push({ id: uid(), kind: l.kind, min: l.min, from: d });
       }
-      mm.carry = mm.carry.filter((c) => diffDays(c.from, today) <= 6);
+      mm.carry = mm.carry.filter((c) => c.manual || diffDays(c.from, today) <= 6); // eigene Einträge bleiben, bis du sie löschst
       if (st === 'missed') {
         const prev = disc.computeStreak(days, d, mm); // d selbst zählt nicht (offen)
         const missCount = (days[addDays(d, -1)] && disc.dayStatus(days[addDays(d, -1)], addDays(d, -1), today, mm) === 'missed') ? 2 : 1;

@@ -19,6 +19,7 @@ export const COLORS = {
   hw: '#E8B04A',
   comp: '#D9534F',
   travel: '#8A93A6',
+  custom: '#6B8F71',
 };
 export const SPORT_INFO = {
   gym: { title: 'Gym', icon: 'dumbbell' },
@@ -373,14 +374,25 @@ export function buildDay(ctx) {
   if (comp?.freeMinus) {
     flexDefs.push({ id: 'comp', kind: 'comp', title: 'Ausgleich für gestern', sub: `${comp.freeMinus} Min extra${comp.extraPages ? ` und ${comp.extraPages} Seite mehr lesen` : ''}`, dur: comp.freeMinus, min: comp.freeMinus, color: COLORS.comp, icon: 'bolt', carryable: false });
   }
-  carry.slice(0, 2).forEach((c) => {
+  // Nachholen: Einträge mit eigenem Tag erscheinen nur an diesem Tag (mit Uhrzeit, wenn gewählt), die übrigen wie bisher
+  // automatisch (höchstens zwei). Einträge für einen späteren Tag bleiben bis dahin unsichtbar.
+  const carryHere = carry.filter((c) => c.when === date);
+  const carryAuto = carry.filter((c) => !c.when || c.when < date).slice(0, 2);
+  [...carryHere, ...carryAuto.filter((c) => !carryHere.includes(c))].forEach((c) => {
     const kind = c.kind;
+    const nm = kind === 'learn' ? 'Lernen' : kind === 'read' ? 'Lesen' : kind === 'sd' ? 'Selbstverteidigung' : kind === 'custom' ? 'Sonstiges' : 'Sport';
     flexDefs.push({
-      id: `carry-${c.id}`, kind, carryId: c.id, title: `Nachholen: ${kind === 'learn' ? 'Lernen' : kind === 'read' ? 'Lesen' : kind === 'sd' ? 'Selbstverteidigung' : 'Sport'}`,
-      sub: `Von ${c.from} liegengeblieben`, dur: c.min, min: Math.min(15, c.min), color: kind === 'learn' ? topic?.color || COLORS.learn : COLORS[kind] || COLORS.learn,
-      icon: kind === 'learn' ? 'book' : kind === 'read' ? 'book' : kind === 'sd' ? 'shield' : 'run', topicId: kind === 'learn' ? topic?.id : null, carried: true, carryable: false,
+      id: `carry-${c.id}`, kind, carryId: c.id, title: c.title ? `Nachholen: ${c.title}` : `Nachholen: ${nm}`,
+      sub: c.when === date ? 'Zum gewählten Tag eingeplant' : `Von ${c.from} liegengeblieben`, dur: c.min, min: Math.min(15, c.min),
+      color: kind === 'learn' ? topic?.color || COLORS.learn : COLORS[kind] || COLORS.learn,
+      icon: kind === 'learn' || kind === 'read' ? 'book' : kind === 'sd' ? 'shield' : kind === 'custom' ? 'star' : 'run', topicId: kind === 'learn' ? topic?.id : null, carried: true, carryable: false,
+      ...(c.when === date && c.whenTime ? { at: hm(c.whenTime) } : {}),
     });
   });
+  // Eigene Punkte für diesen Tag (Nils legt sie selbst an)
+  for (const cu of D.custom || []) {
+    flexDefs.push({ id: `custom-${cu.id}`, kind: 'custom', customId: cu.id, title: cu.title, sub: cu.start ? '' : 'Eigener Punkt', dur: Math.max(5, cu.dur || 30), min: Math.min(15, cu.dur || 30), color: COLORS.custom, icon: 'star', carryable: false, ...(cu.start ? { at: hm(cu.start) } : {}) });
+  }
   // 5) Selbstverteidigung: jeden Tag, vor Sport und Lesen eingeplant, damit sie nie aus dem Plan fällt
   if (!wantedKinds.sd && sdMinutes(S) > 0) {
     const m = sdMinutes(S);
@@ -408,6 +420,18 @@ export function buildDay(ctx) {
     flexDefs.push({ id: 'read', kind: 'read', title: 'Lesen', sub: (book ? `${book.title} · ab Seite ${(picks.read && D.readStart?.bookId === book.id ? D.readStart.page : book.page) || 0}` : 'Buch') + extra, dur: S.readMinutes || 20, min: 10, color: COLORS.read, icon: 'book', carryable: true, unpicked: !picks.read, ...rt });
   }
   if (S.project) flexDefs.push({ id: 'project', kind: 'project', title: `Projekt: ${S.project}`, sub: '', subFn: (_start, b) => `${b.dur} Min dranbleiben`, dur: 30, min: 15, color: COLORS.project, icon: 'wrench', optional: true });
+
+  // Änderungen von Nils an einzelnen Blöcken (Titel, Beginn, Dauer) gelten für diesen Tag
+  for (const f of flexDefs) {
+    const ed = D.edits?.[f.id];
+    if (!ed || f.kind === 'sport') continue; // Training ändert er über seinen Eintrag mit Hin- und Rückweg
+    if (ed.title) f.title = ed.title;
+    if (ed.dur) {
+      f.dur = Math.max(5, Math.round(ed.dur));
+      f.min = Math.min(f.min || f.dur, f.dur);
+    }
+    if (ed.start) f.at = hm(ed.start);
+  }
 
   // Wahl "Worauf hast du Bock?" bevorzugt
   let ordered = flexDefs;

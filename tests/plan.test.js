@@ -476,3 +476,35 @@ describe('Eigene Zeiten für Training, Lernen und Lesen', () => {
     expect(d.sportNeedsPick).toBe(false);
   });
 });
+
+describe('Plan selbst verändern', () => {
+  const D0 = { wake: m(7), done: { lunch: { start: 920, end: 960, min: 40 } } };
+  it('geänderter Beginn, Dauer und Titel gelten für den Tag, der Rest wird drumherum geplant', () => {
+    const d = buildDay({ date: '2026-11-25', S, TT, D: { ...D0, edits: { read: { start: '17:30', dur: 35, title: 'Lesen: Kapitel 3' } } }, now: m(16) });
+    const r = d.blocks.find((x) => x.kind === 'read');
+    expect([r.title, r.start, r.dur, r.scheduled]).toEqual(['Lesen: Kapitel 3', m(17, 30), 35, true]);
+    const all = d.blocks.filter((x) => x.dur > 0 && x.status !== 'skipped' && !['bock', 'evening'].includes(x.kind)).sort((a, c) => a.start - c.start);
+    for (let i = 1; i < all.length; i++) expect(all[i].start).toBeGreaterThanOrEqual(all[i - 1].end);
+  });
+  it('eigene Punkte stehen im Plan, mit und ohne Uhrzeit', () => {
+    const custom = [{ id: 'c1', title: 'Zimmer aufräumen', start: '17:00', dur: 25 }, { id: 'c2', title: 'Friseur anrufen', start: '', dur: 10 }];
+    const d = buildDay({ date: '2026-11-25', S, TT, D: { ...D0, custom }, now: m(16) });
+    const a = d.blocks.find((x) => x.id === 'custom-c1');
+    const b = d.blocks.find((x) => x.id === 'custom-c2');
+    expect([a.title, a.start, a.dur]).toEqual(['Zimmer aufräumen', m(17), 25]);
+    expect(b.start).toBeGreaterThanOrEqual(m(16));
+  });
+  it('Nachholen: Eintrag mit Tag erscheint nur an diesem Tag, zur gewählten Uhrzeit', () => {
+    const carry = [{ id: 'x1', kind: 'learn', title: 'Vokabeln', min: 30, from: '2026-11-20', when: '2026-11-26', whenTime: '17:00', manual: true }];
+    const vorher = buildDay({ date: '2026-11-25', S, TT, D: D0, carry, now: m(16) });
+    expect(vorher.blocks.some((x) => x.carryId === 'x1')).toBe(false);
+    const dann = buildDay({ date: '2026-11-26', S, TT, D: { wake: m(7) }, carry, now: m(16) });
+    const c = dann.blocks.find((x) => x.carryId === 'x1');
+    expect([c.title, c.start, c.dur]).toEqual(['Nachholen: Vokabeln', m(17), 30]);
+  });
+  it('Nachholen ohne Tag bleibt automatisch, wie bisher', () => {
+    const carry = [{ id: 'y1', kind: 'read', min: 20, from: '2026-11-20' }];
+    const d = buildDay({ date: '2026-11-25', S, TT, D: D0, carry, now: m(16) });
+    expect(d.blocks.some((x) => x.carryId === 'y1')).toBe(true);
+  });
+});
