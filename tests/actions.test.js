@@ -256,3 +256,28 @@ describe('Platzhalter werden durch echte Pakete ersetzt', () => {
     expect(A.getPacks().some((p) => p.placeholder)).toBe(false);
   });
 });
+
+describe('Gute Taten', () => {
+  it('die ersten drei am Tag geben Punkte, weitere nicht, Entfernen holt die Punkte zurück', () => {
+    boot('2026-11-24', '16:00');
+    const p0 = store.getMeta().points;
+    for (const t of ['Im Haushalt geholfen', 'Zimmer aufgeräumt', 'Müll rausgebracht', 'Noch eine']) A.addDeed('2026-11-24', t);
+    expect(store.getDay('2026-11-24').deeds).toHaveLength(4);
+    expect(store.getMeta().points - p0).toBe(30);
+    const first = store.getDay('2026-11-24').deeds[0].id;
+    A.removeDeed('2026-11-24', first);
+    expect(store.getDay('2026-11-24').deeds).toHaveLength(3);
+    expect(store.getMeta().points - p0).toBe(30); // die vierte rückt nach und wird bezahlt, die erste Zahlung entfällt
+    expect(A.addDeed('2026-11-24', '   ').ok).toBe(false);
+  });
+  it('Version-2-Plan: Selbstverteidigung wird beim Start ausgeschaltet', () => {
+    boot('2026-11-24', '16:00');
+    store.updateSettings((s) => { s.planV = 1; s.sdMinutes = 15; });
+    A.migrateSettings();
+    expect(store.getSettings().sdMinutes).toBe(0);
+    expect(store.getSettings().planV).toBe(2);
+    store.updateSettings((s) => (s.sdMinutes = 20));
+    A.migrateSettings(); // zweiter Lauf ändert nichts mehr
+    expect(store.getSettings().sdMinutes).toBe(20);
+  });
+});

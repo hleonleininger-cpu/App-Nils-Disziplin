@@ -82,7 +82,7 @@ export function validateExcuse({ cat, text }, recent, max = 1) {
 }
 
 // --- Punkte und Level ---
-export const POINTS = { learnBase: 10, learnPer15: 10, sport: 30, sd: 20, read: 15, lunch: 0, water: 20, evening: 25, task: 10, recoveryLesson: 10, quiz: 2, weeklyChallenge: 100, streakDay: 5, goalsAll: 30 };
+export const POINTS = { learnBase: 10, learnPer15: 10, sport: 30, sd: 20, read: 15, lunch: 0, water: 20, evening: 25, task: 10, recoveryLesson: 10, quiz: 2, weeklyChallenge: 100, streakDay: 5, goalsAll: 30, deed: 10, deedsPerDay: 3 };
 export const threshold = (L) => 50 * L * (L - 1);
 export function levelFor(p) {
   let L = 1;
@@ -112,27 +112,25 @@ export function dayStats({ date, S, TT, D, comp, now, carry = [], homework = [],
   const doneKind = (k) => plan.blocks.some((b) => b.kind === k && b.status === 'done');
   const learnTarget = plan.weekend ? S.learnTarget.we : S.learnTarget.wk;
   const water = D.water || 0;
+  // Die drei guten Sachen des Tages. Wasser und Gute Taten laufen daneben, sie zählen nicht zum Ring.
   const goals = [
     { id: 'learn', label: 'Lernen', icon: 'book', frac: Math.min(1, learnMin / learnTarget), text: `${Math.round(learnMin)} / ${learnTarget} Min` },
     { id: 'sport', label: 'Sport', icon: 'dumbbell', frac: plan.sportDone ? 1 : 0, text: plan.sportDone ? 'erledigt' : 'offen' },
-    { id: 'water', label: 'Wasser', icon: 'drop', frac: Math.min(1, water / S.waterGoal), text: `${(water / 1000).toFixed(2).replace('.', ',')} / ${(S.waterGoal / 1000).toString().replace('.', ',')} L` },
-    { id: 'sd', label: 'Selbstverteidigung', icon: 'shield', frac: doneKind('sd') ? 1 : 0, text: doneKind('sd') ? 'erledigt' : 'offen' },
     { id: 'read', label: 'Lesen', icon: 'read', frac: doneKind('read') || (D.pages || 0) > 0 ? 1 : 0, text: (D.pages || 0) > 0 ? `${D.pages} Seiten` : 'offen' },
-    { id: 'future', label: 'Zukunftswissen', icon: 'brain', frac: Math.min(1, futureMin / FUTURE_MIN), text: `${Math.round(futureMin)} / ${FUTURE_MIN} Min` },
   ];
+  const waterFrac = Math.min(1, water / S.waterGoal);
   const frac = goals.reduce((a, g) => a + g.frac, 0) / goals.length;
-  return { plan, learnMin, futureMin, water, goals, frac, allDone: goals.every((g) => g.frac >= 1), sport: plan.sportDone, sd: doneKind('sd'), read: doneKind('read') || (D.pages || 0) > 0, pages: D.pages || 0 };
+  return { plan, learnMin, futureMin, water, waterFrac, goals, frac, allDone: goals.every((g) => g.frac >= 1), sport: plan.sportDone, sd: doneKind('sd'), read: doneKind('read') || (D.pages || 0) > 0, pages: D.pages || 0, deeds: (D.deeds || []).length };
 }
 
 // --- Wochenherausforderungen ---
 export const CHALLENGES = [
   { id: 'learn30', title: 'Fünf starke Lerntage', desc: 'An 5 Tagen mindestens 30 Minuten lernen.', target: 5, unit: 'Tage', measure: (ds) => ds.filter((s) => s.learnMin >= 30).length },
-  { id: 'water', title: 'Wasser-Woche', desc: 'An 6 Tagen die 3 Liter schaffen.', target: 6, unit: 'Tage', measure: (ds) => ds.filter((s) => s.goals.find((g) => g.id === 'water').frac >= 1).length },
+  { id: 'water', title: 'Wasser-Woche', desc: 'An 6 Tagen die 3 Liter schaffen.', target: 6, unit: 'Tage', measure: (ds) => ds.filter((s) => s.waterFrac >= 1).length },
   { id: 'sport', title: 'Kein Sporttag ausgelassen', desc: 'Jeden Tag Sport. 7 von 7.', target: 7, unit: 'Tage', measure: (ds) => ds.filter((s) => s.sport).length },
-  { id: 'sd', title: 'Schattenboxen-Woche', desc: 'An 5 Tagen Selbstverteidigung.', target: 5, unit: 'Tage', measure: (ds) => ds.filter((s) => s.sd).length },
   { id: 'pages', title: 'Seitenfresser', desc: '120 Seiten lesen.', target: 120, unit: 'Seiten', measure: (ds) => ds.reduce((a, s) => a + s.pages, 0) },
-  { id: 'future', title: 'Zukunftswissen täglich', desc: 'An 7 Tagen die 15 Minuten Zukunftswissen.', target: 7, unit: 'Tage', measure: (ds) => ds.filter((s) => s.goals.find((g) => g.id === 'future').frac >= 1).length },
-  { id: 'allgoals', title: 'Perfekter Tag', desc: 'Mindestens 2 Tage mit allen sechs Zielen.', target: 2, unit: 'Tage', measure: (ds) => ds.filter((s) => s.allDone).length },
+  { id: 'deeds', title: 'Gute Taten', desc: 'An 5 Tagen mindestens eine gute Tat eintragen.', target: 5, unit: 'Tage', measure: (ds) => ds.filter((s) => s.deeds >= 1).length },
+  { id: 'allgoals', title: 'Perfekter Tag', desc: 'Mindestens 2 Tage mit allen drei Zielen: Lernen, Sport, Lesen.', target: 2, unit: 'Tage', measure: (ds) => ds.filter((s) => s.allDone).length },
 ];
 export function challengeFor(weekMonday, weeklyPages = 120) {
   const c = CHALLENGES[hashStr(weekMonday) % CHALLENGES.length];

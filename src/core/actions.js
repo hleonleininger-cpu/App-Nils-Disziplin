@@ -283,6 +283,44 @@ export function addWater(date, ml) {
   }
 }
 
+// ---------- Gute Taten ----------
+/** Eine gute Tat eintragen (Haushalt, Zimmer aufräumen, jemandem helfen ...). Für die ersten drei pro Tag gibt es Punkte. */
+export function addDeed(date, text) {
+  const t = String(text || '').trim().slice(0, 80);
+  if (!t) return { ok: false, msg: 'Schreib kurz auf, was du Gutes getan hast.' };
+  let pts = 0;
+  store.updateDay(date, (d) => {
+    d.deeds = d.deeds || [];
+    if (d.deeds.length >= 20) return;
+    const paid = d.deeds.length < disc.POINTS.deedsPerDay;
+    d.deeds.push({ id: uid(), text: t, at: Math.round(nowMin()), paid });
+    if (paid) pts = disc.POINTS.deed;
+  });
+  if (pts) {
+    award(date, pts, 'Gute Tat');
+    emit('celebrate', { points: pts, title: `Gute Tat: ${t}` });
+  }
+  return { ok: true, points: pts };
+}
+export function removeDeed(date, id) {
+  let refund = 0;
+  let gained = 0;
+  store.updateDay(date, (d) => {
+    const i = (d.deeds || []).findIndex((x) => x.id === id);
+    if (i < 0) return;
+    if (d.deeds[i].paid) refund = disc.POINTS.deed;
+    d.deeds.splice(i, 1);
+    // Die Bezahlung rückt nach: die ersten drei der Liste sind bezahlt
+    d.deeds.forEach((x, k) => {
+      if (!x.paid && k < disc.POINTS.deedsPerDay) {
+        x.paid = true;
+        gained += disc.POINTS.deed;
+      }
+    });
+  });
+  if (gained - refund) award(date, gained - refund, 'Gute Taten angepasst');
+}
+
 // ---------- Ausfall ----------
 export function setCancelled(date, periods) {
   store.updateDay(date, (d) => {
@@ -661,6 +699,13 @@ export function loadDemoData() {
 /** Einmalige Anpassungen alter Einstellungen. */
 export function migrateSettings() {
   const S = store.getSettings();
+  // Version 2 des Plans: drei Kernaufgaben. Die frühere Selbstverteidigung als täglicher Block wird ausgeschaltet.
+  if (!S.planV || S.planV < 2) {
+    store.updateSettings((s) => {
+      if (s.sdMinutes === 15 || s.sdMinutes == null) s.sdMinutes = 0;
+      s.planV = 2;
+    });
+  }
   if (S.focusShortcut === 'Fokus Lernen') store.updateSettings((s) => (s.focusShortcut = 'Fokus Disziplin'));
 }
 

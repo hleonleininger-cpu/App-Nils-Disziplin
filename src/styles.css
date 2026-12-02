@@ -323,3 +323,10 @@ input[type='time'], input[type='date'] { min-width: 0; }
   .goal { padding: 8px 6px; font-size: 11px; }
   #app { padding-left: 12px; padding-right: 12px; }
 }
+
+/* Gute Taten */
+.deeds { list-style: none; margin: 0 0 8px; padding: 0; }
+.deeds li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); font-weight: 600; }
+.deeds li span { min-width: 0; overflow-wrap: anywhere; }
+.chips-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn-chip { cursor: pointer; background: var(--s2); color: var(--text); border: 1px solid var(--line); font-size: 13px; padding: 7px 11px; }
