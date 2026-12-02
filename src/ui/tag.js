@@ -50,15 +50,20 @@ export function slotsHtml(date, { showTitle = true } = {}) {
       : `Thema: ${A.topicInfo(P.learn.topicId)?.name || ''}`) + timeTxt(P.learn.time)
     : '';
   const readTxt = P.read && book ? `${book.title} · Seite ${book.page || 0}${timeTxt(P.read.time)}` : '';
+  const missedSport = plan.blocks.find((b) => b.kind === 'sport' && A.canFinishLate(b));
   const freeDay = (plan.sport || {}).type === 'none' && !P.sport && !S.autoSportTimes;
   const sportTxt = sportText(plan, S, P) || (freeDay ? 'Heute frei' : '');
   const row = (ic, label, txt, k) => `<div class="slot ${txt ? 'set' : 'empty'}" ${k ? `data-act="t-pick" data-k="${k}" data-d="${date}" role="button" tabindex="0"` : ''}>
       <span class="sl-ic">${icon(ic, 20)}</span><div class="grow"><small>${label}</small><b>${txt ? esc(txt) : 'Wähle aus'}</b></div>${k ? `<span class="sl-go">${txt ? 'Ändern' : 'Auswählen'}</span>` : '<span class="sl-go muted">steht fest</span>'}</div>`;
   return `<div class="card slots">${showTitle ? `<div class="row sp"><h2>Dein Tag</h2><small>3 Dinge</small></div>` : ''}
     ${row('dumbbell', 'Sport', sportTxt, 'sport')}
+    ${missedSport ? `<div class="late-row"><span class="warn">Als nicht gemacht eingetragen. Warst du da?</span>${lateButton(missedSport, date)}</div>` : ''}
     ${row('book', 'Lernen', learnTxt, 'learn')}
     ${row('read', 'Lesen', readTxt, 'read')}</div>`;
 }
+
+/** Kleiner Knopf bei verpassten Blöcken: "Hab ich gemacht". */
+export const lateButton = (b, date) => (A.canFinishLate(b) ? `<button class="btn sm" data-act="h-late" data-id="${esc(b.id)}" data-d="${date}">Hab ich gemacht</button>` : '');
 
 export function pickLearn(date, after) {
   const topics = A.getTopics();
@@ -258,4 +263,25 @@ export function shouldAsk(date = todayStr()) {
 }
 
 ACT['t-pick'] = (el) => ({ learn: pickLearn, read: pickRead, sport: pickSport })[el.dataset.k](el.dataset.d || todayStr());
+ACT['h-late'] = (el) => {
+  const date = el.dataset.d || todayStr();
+  const b = A.planFor(date).blocks.find((x) => x.id === el.dataset.id);
+  if (!b) return;
+  const finish = (info) => {
+    const r = A.finishLate(date, b.id, info);
+    if (!r.ok) toast(r.msg, { kind: 'warn' });
+    refresh();
+  };
+  if (b.kind === 'read') {
+    modal(`<h2>Wie viele Seiten?</h2><p class="muted">${esc(b.title)}</p><label class="f" for="lp">Gelesene Seiten</label><input type="number" id="lp" min="0" max="500" value="10" inputmode="numeric">
+      <div class="btns"><button class="btn primary" id="lp-ok">Eintragen</button><button class="btn" data-close>Abbrechen</button></div>`, {
+      onMount: (m, close) => m.querySelector('#lp-ok').addEventListener('click', () => { const n = Math.max(0, Number(m.querySelector('#lp').value) || 0); close(); finish({ pages: n }); }),
+    });
+  } else {
+    modal(`<h2>Gemacht?</h2><p>${esc(b.title)}, ${fmt(b.start)}–${fmt(b.end)}.</p><p class="muted">Es wird mit den geplanten Zeiten und Punkten eingetragen.</p>
+      <div class="btns"><button class="btn primary" id="lt-ok">Ja, hab ich gemacht</button><button class="btn" data-close>Abbrechen</button></div>`, {
+      onMount: (m, close) => m.querySelector('#lt-ok').addEventListener('click', () => { close(); finish({}); }),
+    });
+  }
+};
 ACT['t-setup'] = () => openDaySetup(todayStr());

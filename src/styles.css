@@ -349,3 +349,7 @@ input[type='time'], input[type='date'] { min-width: 0; }
 .seg-b.on { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .opt.sel { border-color: var(--accent); }
 .pickme { display: inline-block; margin-left: 6px; color: var(--accent) !important; font-weight: 800; }
+
+/* Nachtragen */
+.tl-item .btn.sm { padding: 6px 10px; font-size: 12px; margin-left: 8px; flex: none; }
+.late-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0 4px; flex-wrap: wrap; }
