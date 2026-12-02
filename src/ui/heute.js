@@ -14,6 +14,7 @@ import { ACT, go } from './nav.js';
 import { modal, toast } from './fx.js';
 import { isIOS } from '../core/notify.js';
 import { trackSeen } from './track.js';
+import { slotsHtml } from './tag.js';
 
 export function greeting() {
   const h = nowDate().getHours();
@@ -95,7 +96,11 @@ function heroHtml(plan, today, S) {
       }
     // eslint-disable-next-line no-fallthrough
     default: {
-      if (b.kind === 'learn') {
+      if (b.unpicked && b.status !== 'running') {
+        actions = `<button class="btn big" data-act="t-pick" data-k="${b.kind === 'read' ? 'read' : 'learn'}" data-d="${today}">Erst auswählen: ${b.kind === 'read' ? 'Welches Buch?' : 'Was lernst du?'}</button>`;
+        if (b.kind === 'read') actions += `<button class="btn" data-act="h-start" data-id="${idq}">Trotzdem starten</button>`;
+        else actions += `<button class="btn" data-act="h-learn" data-id="${idq}">Mit dem Vorschlag starten</button>`;
+      } else if (b.kind === 'learn' && !b.school) {
         actions = `<button class="btn big" data-act="h-learn" data-id="${idq}">${started ? 'Weiterlernen' : 'Lektion starten'}</button>
           <div class="two"><button class="btn" data-act="h-focus">Fokus starten</button><button class="btn" data-act="h-mini">5-Min-Mini</button></div>${swap}`;
       } else if (run) {
@@ -122,7 +127,7 @@ function timeline(plan) {
     .map((b) => {
       const isNow = plan.current && plan.current.id === b.id;
       const st = b.status === 'done' ? icon('check', 16) : b.status === 'slept' ? icon('moon', 16) : b.status === 'missed' ? `<span class="bad">${icon('x', 16)}</span>` : b.status === 'running' ? icon('play', 14) : '';
-      return `<div class="tl-item ${b.status === 'done' || b.status === 'slept' ? 'done' : ''} ${isNow ? 'now' : ''}" style="--c:${b.color}"><div class="t">${fmt(b.start)}</div><div class="n"><b>${esc(b.title)}</b><small>${esc(b.sub || '')}</small></div><div class="st ${b.status === 'missed' ? 'bad' : ''}">${st}</div></div>`;
+      return `<div class="tl-item ${b.status === 'done' || b.status === 'slept' ? 'done' : ''} ${isNow ? 'now' : ''}" style="--c:${b.color}"><div class="t">${fmt(b.start)}</div><div class="n"><b>${esc(b.title)}</b><small>${esc(b.sub || '')}</small>${b.unpicked && b.status === 'pending' ? '<small class="pickme">Wähle aus</small>' : ''}</div><div class="st ${b.status === 'missed' ? 'bad' : ''}">${st}</div></div>`;
     })
     .join('')}</div>`;
 }
@@ -156,6 +161,7 @@ export default {
       ${S.mechanics.points ? `<div class="pts" data-act="h-points"><b>${meta.points}</b><span class="lvl">${S.mechanics.titles ? disc.titleFor(lvl.level) + ' · ' : ''}Level ${lvl.level}</span></div>` : ''}</div>
     ${warn}${recBanner}
     ${heroHtml(plan, today, S)}
+    ${slotsHtml(today)}
     ${plan.next && plan.current ? `<div class="next">${icon(plan.next.icon || 'arrow', 20)}<div class="grow"><small>Danach · ${fmt(plan.next.start)}</small><b>${esc(plan.next.title)}</b></div><small>${fmtDur(plan.next.dur)}</small></div>` : ''}
     <div class="stats">
       <div class="stat flame ${S.mechanics.streak ? '' : 'off'}" data-act="h-streak">${icon('flame', 22)}<span class="big">${S.mechanics.streak ? streak : '–'}</span><span class="lab2">${plural(streak, 'Tag', 'Tage')} Streak${doneToday && S.mechanics.streak ? ' · heute gesichert' : ''}</span></div>
@@ -294,7 +300,7 @@ ACT['h-done'] = (el) => {
   } else {
     const st = store.getDay(today()).started?.[b.id];
     const elapsed = st ? Math.round((nowTs() - st.ts) / 60000) : null;
-    const needs = ['sport', 'sd', 'read', 'project', 'hw', 'comp'].includes(b.kind);
+    const needs = ['sport', 'sd', 'read', 'project', 'hw', 'comp'].includes(b.kind) || b.school;
     if (needs && elapsed != null && b.dur >= 10 && elapsed < Math.ceil(b.dur * 0.3) && getLearnSpeed() === 1) {
       modal(`<h2>Wirklich schon fertig?</h2><p>Du hast erst <b>${elapsed} Min</b> von geplanten <b>${b.dur} Min</b> gemacht. Disziplin heißt, es durchzuziehen.</p><div class="btns"><button class="btn primary" data-close>Weitermachen</button><button class="btn" id="fin-anyway">Trotzdem fertig</button></div>`, { onMount: (m, close) => (m.querySelector('#fin-anyway').onclick = () => { close(); A.finishBlock(today(), b); }) });
     } else A.finishBlock(today(), b);

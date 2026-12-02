@@ -30,6 +30,7 @@ export default {
     const prog = L.progressOf(store.getLearn(), topic?.id);
     const items = topic ? L.buildEveningQuiz({ topicId: topic.id, packs: A.getPacks(), progress: prog, date }) : [];
     const steps = ['rueck'];
+    if (A.currentBook(date)) steps.push('seiten');
     if (needExcuse) steps.push('excuse');
     if (items.length) steps.push('quiz');
     steps.push('gebet', 'worte', 'schluss');
@@ -60,6 +61,15 @@ function show() {
     ${left.length ? `<div class="card tight"><b>Bleibt liegen</b><p class="muted">${left.map((l) => `${l.kind === 'learn' ? 'Lernen' : l.kind === 'read' ? 'Lesen' : l.kind === 'sd' ? 'Selbstverteidigung' : 'Sport'} (${l.min} Min)`).join(', ')}. Das wird auf die nächsten Tage verteilt.</p></div>` : '<div class="card tight ok">Nichts bleibt liegen.</div>'}
     <div class="card"><b>Wie war dein Tag?</b><div class="pill-row" style="margin-top:8px">${[1, 2, 3, 4, 5].map((n) => `<span class="pill ${E.rating === n ? 'on' : ''}" data-act="e-rate" data-n="${n}">${n} · ${['schwach', 'mäßig', 'okay', 'gut', 'stark'][n - 1]}</span>`).join('')}</div></div>
     <div class="btns"><button class="btn primary big" data-act="e-next">Weiter</button></div>`;
+  } else if (step === 'seiten') {
+    const book = A.currentBook(date);
+    const start = D.readStart && D.readStart.bookId === book.id ? D.readStart.page : Math.max(0, (book.page || 0) - (D.pages || 0));
+    const saved = E.pagesSaved;
+    root.innerHTML = `${progress()}<div class="card"><h2>Wie viele Seiten hast du heute gelesen?</h2>
+      <p class="muted" style="margin:6px 0">${esc(book.title)} · heute gestartet bei Seite ${start}</p>
+      <label class="f" for="pg-n">Gelesene Seiten</label><input type="number" id="pg-n" min="0" max="2000" inputmode="numeric" value="${D.pages || 0}">
+      ${saved ? `<p class="ok">Gespeichert. Du bist jetzt bei Seite ${saved.to}${book.pages ? ` von ${book.pages}` : ''}.</p>` : ''}</div>
+    <div class="btns"><button class="btn primary big" data-act="e-pages">${saved ? 'Weiter' : 'Speichern und weiter'}</button></div>`;
   } else if (step === 'excuse') {
     const days = store.allDays();
     const recent = disc.acceptedExcusesInWeek(days, date);
@@ -110,6 +120,13 @@ ACT['e-next'] = () => {
     const D = store.getDay(E.date);
     if (!D.excuse?.accepted && disc.learnMinutes(D) < disc.STREAK_MIN) return toast('Erst Begründung abgeben oder 5 Minuten lernen.', { kind: 'hard' });
   }
+  nextStep();
+};
+ACT['e-pages'] = () => {
+  const v = document.getElementById('pg-n')?.value;
+  const r = A.recordPages(E.date, v);
+  if (!r.ok) return toast(r.msg, { kind: 'warn' });
+  E.pagesSaved = r;
   nextStep();
 };
 ACT['e-cat'] = (el) => {

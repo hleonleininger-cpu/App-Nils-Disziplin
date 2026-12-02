@@ -330,7 +330,13 @@ export function buildDay(ctx) {
   const dayword = (start) => (start < 12 * 60 ? 'Training am Vormittag' : start < 17 * 60 ? 'Training am Nachmittag' : start < 21 * 60 ? 'Training am Abend' : 'Training spät am Abend');
   // Gym: die 75 Minuten enthalten Hin- und Rückweg. Es gibt nur diese eine Zahl, die Beschreibung nennt sie nicht.
   const gymLabel = (start) => `${dayword(start)}, inklusive Hin- und Rückweg`;
-  const learnDef = (id, dur) => ({ id, kind: 'learn', title: topic ? `Lernen: ${topic.name}` : 'Lernen', sub: topic?.hint || 'Wissenscheck, dann tiefer', dur, min: 15, color: topic?.color || COLORS.learn, icon: topic?.icon || 'book', topicId: topic?.id, carryable: true });
+  // Die Auswahl des Tages (morgens getroffen): Schule (Fach, Aufgabe) oder Thema, und das Buch
+  const picks = D.picks || {};
+  const learnDef = (id, dur) => {
+    const pl = picks.learn;
+    if (pl?.mode === 'school') return { id, kind: 'learn', school: true, title: `Lernen: ${pl.subject || 'Schule'}`, sub: pl.what || 'Für die Schule', dur, min: 15, color: COLORS.hw, icon: 'pencil', topicId: null, carryable: true };
+    return { id, kind: 'learn', title: topic ? `Lernen: ${topic.name}` : 'Lernen', sub: topic?.hint || 'Wissenscheck, dann tiefer', dur, min: 15, color: topic?.color || COLORS.learn, icon: topic?.icon || 'book', topicId: topic?.id, carryable: true, unpicked: !pl };
+  };
 
   // 1) Freizeit-Blöcke, die Nils sich per Knopf genommen hat (je 15 Minuten, ganz vorn)
   const fr = freeInfo(D);
@@ -380,7 +386,7 @@ export function buildDay(ctx) {
   }
   if (!wantedKinds.read) {
     const extra = comp?.extraPages ? ` · +${comp.extraPages} Seite Ausgleich` : '';
-    flexDefs.push({ id: 'read', kind: 'read', title: 'Lesen', sub: (book ? book.title : 'Buch') + extra, dur: S.readMinutes || 20, min: 10, color: COLORS.read, icon: 'book', carryable: true });
+    flexDefs.push({ id: 'read', kind: 'read', title: 'Lesen', sub: (book ? `${book.title} · ab Seite ${(picks.read && D.readStart?.bookId === book.id ? D.readStart.page : book.page) || 0}` : 'Buch') + extra, dur: S.readMinutes || 20, min: 10, color: COLORS.read, icon: 'book', carryable: true, unpicked: !picks.read });
   }
   if (S.project) flexDefs.push({ id: 'project', kind: 'project', title: `Projekt: ${S.project}`, sub: '', subFn: (_start, b) => `${b.dur} Min dranbleiben`, dur: 30, min: 15, color: COLORS.project, icon: 'wrench', optional: true });
 
@@ -468,7 +474,7 @@ export function buildDay(ctx) {
   return {
     date, wd, weekend, weekType: school.wt, blocks, windows, overflow, current, next, nextFixed,
     wake, planWake, morningEnd, schoolEnd, eveStart: (blocks.find((b) => b.id === 'evening') || { start: eveStart }).start, eveTarget: eveStart, limitEnd, lessons: school.lessons, periods: school.periods,
-    free: fr, sport: sp, sportDone: sportDoneAny || blocks.some((b) => b.kind === 'sport' && b.status === 'done'), noSchool,
+    picks, free: fr, sport: sp, sportDone: sportDoneAny || blocks.some((b) => b.kind === 'sport' && b.status === 'done'), noSchool,
     bockStart,
   };
 }

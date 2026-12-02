@@ -6,6 +6,7 @@ import { buildDay } from '../engine/plan.js';
 import * as disc from '../engine/discipline.js';
 import * as learning from '../engine/learning.js';
 import { DEFAULT_TOPICS } from '../data/topics.js';
+import { subjectName } from '../data/timetable.js';
 import { BUILTIN_PACKS } from '../data/packs/index.js';
 import { SURPRISES } from '../data/texts.js';
 import { emit } from './events.js';
@@ -22,8 +23,12 @@ export function getPacks() {
 }
 export const topicInfo = (id) => getTopics().find((t) => t.id === id) || null;
 
-export function currentBook() {
+/** Das Buch von heute: das, das du morgens ausgewählt hast, sonst das erste, das du gerade liest. */
+export function currentBook(date = todayStr()) {
   const books = store.getBooks();
+  const picked = store.getDay(date).picks?.read?.bookId;
+  const p = picked && books.find((b) => b.id === picked);
+  if (p) return p;
   return books.find((b) => !b.finished && b.reading !== false) || null;
 }
 
@@ -72,7 +77,7 @@ export function planFor(date, opts = {}) {
     carry: date >= today ? meta.carry : [],
     comp: meta.comps?.[date] || null,
     topic: topicFor(date),
-    book: currentBook(),
+    book: currentBook(date),
     homework: store.allHomework(),
   });
 }
@@ -133,6 +138,94 @@ export function setWake(date, minutes, oversleep = true) {
 }
 
 // ---------- Blöcke ----------
+// ---------- Tagesauswahl: was mache ich heute? ----------
+/** Fächer aus dem Stundenplan und den Hausaufgaben, zur Auswahl für "Lernen für die Schule". */
+export function schoolSubjects() {
+  const TT = store.getTimetable();
+  const set = new Set();
+  for (const wk of Object.values(TT || {})) for (const day of wk) for (const cell of day) if (cell) set.add(subjectName(cell));
+  store.allHomework().forEach((h) => h.subject && set.add(h.subject));
+  return [...set].filter(Boolean).sort((a, b) => a.localeCompare(b, 'de'));
+}
+/** Lernen heute: { mode: 'school', subject, what } oder { mode: 'topic', topicId }. */
+export function setLearnPick(date, pick) {
+  const p = { mode: pick.mode === 'topic' ? 'topic' : 'school' };
+  if (p.mode === 'school') {
+    p.subject = String(pick.subject || '').trim().slice(0, 40) || 'Schule';
+    p.what = String(pick.what || '').trim().slice(0, 80);
+  } else {
+    if (!getTopics().some((t) => t.id === pick.topicId)) return { ok: false, msg: 'Dieses Thema gibt es nicht.' };
+    p.topicId = pick.topicId;
+    store.updateLearn((l) => {
+      l.plan = l.plan || {};
+      l.plan[date] = p.topicId;
+      if (l.current !== p.topicId) {
+        l.current = p.topicId;
+        const pr = learning.progressOf(l, p.topicId);
+        pr.runDays = 0;
+        l.topics[p.topicId] = pr;
+      }
+    });
+  }
+  store.updateDay(date, (d) => {
+    d.picks = { ...(d.picks || {}), learn: p, at: nowTs() };
+  });
+  return { ok: true };
+}
+/** Lesen heute: welches Buch, auf welcher Seite du gerade bist. */
+export function setReadPick(date, bookId, page) {
+  const book = store.getBooks().find((b) => b.id === bookId);
+  if (!book) return { ok: false, msg: 'Wähle ein Buch aus.' };
+  const pg = Math.max(0, Math.min(book.pages || 99999, Math.round(Number(page) || 0)));
+  const isToday = date <= todayStr(); // für spätere Tage wird nur das Buch vorgemerkt, die Seite ändert sich erst dann
+  if (isToday) {
+    updateBook(bookId, (b) => {
+      b.page = pg;
+      b.reading = true;
+      b.finished = false;
+    });
+  }
+  store.updateDay(date, (d) => {
+    d.picks = { ...(d.picks || {}), read: { bookId }, at: nowTs() };
+    d.readStart = { bookId, page: pg };
+  });
+  return { ok: true };
+}
+export const picksOf = (date) => store.getDay(date).picks || {};
+/** Fehlt für heute noch eine Auswahl? Sport steht fest, also nur Lernen und Lesen. */
+export const picksMissing = (date) => {
+  const p = picksOf(date);
+  return [!p.learn && 'learn', !p.read && 'read'].filter(Boolean);
+};
+function ensureReadStart(date) {
+  const D = store.getDay(date);
+  const book = currentBook(date);
+  if (!book || (D.readStart && D.readStart.bookId === book.id)) return;
+  store.updateDay(date, (d) => {
+    d.readStart = { bookId: book.id, page: book.page || 0 };
+  });
+}
+/** Abendcheck: so viele Seiten hast du heute gelesen. Das Buch rückt entsprechend vor (nie doppelt gezählt). */
+export function recordPages(date, n) {
+  const pages = Math.max(0, Math.min(2000, Math.round(Number(n) || 0)));
+  const book = currentBook(date);
+  if (!book) return { ok: false, msg: 'Es ist kein Buch ausgewählt.' };
+  const D = store.getDay(date);
+  const start = D.readStart && D.readStart.bookId === book.id ? D.readStart.page : Math.max(0, (book.page || 0) - (D.pages || 0));
+  store.updateDay(date, (d) => {
+    d.pages = pages;
+    d.readStart = { bookId: book.id, page: start };
+  });
+  updateBook(book.id, (b) => {
+    b.page = Math.min(b.pages || 99999, start + pages);
+    if (b.pages && b.page >= b.pages) {
+      b.finished = true;
+      b.reading = false;
+    }
+  });
+  return { ok: true, book: book.title, from: start, to: start + pages };
+}
+
 export function startBlock(date, id) {
   store.updateDay(date, (d) => {
     d.started = d.started || {};
@@ -171,6 +264,7 @@ const POINTS_BY_KIND = { delay: 0, sport: disc.POINTS.sport, sd: disc.POINTS.sd,
 /** Block abhaken. info: { minutes, pages } */
 export function finishBlock(date, block, info = {}) {
   const now = Math.round(nowMin());
+  if (block.kind === 'read') ensureReadStart(date);
   const D0 = store.getDay(date);
   const startedAt = D0.started?.[block.id]?.min;
   let minutes = info.minutes ?? (startedAt != null ? Math.max(1, now - startedAt) : block.dur);
@@ -200,8 +294,9 @@ export function finishBlock(date, block, info = {}) {
     }
     addLearnSeconds(date, minutes * 60, { silent: false, future: true });
   }
+  if (block.kind === 'learn' && block.school) addLearnSeconds(date, minutes * 60, { silent: false, future: true }); // Lernen für die Schule zählt wie Lernzeit
   if (block.carryId) store.updateMeta((m) => (m.carry = m.carry.filter((c) => c.id !== block.carryId)));
-  if (block.kind === 'read' && info.pages) addPagesToBook(info.pages);
+  if (block.kind === 'read' && info.pages) addPagesToBook(info.pages, date);
   let pts = POINTS_BY_KIND[block.kind] ?? disc.POINTS.task;
   if (block.kind === 'hw') pts = disc.POINTS.task + Math.floor(minutes / 30) * 10;
   if (block.kind === 'read') pts += Math.min(20, info.pages || 0);
@@ -546,8 +641,8 @@ export function updateBook(id, fn) {
   if (b) fn(b);
   store.setBooks(books);
 }
-function addPagesToBook(n) {
-  const cur = currentBook();
+function addPagesToBook(n, date = todayStr()) {
+  const cur = currentBook(date);
   if (!cur) return;
   updateBook(cur.id, (b) => {
     b.page = Math.min(b.pages || 99999, (b.page || 0) + n);

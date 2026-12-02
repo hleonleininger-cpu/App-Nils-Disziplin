@@ -7,6 +7,7 @@ export const CHANGES = [
       'Der Plan ist leerer: drei Kernaufgaben pro Tag. Lernen (Thema oder Schule), Sport, Lesen. Selbstverteidigung ist als Plan-Block aus (einschaltbar unter Mehr).',
       'Heimweg: Nach Schulschluss kommt ein Heimweg-Block (Standard 40 Minuten, einstellbar). 15:20 plus 40 ergibt 16:00 zu Hause, Dienstag 13:10 plus 40 ergibt 13:50.',
       'Hausaufgaben zählen zum Lernziel. Sie ersetzen den Themenblock ganz oder teilweise, der Tag wird dadurch nicht länger.',
+      'Neu: Dein Tag. Beim Öffnen wählst du, was du heute machst: Sport steht fest, bei Lernen sagst du Schule (Fach und Aufgabe) oder nächstes Thema, bei Lesen Buch und aktuelle Seite. Leere Felder zeigen „Wähle aus“, auf Heute und im Plan. Der Abendcheck fragt, wie viele Seiten du gelesen hast, und das Buch rückt entsprechend vor.',
       'Neu: Aufgehalten? Auf Heute trägst du ein, was dich aufhält (zum Beispiel „Esse noch“) und wie lange. Der Rest des Tages rückt um diese Zeit nach hinten. Du kannst früher fertig melden oder 10 Minuten dranhängen.',
       'Neu: Gute Taten. Trag auf Heute ein, was du Gutes getan hast (Haushalt, Zimmer aufräumen ...). Die ersten drei pro Tag geben je 10 Punkte.',
       'Sport: Gym ist jetzt der Standard. Die Joggen-Tage wurden einmalig auf Gym umgestellt (Mehr, Sport pro Wochentag). Joggen und eigener Sport bleiben wählbar.',
