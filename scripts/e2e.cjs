@@ -51,6 +51,32 @@ async function waitServer() {
       await page.evaluate((h) => { if (!location.hash.startsWith('#/plan') || h !== null) location.hash = h; }, hash);
       await page.reload();
       await page.waitForSelector('#view > *');
+      if (hash === '#/heute' && !noPick) await autoPick();
+    };
+    // Tagesauswahl über die echte Oberfläche: Thema = Vorschlag, Buch = erstes Buch
+    let noPick = false;
+    const autoPick = async () => {
+      if ((await page.locator('.modal-bg').count()) && !(await page.locator('#ds-ok').count())) return; // z. B. Onboarding oder Hinweis zu einem verpassten Tag
+      for (let guard = 0; guard < 3; guard++) {
+        if (await page.locator('.modal-bg .modal:has-text("Dein Tag")').count()) { await page.locator('#ds-ok').click(); await page.waitForTimeout(150); }
+        const learn = page.locator('.slot.empty[data-k="learn"]').first();
+        if (await learn.count()) {
+          await learn.click({ timeout: 4000 });
+          await page.locator('.seg-b[data-tab="topic"]').click();
+          await page.locator('.tp:has-text("Vorschlag")').first().click();
+          await page.waitForTimeout(250);
+          continue;
+        }
+        const read = page.locator('.slot.empty[data-k="read"]').first();
+        if (await read.count()) {
+          await read.click({ timeout: 4000 });
+          await page.locator('.bk').first().click();
+          await page.locator('#rd-ok').click();
+          await page.waitForTimeout(250);
+          continue;
+        }
+        break;
+      }
     };
     const settle = async () => { await page.waitForSelector('#view > *'); await page.waitForTimeout(120); };
     const text = async () => { await settle(); return (await page.locator('#view').innerText()).replace(/\s+/g, ' '); };
@@ -174,6 +200,7 @@ async function waitServer() {
         }
         continue;
       }
+      if (tx.includes('Wie viele Seiten hast du heute gelesen')) { await page.locator('#pg-n').fill('12'); await page.locator('[data-act="e-pages"]').click(); continue; }
       if (tx.includes('Vaterunser')) { await shot('abend-vaterunser'); await page.locator('[data-act="e-next"]').click(); continue; }
       if (tx.includes('Eigene Worte')) { await page.locator('#wo').fill('Heute war ein guter Tag. Morgen mehr.'); await page.locator('[data-act="e-finish"]').click(); continue; }
       if (await page.locator('[data-act="e-next"]').count()) await page.locator('[data-act="e-next"]').click();
@@ -422,6 +449,9 @@ async function waitServer() {
     await page.evaluate(() => (location.hash = '#/abend'));
     await page.waitForSelector('#eve');
     await page.locator('[data-act="e-next"]').first().click();
+    ok(/Wie viele Seiten hast du heute gelesen/.test(await page.locator('#eve').innerText()), 'Abendcheck fragt nach den gelesenen Seiten');
+    await page.locator('#pg-n').fill('0');
+    await page.locator('[data-act="e-pages"]').click();
     t = await page.locator('#eve').innerText();
     ok(/Heute ist nichts gelaufen/.test(t), 'Abendcheck ohne Lernen verlangt Begründung');
     await page.locator('[data-act="e-next"]').last().click({ force: true }).catch(() => {});

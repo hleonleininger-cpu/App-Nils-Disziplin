@@ -27,6 +27,7 @@ import hausaufgaben from './hausaufgaben.js';
 import { reportError, installGlobalHandlers } from '../lib/errlog.js';
 import { backupReminder } from './backup.js';
 import { showSimCleanup } from './settings.js';
+import { shouldAsk, openDaySetup } from './tag.js';
 
 const SCREENS = Object.fromEntries([heute, bock, lernen, session, plan, abend, woche, settings, stundenplan, buecher, importScreen, hausaufgaben].map((s) => [s.route, s]));
 const TABS = [
@@ -204,9 +205,11 @@ export async function start() {
   if (!store.getMeta().onboarded) showOnboarding(() => { render(); });
   else {
     showAlerts();
+    // Vor allem anderen: Was machst du heute? (nicht, solange ein Hinweis zu einem verpassten Tag offen ist)
+    if (!A.pendingAlerts().length && shouldAsk()) openDaySetup();
     setTimeout(() => {
       if (A.simLeftovers()) toast('In deinen echten Daten stecken Reste einer früheren Simulation.', { kind: 'warn', title: 'Simulationsreste', ms: 12000, actions: [{ label: 'Ansehen', run: () => showSimCleanup() }] });
-      backupReminder();
+      if (!document.getElementById('ds-ok')) backupReminder(); // nicht gleichzeitig mit dem Auswahl-Dialog
     }, 1200);
   }
 

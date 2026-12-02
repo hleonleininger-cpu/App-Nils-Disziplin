@@ -331,3 +331,21 @@ input[type='time'], input[type='date'] { min-width: 0; }
 .chips-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .btn-chip { cursor: pointer; background: var(--s2); color: var(--text); border: 1px solid var(--line); font-size: 13px; padding: 7px 11px; }
 .btn-chip.sel { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+
+/* Dein Tag: die drei Felder */
+.slots { padding-bottom: 6px; }
+.slot { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.slot:last-child { border-bottom: 0; }
+.slot .sl-ic { width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--s2); color: var(--muted); flex: none; }
+.slot .grow { min-width: 0; }
+.slot small { display: block; color: var(--muted); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; }
+.slot b { display: block; overflow-wrap: anywhere; }
+.slot.empty { border: 2px dashed var(--accent); border-radius: 12px; padding: 12px; margin: 6px 0; }
+.slot.empty b { color: var(--accent); }
+.slot .sl-go { font-size: 13px; font-weight: 750; color: var(--accent); flex: none; }
+.slot .sl-go.muted { color: var(--muted); font-weight: 600; }
+.seg { display: flex; gap: 6px; margin: 10px 0; }
+.seg-b { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--s2); font-weight: 700; cursor: pointer; }
+.seg-b.on { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.opt.sel { border-color: var(--accent); }
+.pickme { display: inline-block; margin-left: 6px; color: var(--accent) !important; font-weight: 800; }

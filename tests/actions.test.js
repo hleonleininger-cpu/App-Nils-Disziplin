@@ -319,3 +319,78 @@ describe('Verzögerung melden (Aktionen)', () => {
     expect(store.getDay('2026-11-24').delays[1].min).toBe(25);
   });
 });
+
+describe('Tagesauswahl: Lernen und Lesen', () => {
+  it('ohne Auswahl fehlen zwei Felder, mit Auswahl keins, Sport steht fest', () => {
+    boot('2026-11-24', '16:00');
+    expect(A.picksMissing('2026-11-24')).toEqual(['learn', 'read']);
+    A.setLearnPick('2026-11-24', { mode: 'school', subject: 'Mathe', what: 'Blatt 4' });
+    expect(A.picksMissing('2026-11-24')).toEqual(['read']);
+    const b = store.getBooks()[0];
+    A.setReadPick('2026-11-24', b.id, 40);
+    expect(A.picksMissing('2026-11-24')).toEqual([]);
+  });
+  it('Lernen für die Schule: der Block trägt Fach und Aufgabe und zählt als Lernzeit', () => {
+    boot('2026-11-24', '16:00');
+    A.setLearnPick('2026-11-24', { mode: 'school', subject: 'Mathe', what: 'Blatt 4' });
+    const blk = A.planFor('2026-11-24').blocks.find((x) => x.kind === 'learn');
+    expect(blk.school).toBe(true);
+    expect(blk.title).toBe('Lernen: Mathe');
+    expect(blk.sub).toBe('Blatt 4');
+    A.startBlock('2026-11-24', blk.id);
+    setSimulated('2026-11-24', '16:50');
+    A.finishBlock('2026-11-24', blk);
+    expect(store.getDay('2026-11-24').learnSec).toBeGreaterThanOrEqual(40 * 60);
+    expect(A.streakNow()).toBeGreaterThanOrEqual(1);
+  });
+  it('Thema wählen setzt das Thema des Tages, unbekanntes Thema wird abgelehnt', () => {
+    boot('2026-11-24', '16:00');
+    expect(A.setLearnPick('2026-11-24', { mode: 'topic', topicId: 'rhetorik' }).ok).toBe(true);
+    expect(A.topicIdFor('2026-11-24')).toBe('rhetorik');
+    expect(A.planFor('2026-11-24').blocks.find((x) => x.kind === 'learn' && !x.window).title).toMatch(/Rhetorik/);
+    expect(A.setLearnPick('2026-11-24', { mode: 'topic', topicId: 'gibt-es-nicht' }).ok).toBe(false);
+  });
+  it('Buch und Seite: das gewählte Buch ist das Buch von heute, die Seite wird übernommen', () => {
+    boot('2026-11-24', '16:00');
+    const [b1, b2] = store.getBooks();
+    A.setReadPick('2026-11-24', b2.id, 120);
+    expect(A.currentBook('2026-11-24').id).toBe(b2.id);
+    expect(store.getBooks().find((b) => b.id === b2.id).page).toBe(120);
+    const blk = A.planFor('2026-11-24').blocks.find((x) => x.kind === 'read');
+    expect(blk.sub).toContain(b2.title);
+    expect(blk.sub).toContain('ab Seite 120');
+    expect(A.setReadPick('2026-11-24', 'nix', 5).ok).toBe(false);
+    expect(b1.id).not.toBe(b2.id);
+  });
+  it('Abendcheck: Seiten werden absolut gesetzt, nie doppelt gezählt', () => {
+    boot('2026-11-24', '16:00');
+    const b = store.getBooks()[0];
+    A.setReadPick('2026-11-24', b.id, 100);
+    // Beim Abhaken von Lesen wurden schon 10 Seiten eingetragen
+    const blk = A.planFor('2026-11-24').blocks.find((x) => x.kind === 'read');
+    A.startBlock('2026-11-24', blk.id);
+    setSimulated('2026-11-24', '17:00');
+    A.finishBlock('2026-11-24', blk, { pages: 10 });
+    expect(store.getBooks().find((x) => x.id === b.id).page).toBe(110);
+    // Abends korrigierst du auf 14
+    const r = A.recordPages('2026-11-24', 14);
+    expect(r).toMatchObject({ ok: true, from: 100, to: 114 });
+    expect(store.getBooks().find((x) => x.id === b.id).page).toBe(114);
+    expect(store.getDay('2026-11-24').pages).toBe(14);
+    // zweites Mal mit demselben Wert ändert nichts
+    A.recordPages('2026-11-24', 14);
+    expect(store.getBooks().find((x) => x.id === b.id).page).toBe(114);
+    // ohne vorheriges Abhaken
+    boot('2026-11-25', '20:00');
+    const c = store.getBooks()[0];
+    A.setReadPick('2026-11-25', c.id, 30);
+    expect(A.recordPages('2026-11-25', 8)).toMatchObject({ from: 30, to: 38 });
+    expect(A.recordPages('2026-11-25', -5).to).toBe(30);
+  });
+  it('Fächer zur Auswahl kommen aus dem Stundenplan', () => {
+    boot('2026-11-24', '16:00');
+    const s = A.schoolSubjects();
+    expect(s).toEqual(expect.arrayContaining(['Mathe', 'Englisch', 'Informatik', 'Deutsch']));
+    expect(new Set(s).size).toBe(s.length);
+  });
+});
