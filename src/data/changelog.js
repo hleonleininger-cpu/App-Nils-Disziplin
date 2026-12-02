@@ -1,6 +1,19 @@
 // Kurze Änderungsnotizen pro Version. Neueste zuerst. Wird unter Mehr > Was ist neu angezeigt.
 export const CHANGES = [
   {
+    version: '1.2',
+    date: '2.12.2026',
+    items: [
+      'Der Plan ist leerer: drei Kernaufgaben pro Tag. Lernen (Thema oder Schule), Sport, Lesen. Selbstverteidigung ist als Plan-Block aus (einschaltbar unter Mehr).',
+      'Heimweg: Nach Schulschluss kommt ein Heimweg-Block (Standard 40 Minuten, einstellbar). 15:20 plus 40 ergibt 16:00 zu Hause, Dienstag 13:10 plus 40 ergibt 13:50.',
+      'Hausaufgaben zählen zum Lernziel. Sie ersetzen den Themenblock ganz oder teilweise, der Tag wird dadurch nicht länger.',
+      'Neu: Aufgehalten? Auf Heute trägst du ein, was dich aufhält (zum Beispiel „Esse noch“) und wie lange. Der Rest des Tages rückt um diese Zeit nach hinten. Du kannst früher fertig melden oder 10 Minuten dranhängen.',
+      'Neu: Gute Taten. Trag auf Heute ein, was du Gutes getan hast (Haushalt, Zimmer aufräumen ...). Die ersten drei pro Tag geben je 10 Punkte.',
+      'Sport: Gym ist jetzt der Standard. Die Joggen-Tage wurden einmalig auf Gym umgestellt (Mehr, Sport pro Wochentag). Joggen und eigener Sport bleiben wählbar.',
+      'Tagesziele sind jetzt drei: Lernen, Sport, Lesen. Wasser läuft daneben weiter. Die Wochenherausforderungen Selbstverteidigung und Zukunftswissen entfallen, dafür gibt es Gute Taten. Streak (mindestens 5 Minuten Lernen) und Punkte pro Aufgabe bleiben wie sie waren.',
+    ],
+  },
+  {
     version: '1.1',
     date: '1.12.2026',
     items: [

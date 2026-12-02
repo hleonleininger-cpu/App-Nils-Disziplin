@@ -40,9 +40,10 @@ export default {
     const sum = (f) => past.reduce((a, r) => a + f(r), 0);
     const learnTot = sum((r) => r.learn);
     const learnDays = past.filter((r) => r.status === 'done').length;
-    const waterDays = past.filter((r) => r.stat.goals.find((g) => g.id === 'water').frac >= 1).length;
+    const waterDays = past.filter((r) => r.stat.waterFrac >= 1).length;
     const sportDays = past.filter((r) => r.stat.sport).length;
     const sdDays = past.filter((r) => r.stat.sd).length;
+    const deedTot = sum((r) => r.stat.deeds || 0);
     const pages = sum((r) => r.stat.pages);
     const freeUsed = sum((r) => (r.D.freeLog || []).reduce((a, b) => a + b.min, 0));
     const pts = sum((r) => r.D.points || 0);
@@ -53,9 +54,9 @@ export default {
     if (past.length) {
       v(learnDays >= n - 0 ? 'good' : learnDays >= n * 0.7 ? 'mid' : 'bad', `Lernen: ${learnDays} von ${n} Tagen geschafft, ${Math.round(learnTot)} Minuten insgesamt, im Schnitt ${Math.round(learnTot / n)} pro Tag.${missed ? ` ${missed} Tag${missed > 1 ? 'e' : ''} komplett ausgefallen.` : ''}`);
       v(waterDays >= n * 0.8 ? 'good' : waterDays >= n * 0.5 ? 'mid' : 'bad', `Wasser: Ziel an ${waterDays} von ${n} Tagen. ${waterDays < n * 0.5 ? 'Das ist schwach.' : ''}`);
-      v(sportDays >= n * 0.9 ? 'good' : sportDays >= n * 0.6 ? 'mid' : 'bad', `Sport: ${sportDays} von ${n} Tagen. Selbstverteidigung: ${sdDays} von ${n}.`);
+      v(sportDays >= n * 0.9 ? 'good' : sportDays >= n * 0.6 ? 'mid' : 'bad', `Sport: ${sportDays} von ${n} Tagen.${sdDays ? ` Selbstverteidigung: ${sdDays} von ${n}.` : ''}`);
       v(evenings >= n * 0.8 ? 'good' : 'mid', `Abendcheck: ${evenings} von ${n} Tagen.`);
-      v('mid', `Freizeit genommen: ${freeUsed} Minuten. Gelesen: ${pages} Seiten.`);
+      v('mid', `Freizeit genommen: ${freeUsed} Minuten. Gelesen: ${pages} Seiten. Gute Taten: ${deedTot}.`);
     }
     const best = [...past].sort((a, b) => b.learn - a.learn)[0];
     const ch = A.weekChallengeState(sel);

@@ -56,7 +56,8 @@ export default {
       ${row('Lesezeit (Min)', inp('readMinutes', S.readMinutes, 'number', 'min="5" inputmode="numeric"'))}
       ${row('Wochenherausforderung: Seiten', inp('weeklyPages', S.weeklyPages, 'number', 'min="10" step="10" inputmode="numeric"'), 'Ziel für die Herausforderung "Seitenfresser"')}
       ${row('Projekt (optional)', inp('project', S.project), 'Eigener Block, z. B. Euro Wellness')}
-      ${row('Selbstverteidigung pro Tag', `<select data-chg="s-set" data-path="sdMinutes">${[15, 20, 30].map((v) => `<option value="${v}" ${S.sdMinutes === v ? 'selected' : ''}>${v} Min</option>`).join('')}</select>`, 'Jeden Tag gleich lang, auch an Gym-Tagen. Aufwärmen, Schattenboxen, Seilspringen.')}</div>
+      ${row('Heimweg von der Schule (Min)', inp('commute', S.commute, 'number', 'min="0" max="120" inputmode="numeric"'), 'Schulschluss plus Heimweg ergibt, wann du zu Hause bist. Bei 15:20 und 40 Minuten: 16:00.')}
+      ${row('Selbstverteidigung als Plan-Block', `<select data-chg="s-set" data-path="sdMinutes">${[0, 15, 20, 30].map((v) => `<option value="${v}" ${S.sdMinutes === v ? 'selected' : ''}>${v === 0 ? 'aus' : v + ' Min'}</option>`).join('')}</select>`, 'Standard: aus. Der Plan hat drei Kernaufgaben: Lernen, Sport, Lesen. Hier kannst du einen täglichen Block dazunehmen.')}</div>
     <div class="card"><h2>Wochentyp A/B</h2><p>Diese Woche: <b>Woche ${wt}</b> (KW ${isoWeek(today).week}). Automatisch fortlaufend: KW 47 = A, KW 48 = B, danach abwechselnd.</p>
       <div class="btns"><button class="btn" data-act="s-wt" data-w="A">Diese Woche ist A</button><button class="btn" data-act="s-wt" data-w="B">Diese Woche ist B</button></div>
       <div class="btns"><a class="btn primary" href="#/stundenplan">${icon('calendar', 16)} Stundenplan bearbeiten</a></div></div>
@@ -105,7 +106,7 @@ export default {
 // Zulässige Bereiche. Ungültige Eingaben (leer, 0, Buchstaben) würden sonst den Plan zerstören.
 const RANGES = {
   waterGoal: [500, 10000], 'learnTarget.wk': [10, 600], 'learnTarget.we': [10, 600], readMinutes: [5, 180], weeklyPages: [10, 2000],
-  'sportDur.gym': [30, 180], 'sportDur.jog': [15, 180], 'topicDays.min': [1, 30], 'topicDays.max': [2, 60], maxExcuses: [0, 7],
+  'sportDur.gym': [30, 180], commute: [0, 120], 'sportDur.jog': [15, 180], 'topicDays.min': [1, 30], 'topicDays.max': [2, 60], maxExcuses: [0, 7],
 };
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 

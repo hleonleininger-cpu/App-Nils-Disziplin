@@ -50,6 +50,13 @@ function heroHtml(plan, today, S) {
   const idq = esc(b.id);
   const swap = `<button class="btn" data-act="h-swap">${icon('swap', 16)} Anderes zuerst</button>`;
   switch (b.kind) {
+    case 'delay': {
+      const dl = (D.delays || []).find((x) => `delay-${x.id}` === b.id);
+      title = b.title;
+      sub = b.status === 'running' ? `Noch ${until(b.end, now)}. Danach geht es weiter.` : `Ab ${fmt(b.start)}. Der Rest ist nach hinten geschoben.`;
+      if (dl) actions = `<button class="btn big" data-act="h-delay-end" data-id="${esc(dl.id)}">Fertig, weiter</button><button class="btn" data-act="h-delay-more" data-id="${esc(dl.id)}">+10 Minuten</button>`;
+      break;
+    }
     case 'morning':
       if (now < plan.planWake - 5) {
         title = `Aufstehen um ${fmt(plan.planWake)}`;
@@ -68,7 +75,7 @@ function heroHtml(plan, today, S) {
       sub = b.status === 'running' ? 'Unterwegs.' : 'Los, damit du pünktlich bist.';
       break;
     case 'lunch':
-      actions = `<button class="btn big" data-act="h-lunch">Fertig, weiter</button>`;
+      actions = `<button class="btn big" data-act="h-lunch">Ich bin zu Hause</button>`;
       break;
     case 'bock':
       title = addressed(S, 'was jetzt?');
@@ -138,7 +145,6 @@ export default {
     const nf = plan.nextFixed;
     const teaser = pick(DAILY_TEASERS, today + 't');
     const waterFrac = Math.min(1, (D.water || 0) / S.waterGoal);
-    const fut = Math.min(1, stats.futureMin / disc.FUTURE_MIN);
     const free = plan.free;
     const st0 = sync.syncStatus();
     const speed = getLearnSpeed();
@@ -159,11 +165,16 @@ export default {
     <div class="card"><div class="row sp"><h2>Freizeit</h2><small>${free.takenMin ? `${free.takenMin} Min genommen` : 'noch nichts genommen'}${free.pending ? ` · ${free.pending} geplant` : ''}</small></div>
       <p class="muted" style="margin:6px 0 0;font-size:13px">Erst die Aufgaben. Jeder Druck schiebt den Rest des Tages um 15 Minuten nach hinten, aber nur, wenn danach noch alles reinpasst.</p>
       <div class="btns"><button class="btn" data-act="h-free">15 Minuten Freizeit</button></div></div>
+    <div class="card tight"><div class="row sp"><div><b>Aufgehalten?</b><div class="muted" style="font-size:13px">Du isst noch oder bist später dran? Sag, wie lange. Der Rest des Tages rückt nach hinten.</div></div><button class="btn sm" data-act="h-delay">Eintragen</button></div></div>
+    <div class="card"><div class="row sp"><h2>${icon('star', 16)} Gute Taten</h2><small class="num">${(D.deeds || []).length} heute</small></div>
+      <p class="muted" style="margin:6px 0 8px;font-size:13px">Etwas Gutes getan? Trag es ein. Für die ersten ${disc.POINTS.deedsPerDay} am Tag gibt es je ${disc.POINTS.deed} Punkte.</p>
+      ${(D.deeds || []).length ? `<ul class="deeds">${D.deeds.map((x) => `<li><span>${esc(x.text)}</span><button class="btn sm ghost" data-act="h-deed-x" data-id="${esc(x.id)}" aria-label="Entfernen">${icon('x', 14)}</button></li>`).join('')}</ul>` : ''}
+      <div class="chips-row">${['Im Haushalt geholfen', 'Zimmer aufgeräumt', 'Jemandem geholfen', 'Müll rausgebracht'].map((t) => `<button class="chip btn-chip" data-act="h-deed-q" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:8px"><input type="text" id="deed-t" maxlength="80" placeholder="Etwas anderes ..." aria-label="Gute Tat"><button class="btn" data-act="h-deed-add">Eintragen</button></div></div>
     <div class="card"><div class="row sp"><h2>Wasser</h2><small class="num">${((D.water || 0) / 1000).toFixed(2).replace('.', ',')} / ${(S.waterGoal / 1000).toString().replace('.', ',')} L</small></div>
       <div class="water" style="margin-top:10px"><div class="bottle"><i style="height:${Math.round(waterFrac * 100)}%"></i></div>
       <div class="grow"><div class="btns" style="margin:0"><button class="btn" data-act="h-water" data-ml="250">+250 ml</button><button class="btn" data-act="h-water" data-ml="500">+500 ml</button></div>
       <div class="btns" style="margin-top:8px"><button class="btn sm ghost" data-act="h-water" data-ml="-250" ${(D.water || 0) <= 0 ? 'disabled' : ''}>−250 ml korrigieren</button></div></div></div></div>
-    <div class="card tight"><div class="row sp"><h2>Zukunftswissen</h2><small class="num">${Math.round(stats.futureMin)} / ${disc.FUTURE_MIN} Min · Schule und Finanzen</small></div><div style="margin-top:8px">${bar(fut)}</div></div>
     ${S.mechanics.goals ? `<div class="goals">${stats.goals.map((g) => `<div class="goal ${g.frac >= 1 ? 'ok' : ''}">${icon(g.icon, 18)}${g.label}${bar(g.frac, g.frac >= 1 ? '#34c98b' : '#ff6b2c')}</div>`).join('')}</div>` : ''}
     <div class="card tight" data-act="h-teaser"><div class="row sp"><h2>${icon('bulb', 16)} Denkaufgabe des Tages</h2><small>Tippen für Lösung</small></div><p style="margin-top:6px">${esc(teaser.q)}</p><p class="ok teaser-a" hidden>${esc(teaser.a)}</p></div>
     <div class="sec-title"><h2>Der ganze Tag</h2><a href="#/plan">Plan</a></div>
@@ -210,6 +221,51 @@ ACT['h-free'] = () => {
   else toast(r.msg, { kind: 'hard', ms: 6500 });
 };
 ACT['h-lunch'] = () => A.completeLunch();
+ACT['h-delay'] = () => {
+  const reasons = ['Esse noch', 'Familie', 'Telefon', 'Bus zu spät', 'Hausarbeit'];
+  modal(`<h2>Was hält dich auf?</h2><p class="muted">Der Rest des Tages rückt um die Zeit nach hinten. Wenn dann nicht mehr alles reinpasst, siehst du es im Plan.</p>
+    <label class="f">Grund</label><div class="chips-row">${reasons.map((r) => `<button class="chip btn-chip" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+    <input type="text" id="dl-r" maxlength="60" placeholder="Oder selbst schreiben" aria-label="Grund" style="margin-top:8px">
+    <label class="f">Wie lange?</label><div class="chips-row">${A.DELAY_OPTIONS.map((m) => `<button class="chip btn-chip dl-m ${m === 20 ? 'sel' : ''}" data-m="${m}">${m} Min</button>`).join('')}</div>
+    <div class="btns"><button class="btn primary" id="dl-ok">Eintragen</button><button class="btn" data-close>Abbrechen</button></div>`, {
+    onMount: (m, close) => {
+      let mins = 20;
+      m.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => (m.querySelector('#dl-r').value = b.dataset.r)));
+      m.querySelectorAll('.dl-m').forEach((b) => b.addEventListener('click', () => {
+        mins = Number(b.dataset.m);
+        m.querySelectorAll('.dl-m').forEach((x) => x.classList.toggle('sel', x === b));
+      }));
+      m.querySelector('#dl-ok').addEventListener('click', () => {
+        const r = A.addDelay(todayStr(), m.querySelector('#dl-r').value, mins);
+        if (!r.ok) return toast(r.msg, { kind: 'warn' });
+        close();
+        const left = A.planFor(todayStr()).overflow;
+        toast(left.length ? 'Eingetragen. Nicht mehr alles passt in den Tag, siehst du unter Plan.' : 'Eingetragen. Der Rest ist nach hinten geschoben.', { kind: left.length ? 'warn' : 'good', ms: 5000 });
+        document.dispatchEvent(new Event('app-refresh'));
+      });
+    },
+  });
+};
+ACT['h-delay-end'] = (el) => {
+  A.endDelay(todayStr(), el.dataset.id);
+  document.dispatchEvent(new Event('app-refresh'));
+};
+ACT['h-delay-more'] = (el) => {
+  A.extendDelay(todayStr(), el.dataset.id, 10);
+  document.dispatchEvent(new Event('app-refresh'));
+};
+const deedDone = (r) => (r.ok ? document.dispatchEvent(new Event('app-refresh')) : toast(r.msg, { kind: 'warn' }));
+ACT['h-deed-q'] = (el) => deedDone(A.addDeed(todayStr(), el.dataset.t));
+ACT['h-deed-add'] = () => {
+  const inp = document.getElementById('deed-t');
+  const r = A.addDeed(todayStr(), inp?.value);
+  if (r.ok && inp) inp.value = '';
+  deedDone(r);
+};
+ACT['h-deed-x'] = (el) => {
+  A.removeDeed(todayStr(), el.dataset.id);
+  document.dispatchEvent(new Event('app-refresh'));
+};
 ACT['h-bock'] = () => go('#/bock');
 ACT['h-evening'] = () => go('#/abend');
 ACT['h-plan'] = () => go('#/plan');

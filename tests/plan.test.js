@@ -73,7 +73,8 @@ describe('Ausfall', () => {
     const w = d.windows[0];
     expect(w.start).toBe(m(9, 40));
     expect(w.minutes).toBe(95);
-    expect(w.options.map((o) => o.kind)).toEqual(expect.arrayContaining(['learn', 'sd', 'read']));
+    expect(w.options.map((o) => o.kind)).toEqual(expect.arrayContaining(['learn', 'read']));
+    expect(w.options.map((o) => o.kind)).not.toContain('sd'); // Selbstverteidigung ist standardmäßig aus
     expect(w.options.map((o) => o.kind)).not.toContain('sport');
     expect(w.options.map((o) => o.kind)).not.toContain('free');
     expect(w.source).toBe('ausfall');
@@ -81,7 +82,8 @@ describe('Ausfall', () => {
   it('Ausfall am Joggen-Tag: Joggen passt ins Fenster und wird dann nicht doppelt geplant', () => {
     // Mi 2.12. (Woche A) = Joggen; 5/6 fällt aus: 11:35-13:10
     const D = { cancelled: [5, 6], assign: { w695: 'sport' } };
-    const d = buildDay({ date: '2026-12-02', S, TT, D, now: null });
+    const Sj = { ...S, sport: { ...S.sport, 2: { type: 'jog' } } }; // Joggen ist wählbar, aber nicht mehr Standard
+    const d = buildDay({ date: '2026-12-02', S: Sj, TT, D, now: null });
     const sports = d.blocks.filter((b) => b.kind === 'sport');
     expect(sports).toHaveLength(1);
     expect(sports[0].window).toBe(true);
@@ -129,9 +131,16 @@ describe('Freizeit (neues Modell)', () => {
 
 describe('Selbstverteidigung, Gym, Handball', () => {
   const D0 = { wake: m(7), done: { lunch: { start: 790, end: 800, min: 10 } } };
-  it('Selbstverteidigung: jeden Tag 15 Minuten, auch an Gym-Tagen, und fällt nicht aus dem Plan', () => {
+  it('Selbstverteidigung ist standardmäßig aus und taucht im Plan nicht auf', () => {
     for (const date of ['2026-11-24', '2026-11-26', '2026-11-29', '2026-11-23']) {
       const d = buildDay({ date, S, TT, D: D0, now: m(15) });
+      expect(d.blocks.some((x) => x.kind === 'sd'), date).toBe(false);
+    }
+  });
+  it('Selbstverteidigung (wenn eingeschaltet): jeden Tag 15 Minuten, auch an Gym-Tagen, und fällt nicht aus dem Plan', () => {
+    const Sd = { ...S, sdMinutes: 15 };
+    for (const date of ['2026-11-24', '2026-11-26', '2026-11-29', '2026-11-23']) {
+      const d = buildDay({ date, S: Sd, TT, D: D0, now: m(15) });
       const sd = d.blocks.find((x) => x.kind === 'sd');
       expect(sd, date).toBeDefined();
       expect(sd.dur).toBe(15);
@@ -155,7 +164,7 @@ describe('Selbstverteidigung, Gym, Handball', () => {
     expect(late.overflow.some((o) => o.id === 'sport')).toBe(true);
   });
   it('Joggen darf schon um 16:00 liegen', () => {
-    const d = buildDay({ date: '2026-11-25', S, TT, D: D0, now: m(15) }); // Mi = Joggen
+    const d = buildDay({ date: '2026-11-25', S: { ...S, sport: { ...S.sport, 2: { type: 'jog' } } }, TT, D: D0, now: m(15) }); // Mi auf Joggen gestellt
     const j = d.blocks.find((x) => x.id === 'sport');
     expect(j.title).toBe('Joggen');
     expect(j.start).toBeLessThan(m(19));
@@ -186,7 +195,16 @@ describe('Hausaufgaben', () => {
     const b = d.blocks.find((x) => x.kind === 'hw');
     expect(b.dur).toBe(60);
     expect(b.title).toMatch(/Mathe/);
-    expect(b.start).toBeLessThanOrEqual(d.blocks.find((x) => x.id === 'learn').start);
+    // Hausaufgaben zählen zum Lernziel (45 Min): 60 Minuten Hausaufgaben ersetzen den Themenblock
+    expect(d.blocks.find((x) => x.id === 'learn')).toBeUndefined();
+  });
+  it('kürzere Hausaufgaben lassen Platz für ein kürzeres Thema (Gesamtziel bleibt 45 Min)', () => {
+    const hw = [{ id: 'h2', subject: 'Englisch', title: 'Vokabeln', effort: 20, remaining: 20 }];
+    const D = { wake: m(7), done: { lunch: { start: 790, end: 800, min: 10 } } };
+    const d = buildDay({ date: '2026-11-24', S, TT, D, homework: hw, now: m(16) });
+    const h = d.blocks.find((x) => x.kind === 'hw');
+    const l = d.blocks.find((x) => x.id === 'learn');
+    expect(h.dur + l.dur).toBe(45);
   });
   it('nach einem erledigten Stück kommt das nächste', () => {
     const hw = [{ id: 'h1', subject: 'Mathe', title: 'Blatt 4', effort: 120, remaining: 60 }];
@@ -319,5 +337,81 @@ describe('Projekt-Block', () => {
         if (b) expect(b.sub).toBe(`${b.dur} Min dranbleiben`);
       }
     }
+  });
+});
+
+
+describe('Drei Kernaufgaben und Heimweg', () => {
+  it('Schule bis 15:20, Heimweg 40 Minuten: zu Hause um 16:00, danach beginnt der freie Teil des Tages', () => {
+    for (const date of ['2026-11-23', '2026-11-25', '2026-11-26', '2026-11-27']) { // Mo, Mi, Do, Fr
+      const d = buildDay({ date, S, TT, D: { wake: m(7) }, now: m(8) });
+      const way = d.blocks.find((x) => x.id === 'lunch');
+      expect(way.title).toBe('Heimweg');
+      expect(way.start).toBe(m(15, 20));
+      expect(way.end).toBe(m(16));
+      expect(d.bockStart, date).toBe(m(16));
+      const first = d.blocks.filter((x) => ['learn', 'read', 'hw'].includes(x.kind) && !x.window && x.status === 'pending').sort((a, b) => a.start - b.start)[0];
+      expect(first.start, date).toBeGreaterThanOrEqual(m(16));
+    }
+  });
+  it('Dienstag endet die Schule um 13:10, zu Hause um 13:50', () => {
+    const d = buildDay({ date: '2026-11-24', S, TT, D: { wake: m(7) }, now: m(8) });
+    expect(d.schoolEnd).toBe(m(13, 10));
+    expect(d.bockStart).toBe(m(13, 50));
+  });
+  it('der Heimweg ist einstellbar', () => {
+    const d = buildDay({ date: '2026-11-23', S: { ...S, commute: 25 }, TT, D: { wake: m(7) }, now: m(8) });
+    expect(d.bockStart).toBe(m(15, 45));
+  });
+  it('pro Tag genau drei Kernaufgaben: Lernen, Sport, Lesen (ohne Selbstverteidigung, ohne Projekt)', () => {
+    for (const date of ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29']) {
+      const d = buildDay({ date, S, TT, D: { wake: m(7) }, now: m(8) });
+      // Lernen kann auch als Block in einer Freistunde stehen (dann gibt es nachmittags keinen zweiten)
+      const kinds = [...new Set(d.blocks.filter((x) => !['morning', 'school', 'lunch', 'bock', 'evening', 'travel'].includes(x.kind)).map((x) => x.kind))].sort();
+      expect(kinds, date).toEqual(['learn', 'read', 'sport']);
+      expect(d.blocks.filter((x) => x.kind === 'learn').reduce((a, x) => a + x.dur, 0), date).toBeLessThanOrEqual(100);
+      expect(d.overflow, date).toEqual([]);
+    }
+  });
+});
+
+describe('Verzögerung melden', () => {
+  const D0 = { wake: m(7), done: { lunch: { start: 920, end: 960, min: 40 } } };
+  it('alles, was nach der Meldung geplant ist, rückt um die genannte Zeit nach hinten', () => {
+    const vorher = buildDay({ date: '2026-11-25', S, TT, D: D0, now: m(16, 5) });
+    const dl = { id: 'd1', reason: 'Esse noch', min: 20, at: m(16, 5) };
+    const nachher = buildDay({ date: '2026-11-25', S, TT, D: { ...D0, delays: [dl] }, now: m(16, 5) });
+    const b = nachher.blocks.find((x) => x.kind === 'delay');
+    expect(b.title).toBe('Esse noch');
+    expect(b.start).toBe(m(16, 5));
+    expect(b.end).toBe(m(16, 25));
+    for (const kind of ['learn', 'read', 'sport']) {
+      const v = vorher.blocks.find((x) => x.kind === kind && x.status === 'pending');
+      const n = nachher.blocks.find((x) => x.kind === kind && x.status === 'pending');
+      expect(n.start, kind).toBeGreaterThanOrEqual(v.start);
+    }
+    const first = nachher.blocks.filter((x) => ['learn', 'read', 'hw'].includes(x.kind) && x.status === 'pending').sort((a, c) => a.start - c.start)[0];
+    expect(first.start).toBeGreaterThanOrEqual(m(16, 25));
+    // nichts überlappt
+    const real = nachher.blocks.filter((x) => x.dur > 0 && x.status !== 'skipped' && x.kind !== 'bock' && x.kind !== 'evening').sort((a, c) => a.start - c.start);
+    for (let i = 1; i < real.length; i++) expect(real[i].start, `${real[i - 1].id} -> ${real[i].id}`).toBeGreaterThanOrEqual(real[i - 1].end);
+  });
+  it('die laufende Verzögerung ist das Aktuelle, danach geht es mit der nächsten Aufgabe weiter', () => {
+    const dl = { id: 'd1', reason: 'Esse noch', min: 20, at: m(16, 5) };
+    const mid = buildDay({ date: '2026-11-25', S, TT, D: { ...D0, delays: [dl] }, now: m(16, 10) });
+    expect(mid.current.kind).toBe('delay');
+    const after = buildDay({ date: '2026-11-25', S, TT, D: { ...D0, delays: [dl] }, now: m(16, 30) });
+    expect(after.current.kind).not.toBe('delay');
+  });
+  it('vorzeitig beendet rückt der Rest wieder vor', () => {
+    const lang = buildDay({ date: '2026-11-25', S, TT, D: { ...D0, delays: [{ id: 'd1', reason: 'x', min: 40, at: m(16, 5) }] }, now: m(16, 5) });
+    const kurz = buildDay({ date: '2026-11-25', S, TT, D: { ...D0, delays: [{ id: 'd1', reason: 'x', min: 10, at: m(16, 5), ended: true }] }, now: m(16, 15) });
+    const f = (d) => d.blocks.find((x) => x.kind === 'learn' && x.status === 'pending').start;
+    expect(f(kurz)).toBeLessThan(f(lang));
+  });
+  it('eine sehr lange Verzögerung am Abend schiebt Aufgaben in den Überlauf statt sie zu überlagern', () => {
+    const d = buildDay({ date: '2026-11-25', S, TT, D: { ...D0, delays: [{ id: 'd1', reason: 'Besuch', min: 120, at: m(19) }] }, now: m(19) });
+    const real = d.blocks.filter((x) => x.dur > 0 && x.status !== 'skipped' && x.kind !== 'bock' && x.kind !== 'evening').sort((a, c) => a.start - c.start);
+    for (let i = 1; i < real.length; i++) expect(real[i].start).toBeGreaterThanOrEqual(real[i - 1].end);
   });
 });

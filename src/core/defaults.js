@@ -3,7 +3,9 @@ export const DEFAULT_SETTINGS = {
   wake: { wk: '07:00', we: '10:00' },
   evening: { wk: '21:30', we: '23:30' },
   weekFlip: false,
-  sdMinutes: 15, // Selbstverteidigung: jeden Tag gleich lang (15, 20 oder 30 Minuten)
+  sdMinutes: 0, // Selbstverteidigung als eigener Plan-Block: 0 = aus (Standard), sonst 15, 20 oder 30 Minuten
+  commute: 40, // Heimweg von der Schule in Minuten (Schulschluss 15:20 + 40 = zu Hause um 16:00)
+  planV: 3, // 2 = drei Kernaufgaben pro Tag (Lernen, Sport, Lesen), 3 = Gym statt Joggen als Standard
   hardTone: true,
   sound: false,
   waterGoal: 3000,
@@ -21,10 +23,10 @@ export const DEFAULT_SETTINGS = {
   sport: {
     0: { type: 'handball', start: '18:30', end: '20:15' },
     1: { type: 'gym' },
-    2: { type: 'jog' },
+    2: { type: 'gym' },
     3: { type: 'gym' },
     4: { type: 'handball', start: '18:00', end: '20:00' },
-    5: { type: 'jog' },
+    5: { type: 'gym' },
     6: { type: 'gym' },
   },
   sportDur: { gym: 75, jog: 45 },
@@ -55,7 +57,7 @@ export const MECHANICS = [
   { id: 'streak', name: 'Streak', desc: 'Flamme und Kette über aufeinanderfolgende Tage' },
   { id: 'points', name: 'Punkte und Level', desc: 'Punkte für jede Aufgabe, Level steigen' },
   { id: 'titles', name: 'Titel und Ränge', desc: 'Vom Rekruten zur Legende' },
-  { id: 'goals', name: 'Tagesziele', desc: 'Sechs Ziele pro Tag mit Ring' },
+  { id: 'goals', name: 'Tagesziele', desc: 'Drei Ziele pro Tag mit Ring: Lernen, Sport, Lesen' },
   { id: 'weekly', name: 'Wochenherausforderung', desc: 'Jede Woche eine Extra-Aufgabe mit Bonus' },
   { id: 'surprise', name: 'Überraschungsbelohnungen', desc: 'Zufällige Boni nach erledigten Aufgaben' },
 ];

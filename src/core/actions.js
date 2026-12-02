@@ -166,7 +166,7 @@ export function completeLunch(date = todayStr()) {
   });
 }
 
-const POINTS_BY_KIND = { sport: disc.POINTS.sport, sd: disc.POINTS.sd, read: disc.POINTS.read, project: 15, free: 0, learn: 0, comp: 10 };
+const POINTS_BY_KIND = { delay: 0, sport: disc.POINTS.sport, sd: disc.POINTS.sd, read: disc.POINTS.read, project: 15, free: 0, learn: 0, comp: 10 };
 
 /** Block abhaken. info: { minutes, pages } */
 export function finishBlock(date, block, info = {}) {
@@ -281,6 +281,81 @@ export function addWater(date, ml) {
     emit('celebrate', { points: disc.POINTS.water, title: 'Wasserziel geschafft', surprise: maybeSurprise(date, 'water') });
     checkAllGoals(date);
   }
+}
+
+// ---------- Verzögerung melden ----------
+export const DELAY_OPTIONS = [10, 15, 20, 30, 45, 60];
+/** Nils ist aufgehalten (zum Beispiel beim Essen). Der Rest des Tages rückt um die genannte Zeit nach hinten. */
+export function addDelay(date, reason, min) {
+  const r = String(reason || '').trim().slice(0, 60) || 'Aufgehalten';
+  const m = Math.round(Number(min));
+  if (!Number.isFinite(m) || m < 5 || m > 120) return { ok: false, msg: 'Sag, wie lange es dauert: 5 bis 120 Minuten.' };
+  let added = null;
+  store.updateDay(date, (d) => {
+    d.delays = d.delays || [];
+    if (d.delays.length >= 12) return;
+    // Läuft schon eine Verzögerung, schließt die neue direkt daran an
+    const open = d.delays.filter((x) => !x.ended).map((x) => x.at + x.min);
+    const at = Math.max(Math.round(nowMin()), ...open);
+    added = { id: uid(), reason: r, min: m, at };
+    d.delays.push(added);
+  });
+  if (!added) return { ok: false, msg: 'Heute sind schon viele Verzögerungen eingetragen.' };
+  return { ok: true, delay: added };
+}
+/** Fertig, bevor die Zeit um ist: Der Block endet jetzt und der Rest rückt wieder vor. */
+export function endDelay(date, id) {
+  store.updateDay(date, (d) => {
+    const x = (d.delays || []).find((y) => y.id === id);
+    if (!x) return;
+    const used = Math.max(1, Math.round(nowMin()) - x.at);
+    x.min = Math.min(x.min, used);
+    x.ended = true;
+  });
+}
+export function extendDelay(date, id, min) {
+  store.updateDay(date, (d) => {
+    const x = (d.delays || []).find((y) => y.id === id);
+    if (x && !x.ended) x.min = Math.min(120, x.min + Math.max(5, Math.round(min)));
+  });
+}
+
+// ---------- Gute Taten ----------
+/** Eine gute Tat eintragen (Haushalt, Zimmer aufräumen, jemandem helfen ...). Für die ersten drei pro Tag gibt es Punkte. */
+export function addDeed(date, text) {
+  const t = String(text || '').trim().slice(0, 80);
+  if (!t) return { ok: false, msg: 'Schreib kurz auf, was du Gutes getan hast.' };
+  let pts = 0;
+  store.updateDay(date, (d) => {
+    d.deeds = d.deeds || [];
+    if (d.deeds.length >= 20) return;
+    const paid = d.deeds.length < disc.POINTS.deedsPerDay;
+    d.deeds.push({ id: uid(), text: t, at: Math.round(nowMin()), paid });
+    if (paid) pts = disc.POINTS.deed;
+  });
+  if (pts) {
+    award(date, pts, 'Gute Tat');
+    emit('celebrate', { points: pts, title: `Gute Tat: ${t}` });
+  }
+  return { ok: true, points: pts };
+}
+export function removeDeed(date, id) {
+  let refund = 0;
+  let gained = 0;
+  store.updateDay(date, (d) => {
+    const i = (d.deeds || []).findIndex((x) => x.id === id);
+    if (i < 0) return;
+    if (d.deeds[i].paid) refund = disc.POINTS.deed;
+    d.deeds.splice(i, 1);
+    // Die Bezahlung rückt nach: die ersten drei der Liste sind bezahlt
+    d.deeds.forEach((x, k) => {
+      if (!x.paid && k < disc.POINTS.deedsPerDay) {
+        x.paid = true;
+        gained += disc.POINTS.deed;
+      }
+    });
+  });
+  if (gained - refund) award(date, gained - refund, 'Gute Taten angepasst');
 }
 
 // ---------- Ausfall ----------
@@ -661,6 +736,20 @@ export function loadDemoData() {
 /** Einmalige Anpassungen alter Einstellungen. */
 export function migrateSettings() {
   const S = store.getSettings();
+  // Version 2 des Plans: drei Kernaufgaben. Die frühere Selbstverteidigung als täglicher Block wird ausgeschaltet.
+  if (!S.planV || S.planV < 2) {
+    store.updateSettings((s) => {
+      if (s.sdMinutes === 15 || s.sdMinutes == null) s.sdMinutes = 0;
+      s.planV = 2;
+    });
+  }
+  // Version 3: Joggen bleibt wählbar, der Standard ist aber Gym. Einmalig: alle Joggen-Tage werden Gym.
+  if (store.getSettings().planV < 3) {
+    store.updateSettings((s) => {
+      for (const k of Object.keys(s.sport || {})) if (s.sport[k]?.type === 'jog') s.sport[k] = { type: 'gym' };
+      s.planV = 3;
+    });
+  }
   if (S.focusShortcut === 'Fokus Lernen') store.updateSettings((s) => (s.focusShortcut = 'Fokus Disziplin'));
 }
 

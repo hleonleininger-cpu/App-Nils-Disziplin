@@ -12,6 +12,7 @@ export const COLORS = {
   sd: '#E8744F',
   read: '#D9779F',
   free: '#3CC4B0',
+  delay: '#8A93A6',
   project: '#4DA3E8',
   evening: '#8E7CF0',
   learn: '#FF6B2C',
@@ -83,8 +84,13 @@ function placeTask(occ, from, to, dur, min, anchor = null) {
 
 /** Selbstverteidigung: jeden Tag gleich lang (Standard 15 Minuten), auch an Gym-Tagen. */
 export function sdMinutes(S) {
-  return [15, 20, 30].includes(Number(S.sdMinutes)) ? Number(S.sdMinutes) : 15;
+  return [15, 20, 30].includes(Number(S.sdMinutes)) ? Number(S.sdMinutes) : 0; // 0 = aus
 }
+/** Heimweg von der Schule in Minuten. */
+export const commuteOf = (S) => {
+  const v = Number(S.commute);
+  return Number.isFinite(v) && v >= 0 && v <= 120 ? Math.round(v) : 40;
+};
 export function sdSub(min) {
   const parts = { 15: [3, 7, 5], 20: [4, 10, 6], 30: [5, 15, 10] }[min] || [3, 7, 5];
   return `${parts[0]} Min Aufwärmen · ${parts[1]} Min Schattenboxen · ${parts[2]} Min Seilspringen`;
@@ -140,7 +146,7 @@ export function windowOptions(win, ctx) {
     if (win.minutes >= d) out.push({ kind: 'sport', label: nm, dur: d, reason: `${nm} passt hier rein (${d} Min)` });
   }
   const sdm = sdMinutes(S);
-  if (win.minutes >= sdm) out.push({ kind: 'sd', label: 'Selbstverteidigung', dur: sdm, reason: `${sdm} Min Selbstverteidigung` });
+  if (sdm > 0 && win.minutes >= sdm) out.push({ kind: 'sd', label: 'Selbstverteidigung', dur: sdm, reason: `${sdm} Min Selbstverteidigung` });
   if (win.minutes >= (S.readMinutes || 20)) out.push({ kind: 'read', label: 'Lesen', dur: S.readMinutes || 20, reason: 'Lesen' });
   return out;
 }
@@ -270,9 +276,10 @@ export function buildDay(ctx) {
   let lunchEnd = null;
   if (!noSchool) {
     const ls = Math.max(schoolEnd, afterMorning);
-    const lend = done.lunch?.end != null ? Math.max(ls + 1, Math.min(ls + 30, done.lunch.end)) : ls + 30;
+    const way = Math.max(1, commuteOf(S));
+    const lend = done.lunch?.end != null ? Math.max(ls + 1, Math.min(ls + way, done.lunch.end)) : ls + way;
     const b = add({
-      id: 'lunch', kind: 'lunch', title: 'Essen & runterkommen', sub: 'Kurz abschalten, dann geht es los', start: ls, dur: lend - ls,
+      id: 'lunch', kind: 'lunch', title: 'Heimweg', sub: `Gegen ${fmt(ls + way)} bist du zu Hause`, start: ls, dur: lend - ls,
       color: COLORS.lunch, icon: 'cup', fixed: true, status: done.lunch ? 'done' : timeStatus(ls, lend),
     });
     lunchEnd = b.end;
@@ -281,6 +288,16 @@ export function buildDay(ctx) {
     lunchEnd = afterMorning;
   } else {
     lunchEnd = afterMorning;
+  }
+  // Verzögerungen, die Nils gemeldet hat ("esse noch", "Bus zu spät"): feste Blöcke ab dem Zeitpunkt der Meldung.
+  // Alles, was danach noch geplant wird, rückt hinter sie.
+  for (const dl of D.delays || []) {
+    const mins = Math.max(1, Math.round(dl.min || 0));
+    const end = dl.at + mins;
+    add({
+      id: `delay-${dl.id}`, kind: 'delay', delayId: dl.id, title: dl.reason || 'Aufgehalten', sub: `${mins} Min, danach geht es weiter`,
+      start: dl.at, dur: mins, color: COLORS.delay, icon: 'clock', fixed: true, status: dl.ended ? 'done' : timeStatus(dl.at, end),
+    });
   }
   const bockStart = lunchEnd;
   add({
@@ -327,14 +344,16 @@ export function buildDay(ctx) {
     for (let n = 1; n <= chunks; n++) flexDefs.push(mk(n, 30));
     if ((h.remaining || 0) > 0 && !h.done) flexDefs.push(mk(chunks + 1, Math.min(60, h.remaining)));
   });
-  // 3) Lernen (Ziel nach Wochentag)
+  // 3) Lernen: Das Tagesziel gilt für Themen und Schule zusammen. Hausaufgaben zählen dazu, das Thema füllt den Rest.
+  const hwPlanned = flexDefs.filter((f) => f.kind === 'hw' && !done[f.id] && !started[f.id]).reduce((a, f) => a + f.dur, 0);
+  const needTopic = Math.max(0, needLearn - hwPlanned);
   for (let i = 1; i <= 4; i++) {
     const id = i === 1 ? 'learn' : `learn-${i}`;
     if (done[id] || started[id]) {
-      flexDefs.push(learnDef(id, Math.min(Math.max(needLearn, 15), 60)));
+      flexDefs.push(learnDef(id, Math.min(Math.max(needTopic, 15), 60)));
       continue;
     }
-    if (needLearn >= 15) flexDefs.push(learnDef(id, Math.min(Math.round(needLearn), 60)));
+    if (needTopic >= 15) flexDefs.push(learnDef(id, Math.min(Math.round(needTopic), 60)));
     break;
   }
   // 4) Ausgleich nach einer akzeptierten Begründung (ersetzt die früheren "15 Minuten weniger Freizeit")
@@ -350,7 +369,7 @@ export function buildDay(ctx) {
     });
   });
   // 5) Selbstverteidigung: jeden Tag, vor Sport und Lesen eingeplant, damit sie nie aus dem Plan fällt
-  if (!wantedKinds.sd) {
+  if (!wantedKinds.sd && sdMinutes(S) > 0) {
     const m = sdMinutes(S);
     flexDefs.push({ id: 'sd', kind: 'sd', title: 'Selbstverteidigung', sub: sdSub(m), dur: m, min: m, color: COLORS.sd, icon: 'shield', carryable: true, must: true });
   }
@@ -432,6 +451,7 @@ export function buildDay(ctx) {
     const lesson = pend.find((b) => b.kind === 'school' && b.status === 'running');
     if (evening.status === 'pending' && now >= evening.start) current = evening;
     else if (running) current = running;
+    else if (pend.find((b) => b.kind === 'delay' && b.status === 'running')) current = pend.find((b) => b.kind === 'delay' && b.status === 'running');
     else if (blocks.find((b) => b.id === 'morning').status === 'pending' && now >= planWake - 120 && !(school.lessons.length && now >= PERIODS[school.lessons[0].i][0] && D.wake == null && false)) current = blocks.find((b) => b.id === 'morning');
     else if (lesson) current = lesson;
     else {

@@ -94,10 +94,10 @@ async function waitServer() {
     ok(/Englisch|Essen/.test(t), 'Mittagsfenster / Englisch');
     await at('2026-11-23', '15:40');
     t = await text();
-    ok(/Essen & runterkommen|Worauf hast du Bock/.test(t), 'Nach 15:20: Essen, dann Bock-Frage');
-    await click('Fertig, weiter');
+    ok(/Heimweg|Worauf hast du Bock/.test(t), 'Nach 15:20: Heimweg, dann Bock-Frage');
+    await click('Ich bin zu Hause');
     t = await text();
-    ok(/was jetzt\?/i.test(t), 'Bock-Frage erscheint nach dem Essen');
+    ok(/was jetzt\?/i.test(t), 'Bock-Frage erscheint nach dem Heimweg');
     await click('Auswählen');
     await page.waitForURL(/#\/bock/);
     t = await page.locator('#view').innerText();
@@ -188,7 +188,7 @@ async function waitServer() {
     await at('2026-11-24', '13:20');
     t = await text();
     await shot('di-1320');
-    ok(/Essen & runterkommen/.test(t), 'Di (Woche B): Schule aus um 13:10, danach Essen');
+    ok(/Heimweg/.test(t), 'Di (Woche B): Schule aus um 13:10, danach Heimweg');
     await at('2026-11-24', '07:10');
     await click('Ich bin wach').catch(() => {});
 
@@ -216,6 +216,10 @@ async function waitServer() {
     t = await text();
     ok(/Ausfall · 11:35–13:10/.test(t), 'Ausfall 5./6. Stunde erzeugt Fenster 11:35–13:10');
     await shot('plan-ausfall');
+    await page.goto(URL + '#/settings'); // Joggen ist wählbar, aber nicht mehr Standard: Mittwoch auf Joggen stellen
+    await settle();
+    await page.locator('select[data-path="sport.2.type"]').selectOption('jog');
+    await page.waitForTimeout(300);
     await page.goto(URL + '#/plan?day=2026-12-02'); // Mi Woche A -> Joggen
     await page.waitForSelector('.per');
     await page.locator('.per label', { hasText: '5. Std' }).click();
