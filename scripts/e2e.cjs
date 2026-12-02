@@ -96,6 +96,12 @@ async function waitServer() {
     ok(await page.locator('.modal').innerText().then((t) => t.includes('Testdaten')), 'Onboarding erscheint');
     await shot('onboarding');
     await click('Sauber starten');
+    // Training mit automatischen Zeiten prüfen (der Standard ist: Zeiten selbst eintragen, dafür gibt es unten einen eigenen Test)
+    await page.goto(URL + '#/settings');
+    await settle();
+    await page.locator('input[data-path="autoSportTimes"]').check({ force: true });
+    await page.waitForTimeout(300);
+    await page.goto(URL + '#/heute');
     let t = await text();
     ok(/Aufstehen um 07:00/.test(t), 'Hero: Aufstehen um 07:00 (Mo, Woche B)');
     ok(/nils/i.test(t), 'Startseite spricht Nils mit Vornamen an');
@@ -299,6 +305,11 @@ async function waitServer() {
     await shot('heute-testdaten');
     t = await text();
     ok(/Streak/.test(t), 'Testdaten laden funktioniert');
+    // Testdaten setzen die Einstellungen zurück: automatische Trainingszeiten für die folgenden Prüfungen wieder einschalten
+    await page.goto(URL + '#/settings');
+    await settle();
+    await page.locator('input[data-path="autoSportTimes"]').check({ force: true });
+    await page.waitForTimeout(300);
 
     // ================= Teil 2: Bedienwege =================
     await page.goto(URL + '#/settings');
@@ -541,6 +552,26 @@ async function waitServer() {
     await page.locator('input[data-path="name"]').fill('Nils');
     await page.locator('input[data-path="name"]').dispatchEvent('change');
 
+    // ---- Eigene Zeiten: Training mit Hin- und Rückweg über die Oberfläche ----
+    await page.goto(URL + '#/settings');
+    await settle();
+    await page.locator('input[data-path="autoSportTimes"]').uncheck({ force: true });
+    await page.waitForTimeout(300);
+    await at('2026-12-03', '15:00', '#/plan'); // ein Donnerstag, Gym laut Wochenplan
+    await settle();
+    ok((await page.locator('.slots .slot[data-k="sport"].empty').count()) === 1, 'Plan: Training ist ein leeres Feld "Wähle aus", keine automatische Zeit');
+    ok(!(await page.locator('.tl').innerText()).includes('Gym'), 'Plan: ohne Eintrag keine automatische Trainingszeit');
+    await page.locator('.slots .slot[data-k="sport"]').click();
+    await page.locator('.sp-n:has-text("Boxen")').click();
+    await page.locator('#sp-s').fill('18:30');
+    await page.locator('#sp-d').fill('90');
+    await page.locator('#sp-w').fill('40');
+    ok(/unterwegs/.test(await page.locator('#sp-sum').innerText()), 'Training: Zusammenfassung der Zeiten');
+    await page.locator('#sp-ok').click();
+    await page.waitForTimeout(400);
+    const tl2 = (await page.locator('.tl').innerText()).replace(/\s+/g, ' ');
+    ok(/18:10 Hinweg: Boxen/.test(tl2) && /18:30 Boxen/.test(tl2) && /20:00 Rückweg: Boxen/.test(tl2), 'Plan zeigt Hinweg 18:10, Boxen 18:30, Rückweg 20:00 zu den eigenen Zeiten');
+    await shot('plan-eigene-zeiten');
     ok(errors.length === 0, `Keine Konsolenfehler (${errors.length})`);
     errors.slice(0, 10).forEach((e) => console.log('   ', e));
     await browser.close();

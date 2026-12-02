@@ -307,7 +307,13 @@ export function buildDay(ctx) {
 
   // Fester Sport (Handball)
   let fixedSportBlock = null;
-  if (sp.type === 'handball') {
+  // Training: Zeiten trägt Nils morgens selbst ein (picks.sport). Automatische Zeiten gibt es nur noch,
+  // wenn er sie ausdrücklich einschaltet (S.autoSportTimes) oder für alte Tage mit Handball-Daten.
+  const picksEarly = D.picks || {};
+  const usePickSport = Boolean(picksEarly.sport?.start);
+  const autoSport = Boolean(S.autoSportTimes);
+  const legacyHandball = Boolean(done.handball || skipped.handball);
+  if (sp.type === 'handball' && !usePickSport && (autoSport || legacyHandball)) {
     const start = hm(sp.start), end = hm(sp.end);
     const gone = skipped.handball;
     fixedSportBlock = add({
@@ -334,8 +340,9 @@ export function buildDay(ctx) {
   const picks = D.picks || {};
   const learnDef = (id, dur) => {
     const pl = picks.learn;
-    if (pl?.mode === 'school') return { id, kind: 'learn', school: true, title: `Lernen: ${pl.subject || 'Schule'}`, sub: pl.what || 'Für die Schule', dur, min: 15, color: COLORS.hw, icon: 'pencil', topicId: null, carryable: true };
-    return { id, kind: 'learn', title: topic ? `Lernen: ${topic.name}` : 'Lernen', sub: topic?.hint || 'Wissenscheck, dann tiefer', dur, min: 15, color: topic?.color || COLORS.learn, icon: topic?.icon || 'book', topicId: topic?.id, carryable: true, unpicked: !pl };
+    const tm = id === 'learn' && pl?.time?.start ? { at: hm(pl.time.start), dur: Math.max(10, Math.round(pl.time.dur || dur)) } : {};
+    if (pl?.mode === 'school') return { id, kind: 'learn', school: true, title: `Lernen: ${pl.subject || 'Schule'}`, sub: pl.what || 'Für die Schule', dur, min: 15, color: COLORS.hw, icon: 'pencil', topicId: null, carryable: true, ...tm };
+    return { id, kind: 'learn', title: topic ? `Lernen: ${topic.name}` : 'Lernen', sub: topic?.hint || 'Wissenscheck, dann tiefer', dur, min: 15, color: topic?.color || COLORS.learn, icon: topic?.icon || 'book', topicId: topic?.id, carryable: true, unpicked: !pl, ...tm };
   };
 
   // 1) Freizeit-Blöcke, die Nils sich per Knopf genommen hat (je 15 Minuten, ganz vorn)
@@ -379,14 +386,26 @@ export function buildDay(ctx) {
     const m = sdMinutes(S);
     flexDefs.push({ id: 'sd', kind: 'sd', title: 'Selbstverteidigung', sub: sdSub(m), dur: m, min: m, color: COLORS.sd, icon: 'shield', carryable: true, must: true });
   }
-  // 6) Sport: Gym ab 19:00 (eine feste Dauer), Joggen flexibel ab 16:00
-  if (!sportInWindow && (sp.type === 'gym' || flexSport(sp.type))) {
+  // 6) Sport. Mit Eintrag von Nils: sein Beginn, seine Dauer, seine Fahrzeit (Hin- und Rückweg als eigene Blöcke).
+  if (usePickSport && !sportInWindow) {
+    const ps = picksEarly.sport;
+    const st = hm(ps.start);
+    const dur = Math.max(15, Math.round(ps.dur || 60));
+    const way = Math.max(0, Math.round(ps.travel || 0));
+    const hin = Math.ceil(way / 2);
+    const back = way - hin;
+    const name = ps.name || sportTitle(sp);
+    flexDefs.push({ id: 'sport', kind: 'sport', title: name, sub: way ? `${dur} Min Training · Weg ${way} Min (hin und zurück)` : `${dur} Min Training`, dur, min: dur, at: st, color: COLORS.sport, icon: sp.type === 'handball' || /handball/i.test(name) ? 'ball' : sportIcon(sp), carryable: false });
+    if (hin && !skipped.sport) add({ id: 'sport-hin', kind: 'travel', title: `Hinweg: ${name}`, sub: `${hin} Min`, start: st - hin, dur: hin, color: COLORS.travel, icon: 'run', fixed: true, status: timeStatus(st - hin, st) });
+    if (back && !skipped.sport) add({ id: 'sport-rueck', kind: 'travel', title: `Rückweg: ${name}`, sub: `${back} Min`, start: st + dur, dur: back, color: COLORS.travel, icon: 'run', fixed: true, status: timeStatus(st + dur, st + dur + back) });
+  } else if (autoSport && !sportInWindow && (sp.type === 'gym' || flexSport(sp.type))) {
     const d = sportDurOf(S, sp);
     flexDefs.push({ id: 'sport', kind: 'sport', title: sportTitle(sp), sub: '', subFn: sp.type === 'gym' ? gymLabel : dayword, dur: d, min: d, earliest: hm(sp.type === 'gym' ? S.gymEarliest || '19:00' : S.sportEarliest || '16:00'), color: COLORS.sport, icon: sportIcon(sp), carryable: true });
   }
   if (!wantedKinds.read) {
     const extra = comp?.extraPages ? ` · +${comp.extraPages} Seite Ausgleich` : '';
-    flexDefs.push({ id: 'read', kind: 'read', title: 'Lesen', sub: (book ? `${book.title} · ab Seite ${(picks.read && D.readStart?.bookId === book.id ? D.readStart.page : book.page) || 0}` : 'Buch') + extra, dur: S.readMinutes || 20, min: 10, color: COLORS.read, icon: 'book', carryable: true, unpicked: !picks.read });
+    const rt = picks.read?.time?.start ? { at: hm(picks.read.time.start), dur: Math.max(5, Math.round(picks.read.time.dur || S.readMinutes || 20)) } : {};
+    flexDefs.push({ id: 'read', kind: 'read', title: 'Lesen', sub: (book ? `${book.title} · ab Seite ${(picks.read && D.readStart?.bookId === book.id ? D.readStart.page : book.page) || 0}` : 'Buch') + extra, dur: S.readMinutes || 20, min: 10, color: COLORS.read, icon: 'book', carryable: true, unpicked: !picks.read, ...rt });
   }
   if (S.project) flexDefs.push({ id: 'project', kind: 'project', title: `Projekt: ${S.project}`, sub: '', subFn: (_start, b) => `${b.dur} Min dranbleiben`, dur: 30, min: 15, color: COLORS.project, icon: 'wrench', optional: true });
 
@@ -406,7 +425,7 @@ export function buildDay(ctx) {
   }
 
   // Erledigte/laufende zuerst fest einplanen
-  const pendingDefs = [];
+  let pendingDefs = [];
   for (const f of ordered) {
     const d = done[f.id];
     const st = started[f.id];
@@ -422,6 +441,11 @@ export function buildDay(ctx) {
     } else pendingDefs.push(f);
   }
   const base = Math.max(bockStart, now == null ? 0 : now);
+  // Zeiten, die Nils selbst festgelegt hat: genau dann, als Fenster. Alles andere wird um sie herum geplant.
+  for (const f of pendingDefs.filter((x) => x.at != null)) {
+    add({ ...f, start: f.at, status: flexStatus(f.id, f.at + f.dur, true), scheduled: true });
+  }
+  pendingDefs = pendingDefs.filter((x) => x.at == null);
   for (const f of pendingDefs) {
     const from = Math.max(base, f === chosenDef ? 0 : f.earliest || 0); // bewusste Wahl hebt "frühestens" auf
     const spot = placeTask(occ, from, limitEnd, f.dur, f.min, now == null ? null : now);
@@ -474,7 +498,7 @@ export function buildDay(ctx) {
   return {
     date, wd, weekend, weekType: school.wt, blocks, windows, overflow, current, next, nextFixed,
     wake, planWake, morningEnd, schoolEnd, eveStart: (blocks.find((b) => b.id === 'evening') || { start: eveStart }).start, eveTarget: eveStart, limitEnd, lessons: school.lessons, periods: school.periods,
-    picks, free: fr, sport: sp, sportDone: sportDoneAny || blocks.some((b) => b.kind === 'sport' && b.status === 'done'), noSchool,
+    picks, sportPick: picksEarly.sport || null, sportNeedsPick: !usePickSport && !picksEarly.sport?.none && !autoSport && sp.type !== 'none', free: fr, sport: sp, sportDone: sportDoneAny || blocks.some((b) => b.kind === 'sport' && b.status === 'done'), noSchool,
     bockStart,
   };
 }

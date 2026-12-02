@@ -9,14 +9,34 @@ import { ACT } from './nav.js';
 import { modal, toast } from './fx.js';
 import { icon } from './icons.js';
 
+/** "Wann?" für Lernen und Lesen: Beginn (freiwillig) und Dauer. Ohne Beginn plant die App die Zeit selbst. */
+const timeFields = (prefix, cur, presets, defDur) => `<label class="f">Wann? (freiwillig)</label>
+  <div class="row"><input type="time" id="${prefix}-t" value="${esc(cur?.start || '')}" aria-label="Beginn"><input type="number" id="${prefix}-d" min="5" max="300" inputmode="numeric" value="${cur?.dur || defDur}" style="width:90px" aria-label="Dauer in Minuten"><small style="align-self:center">Min</small></div>
+  <div class="chips-row" style="margin-top:6px">${presets.map((m) => `<button class="chip btn-chip" data-pre="${prefix}" data-m="${m}">${m} Min</button>`).join('')}</div>
+  <small class="muted">Trägst du eine Zeit ein, bekommst du genau dann ein Fenster und gibst selbst das Go. Ohne Zeit plant die App.</small>`;
+const bindPresets = (el, prefix) => el.querySelectorAll(`[data-pre="${prefix}"]`).forEach((b) => b.addEventListener('click', () => (el.querySelector(`#${prefix}-d`).value = b.dataset.m)));
+const readTime = (el, prefix) => {
+  const start = el.querySelector(`#${prefix}-t`).value;
+  return start ? { start, dur: Number(el.querySelector(`#${prefix}-d`).value) } : null;
+};
+
 const refresh = () => document.dispatchEvent(new Event('app-refresh'));
 
-function sportText(plan, S) {
-  const sp = plan.sport || { type: 'none' };
-  if (sp.type === 'handball') return `Handball ${sp.start}–${sp.end}`;
-  if (sp.type === 'none') return 'Heute frei';
-  return `${sportTitle(sp)} ab ${fmt(plan.blocks.find((b) => b.id === 'sport')?.start ?? 19 * 60)}`;
+const endOf = (start, dur) => fmt(hmToMin(start) + dur);
+const hmToMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+function sportText(plan, S, P) {
+  const ps = P.sport;
+  if (ps?.none) return 'Heute kein Training';
+  if (ps?.start) return `${ps.name} ${ps.start}–${endOf(ps.start, ps.dur)}${ps.travel ? ` · Weg ${ps.travel} Min` : ''}`;
+  if (S.autoSportTimes) {
+    const sp = plan.sport || { type: 'none' };
+    if (sp.type === 'handball') return `Handball ${sp.start}–${sp.end}`;
+    if (sp.type === 'none') return 'Heute frei';
+    return `${sportTitle(sp)} ab ${fmt(plan.blocks.find((b) => b.id === 'sport')?.start ?? 19 * 60)}`;
+  }
+  return '';
 }
+const timeTxt = (t) => (t?.start ? ` · ${t.start}–${endOf(t.start, t.dur)}` : '');
 
 /** Karte mit den drei Feldern. Leere Felder zeigen "Auswählen". */
 export function slotsHtml(date, { showTitle = true } = {}) {
@@ -25,15 +45,17 @@ export function slotsHtml(date, { showTitle = true } = {}) {
   const P = A.picksOf(date);
   const book = A.currentBook(date);
   const learnTxt = P.learn
-    ? P.learn.mode === 'school'
+    ? (P.learn.mode === 'school'
       ? `Schule: ${P.learn.subject}${P.learn.what ? ` · ${P.learn.what}` : ''}`
-      : `Thema: ${A.topicInfo(P.learn.topicId)?.name || ''}`
+      : `Thema: ${A.topicInfo(P.learn.topicId)?.name || ''}`) + timeTxt(P.learn.time)
     : '';
-  const readTxt = P.read && book ? `${book.title} · Seite ${book.page || 0}` : '';
+  const readTxt = P.read && book ? `${book.title} · Seite ${book.page || 0}${timeTxt(P.read.time)}` : '';
+  const freeDay = (plan.sport || {}).type === 'none' && !P.sport && !S.autoSportTimes;
+  const sportTxt = sportText(plan, S, P) || (freeDay ? 'Heute frei' : '');
   const row = (ic, label, txt, k) => `<div class="slot ${txt ? 'set' : 'empty'}" ${k ? `data-act="t-pick" data-k="${k}" data-d="${date}" role="button" tabindex="0"` : ''}>
       <span class="sl-ic">${icon(ic, 20)}</span><div class="grow"><small>${label}</small><b>${txt ? esc(txt) : 'Wähle aus'}</b></div>${k ? `<span class="sl-go">${txt ? 'Ändern' : 'Auswählen'}</span>` : '<span class="sl-go muted">steht fest</span>'}</div>`;
   return `<div class="card slots">${showTitle ? `<div class="row sp"><h2>Dein Tag</h2><small>3 Dinge</small></div>` : ''}
-    ${row('dumbbell', 'Sport', sportText(plan, S), null).replace('class="slot empty"', 'class="slot set"')}
+    ${row('dumbbell', 'Sport', sportTxt, 'sport')}
     ${row('book', 'Lernen', learnTxt, 'learn')}
     ${row('read', 'Lesen', readTxt, 'read')}</div>`;
 }
@@ -52,8 +74,10 @@ export function pickLearn(date, after) {
       <div class="btns"><button class="btn primary" id="ls-ok">Das lerne ich</button></div></div>
     <div id="tab-topic" ${P?.mode === 'topic' ? '' : 'hidden'}>
       <label class="f">Thema</label>${topics.map((t) => `<button class="opt tp" data-t="${esc(t.id)}">${esc(t.name)}${t.id === suggested ? ' <small>· Vorschlag</small>' : ''}${P?.topicId === t.id ? ' <small>· gewählt</small>' : ''}</button>`).join('')}</div>
+    <div id="ls-time">${timeFields('lt', P?.time, [30, 45, 60, 90], 45)}</div>
     <div class="btns"><button class="btn" data-close>Abbrechen</button></div>`, {
     onMount: (el, close) => {
+      bindPresets(el, 'lt');
       el.querySelectorAll('.seg-b').forEach((b) => b.addEventListener('click', () => {
         el.querySelectorAll('.seg-b').forEach((x) => x.classList.toggle('on', x === b));
         el.querySelector('#tab-school').hidden = b.dataset.tab !== 'school';
@@ -67,14 +91,14 @@ export function pickLearn(date, after) {
       }));
       el.querySelector('#ls-ok').addEventListener('click', () => {
         const own = el.querySelector('#ls-s').value.trim();
-        const r = A.setLearnPick(date, { mode: 'school', subject: own || subj, what: el.querySelector('#ls-w').value });
+        const r = A.setLearnPick(date, { mode: 'school', subject: own || subj, what: el.querySelector('#ls-w').value, time: readTime(el, 'lt') });
         if (!r.ok) return toast(r.msg, { kind: 'warn' });
         close();
         after?.();
         refresh();
       });
       el.querySelectorAll('.tp').forEach((b) => b.addEventListener('click', () => {
-        const r = A.setLearnPick(date, { mode: 'topic', topicId: b.dataset.t });
+        const r = A.setLearnPick(date, { mode: 'topic', topicId: b.dataset.t, time: readTime(el, 'lt') });
         if (!r.ok) return toast(r.msg, { kind: 'warn' });
         close();
         after?.();
@@ -91,12 +115,14 @@ export function pickRead(date, after) {
   modal(`<h2>Was liest du heute?</h2>
     ${books.length ? books.map((b) => `<button class="opt bk ${cur?.id === b.id ? 'sel' : ''}" data-b="${esc(b.id)}" data-p="${b.page || 0}">${esc(b.title)}<br><small>${esc(b.author || '')}${b.pages ? ` · ${b.pages} Seiten` : ''} · bei Seite ${b.page || 0}</small></button>`).join('') : '<p class="muted">Noch kein Buch. Leg unten eins an.</p>'}
     <label class="f">Auf welcher Seite bist du?</label><input type="number" id="rp" min="0" inputmode="numeric" value="${cur?.page || 0}" aria-label="Aktuelle Seite">
+    ${timeFields('rt', A.picksOf(date).read?.time, [10, 20, 30, 45], store.getSettings().readMinutes || 20)}
     <div class="btns"><button class="btn primary" id="rd-ok" ${cur ? '' : 'disabled'}>Das lese ich</button></div>
     <details style="margin-top:10px"><summary>Neues Buch anlegen</summary>
       <label class="f">Titel</label><input type="text" id="nb-t" maxlength="80"><label class="f">Autor (freiwillig)</label><input type="text" id="nb-a" maxlength="60"><label class="f">Seiten insgesamt (freiwillig)</label><input type="number" id="nb-p" min="0" inputmode="numeric">
       <div class="btns"><button class="btn" id="nb-ok">Anlegen und auswählen</button></div></details>
     <div class="btns"><button class="btn" data-close>Abbrechen</button></div>`, {
     onMount: (el, close) => {
+      bindPresets(el, 'rt');
       let sel = cur?.id || null;
       el.querySelectorAll('.bk').forEach((b) => b.addEventListener('click', () => {
         sel = b.dataset.b;
@@ -105,7 +131,7 @@ export function pickRead(date, after) {
         el.querySelector('#rd-ok').disabled = false;
       }));
       const finish = (id, page) => {
-        const r = A.setReadPick(date, id, page);
+        const r = A.setReadPick(date, id, page, readTime(el, 'rt'));
         if (!r.ok) return toast(r.msg, { kind: 'warn' });
         close();
         after?.();
@@ -123,12 +149,74 @@ export function pickRead(date, after) {
   });
 }
 
+export function pickSport(date, after) {
+  const S = store.getSettings();
+  const sp = A.planFor(date).sport || { type: 'none' };
+  const planned = sp.type === 'none' ? '' : sp.type === 'handball' ? 'Handball' : sportTitle(sp);
+  const cur = A.picksOf(date).sport?.start ? A.picksOf(date).sport : null;
+  const names = [...new Set([planned, 'Gym', 'Handball', 'Boxen', 'MMA', 'Joggen'].filter(Boolean))];
+  const mem = (n) => S.sportMem?.[String(n).toLowerCase()];
+  const first = cur?.name || planned || names[0];
+  const init = cur || mem(first) || { start: sp.type === 'handball' && sp.start ? sp.start : S.gymEarliest || '18:00', dur: 90, travel: 40 };
+  modal(`<h2>Training heute</h2><p class="muted">Du legst die Zeiten fest, die App plant alles andere darum herum.</p>
+    <label class="f">Was trainierst du?</label>
+    <div class="chips-row">${names.map((n) => `<button class="chip btn-chip sp-n ${n === first ? 'sel' : ''}" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+    <input type="text" id="sp-n" maxlength="30" placeholder="Etwas anderes" aria-label="Training" value="${names.includes(first) ? '' : esc(first)}" style="margin-top:8px">
+    <label class="f" for="sp-s">Beginn des Trainings</label><input type="time" id="sp-s" value="${esc(init.start || '18:00')}">
+    <label class="f" for="sp-d">Dauer des Trainings (Min)</label><input type="number" id="sp-d" min="15" max="300" inputmode="numeric" value="${init.dur || 90}">
+    <div class="chips-row" style="margin-top:6px">${[60, 75, 90, 120].map((m) => `<button class="chip btn-chip" data-pre="sp" data-m="${m}">${m}</button>`).join('')}</div>
+    <label class="f" for="sp-w">Hin- und Rückweg zusammen (Min)</label><input type="number" id="sp-w" min="0" max="240" inputmode="numeric" value="${init.travel ?? 40}">
+    <div class="chips-row" style="margin-top:6px">${[0, 20, 30, 40, 60].map((m) => `<button class="chip btn-chip" data-pre="spw" data-m="${m}">${m}</button>`).join('')}</div>
+    <p class="muted" id="sp-sum" style="margin-top:10px"></p>
+    <div class="btns"><button class="btn primary" id="sp-ok">Eintragen</button><button class="btn" id="sp-none">Heute kein Training</button><button class="btn ghost" data-close>Abbrechen</button></div>`, {
+    onMount: (el, close) => {
+      const val = (id) => el.querySelector(id).value;
+      const name = () => val('#sp-n').trim() || el.querySelector('.sp-n.sel')?.dataset.n || '';
+      const sum = () => {
+        const st = val('#sp-s');
+        const d = Number(val('#sp-d'));
+        const w = Number(val('#sp-w')) || 0;
+        const box = el.querySelector('#sp-sum');
+        if (!/^\d\d:\d\d$/.test(st) || !d) return (box.textContent = '');
+        const a = hmToMin(st);
+        const hin = Math.ceil(w / 2);
+        box.textContent = `Du bist von ${fmt(a - hin)} bis ${fmt(a + d + (w - hin))} unterwegs: Hinweg ${hin} Min, Training ${fmt(a)}–${fmt(a + d)}, Rückweg ${w - hin} Min.`;
+      };
+      el.querySelectorAll('.sp-n').forEach((b) => b.addEventListener('click', () => {
+        el.querySelectorAll('.sp-n').forEach((x) => x.classList.toggle('sel', x === b));
+        el.querySelector('#sp-n').value = '';
+        const m = mem(b.dataset.n);
+        if (m) { el.querySelector('#sp-s').value = m.start; el.querySelector('#sp-d').value = m.dur; el.querySelector('#sp-w').value = m.travel; }
+        sum();
+      }));
+      el.querySelector('#sp-n').addEventListener('input', () => el.querySelectorAll('.sp-n').forEach((x) => x.classList.remove('sel')));
+      el.querySelectorAll('[data-pre="sp"]').forEach((b) => b.addEventListener('click', () => { el.querySelector('#sp-d').value = b.dataset.m; sum(); }));
+      el.querySelectorAll('[data-pre="spw"]').forEach((b) => b.addEventListener('click', () => { el.querySelector('#sp-w').value = b.dataset.m; sum(); }));
+      el.querySelectorAll('input').forEach((i) => i.addEventListener('input', sum));
+      sum();
+      el.querySelector('#sp-ok').addEventListener('click', () => {
+        const r = A.setSportPick(date, { name: name(), start: val('#sp-s'), dur: val('#sp-d'), travel: val('#sp-w') });
+        if (!r.ok) return toast(r.msg, { kind: 'warn' });
+        close();
+        after?.();
+        refresh();
+      });
+      el.querySelector('#sp-none').addEventListener('click', () => {
+        A.setNoSport(date);
+        close();
+        after?.();
+        refresh();
+      });
+    },
+  });
+}
+
 /** Der Auswahl-Dialog beim Öffnen der App: alle drei Felder auf einen Blick. */
 export function openDaySetup(date = todayStr()) {
   const draw = (host) => {
     host.querySelector('#slots').innerHTML = slotsHtml(date, { showTitle: false });
   };
-  modal(`<h2>Dein Tag</h2><p class="muted">Sport steht fest. Wähle, was du lernst und was du liest. Dann geht es los.</p>
+  modal(`<h2>Dein Tag</h2><p class="muted">Trag Training, Lernen und Lesen ein. Die Zeiten legst du selbst fest, die App plant den Rest darum herum.</p>
     <div id="slots"></div><div class="btns"><button class="btn primary" id="ds-ok">Los</button><button class="btn ghost" data-close>Später</button></div>`, {
     dismissable: false,
     onMount: (el, close) => {
@@ -137,7 +225,7 @@ export function openDaySetup(date = todayStr()) {
         const b = e.target.closest('[data-act="t-pick"]');
         if (!b) return;
         e.stopPropagation();
-        (b.dataset.k === 'learn' ? pickLearn : pickRead)(date, () => draw(el));
+        ({ learn: pickLearn, read: pickRead, sport: pickSport })[b.dataset.k](date, () => draw(el));
       });
       el.querySelector('#ds-ok').addEventListener('click', () => {
         if (A.picksMissing(date).length) toast('Du hast noch nicht alles ausgewählt. Das geht auch später auf Heute.', { kind: 'warn' });
@@ -169,5 +257,5 @@ export function shouldAsk(date = todayStr()) {
   }
 }
 
-ACT['t-pick'] = (el) => (el.dataset.k === 'learn' ? pickLearn : pickRead)(el.dataset.d || todayStr());
+ACT['t-pick'] = (el) => ({ learn: pickLearn, read: pickRead, sport: pickSport })[el.dataset.k](el.dataset.d || todayStr());
 ACT['t-setup'] = () => openDaySetup(todayStr());
