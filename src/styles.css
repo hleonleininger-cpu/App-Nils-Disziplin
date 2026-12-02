@@ -353,3 +353,18 @@ input[type='time'], input[type='date'] { min-width: 0; }
 /* Nachtragen */
 .tl-item .btn.sm { padding: 6px 10px; font-size: 12px; margin-left: 8px; flex: none; }
 .late-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0 4px; flex-wrap: wrap; }
+
+/* Heute steht an */
+.todo-i { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.todo-i:last-of-type { border-bottom: 0; }
+.todo-t { width: 46px; flex: none; font-weight: 800; font-variant-numeric: tabular-nums; }
+.todo-t small { color: var(--muted); font-weight: 600; font-size: 11px; }
+.todo-i .grow { min-width: 0; }
+.todo-i b { display: block; overflow-wrap: anywhere; }
+.todo-i small { color: var(--muted); }
+.todo-open { cursor: pointer; }
+.todo-open b, .todo-open .todo-t { color: var(--accent); }
+.todo-miss .todo-t { color: var(--bad); }
+.todo-mini { list-style: none; margin: 10px 0 0; padding: 0; font-size: 15px; }
+.todo-mini li { padding: 3px 0; }
+.todo-mini small { color: var(--muted); }
