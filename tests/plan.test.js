@@ -374,3 +374,44 @@ describe('Drei Kernaufgaben und Heimweg', () => {
     }
   });
 });
+
+describe('Verzögerung melden', () => {
+  const D0 = { wake: m(7), done: { lunch: { start: 920, end: 960, min: 40 } } };
+  it('alles, was nach der Meldung geplant ist, rückt um die genannte Zeit nach hinten', () => {
+    const vorher = buildDay({ date: '2026-11-25', S, TT, D: D0, now: m(16, 5) });
+    const dl = { id: 'd1', reason: 'Esse noch', min: 20, at: m(16, 5) };
+    const nachher = buildDay({ date: '2026-11-25', S, TT, D: { ...D0, delays: [dl] }, now: m(16, 5) });
+    const b = nachher.blocks.find((x) => x.kind === 'delay');
+    expect(b.title).toBe('Esse noch');
+    expect(b.start).toBe(m(16, 5));
+    expect(b.end).toBe(m(16, 25));
+    for (const kind of ['learn', 'read', 'sport']) {
+      const v = vorher.blocks.find((x) => x.kind === kind && x.status === 'pending');
+      const n = nachher.blocks.find((x) => x.kind === kind && x.status === 'pending');
+      expect(n.start, kind).toBeGreaterThanOrEqual(v.start);
+    }
+    const first = nachher.blocks.filter((x) => ['learn', 'read', 'hw'].includes(x.kind) && x.status === 'pending').sort((a, c) => a.start - c.start)[0];
+    expect(first.start).toBeGreaterThanOrEqual(m(16, 25));
+    // nichts überlappt
+    const real = nachher.blocks.filter((x) => x.dur > 0 && x.status !== 'skipped' && x.kind !== 'bock' && x.kind !== 'evening').sort((a, c) => a.start - c.start);
+    for (let i = 1; i < real.length; i++) expect(real[i].start, `${real[i - 1].id} -> ${real[i].id}`).toBeGreaterThanOrEqual(real[i - 1].end);
+  });
+  it('die laufende Verzögerung ist das Aktuelle, danach geht es mit der nächsten Aufgabe weiter', () => {
+    const dl = { id: 'd1', reason: 'Esse noch', min: 20, at: m(16, 5) };
+    const mid = buildDay({ date: '2026-11-25', S, TT, D: { ...D0, delays: [dl] }, now: m(16, 10) });
+    expect(mid.current.kind).toBe('delay');
+    const after = buildDay({ date: '2026-11-25', S, TT, D: { ...D0, delays: [dl] }, now: m(16, 30) });
+    expect(after.current.kind).not.toBe('delay');
+  });
+  it('vorzeitig beendet rückt der Rest wieder vor', () => {
+    const lang = buildDay({ date: '2026-11-25', S, TT, D: { ...D0, delays: [{ id: 'd1', reason: 'x', min: 40, at: m(16, 5) }] }, now: m(16, 5) });
+    const kurz = buildDay({ date: '2026-11-25', S, TT, D: { ...D0, delays: [{ id: 'd1', reason: 'x', min: 10, at: m(16, 5), ended: true }] }, now: m(16, 15) });
+    const f = (d) => d.blocks.find((x) => x.kind === 'learn' && x.status === 'pending').start;
+    expect(f(kurz)).toBeLessThan(f(lang));
+  });
+  it('eine sehr lange Verzögerung am Abend schiebt Aufgaben in den Überlauf statt sie zu überlagern', () => {
+    const d = buildDay({ date: '2026-11-25', S, TT, D: { ...D0, delays: [{ id: 'd1', reason: 'Besuch', min: 120, at: m(19) }] }, now: m(19) });
+    const real = d.blocks.filter((x) => x.dur > 0 && x.status !== 'skipped' && x.kind !== 'bock' && x.kind !== 'evening').sort((a, c) => a.start - c.start);
+    for (let i = 1; i < real.length; i++) expect(real[i].start).toBeGreaterThanOrEqual(real[i - 1].end);
+  });
+});

@@ -166,7 +166,7 @@ export function completeLunch(date = todayStr()) {
   });
 }
 
-const POINTS_BY_KIND = { sport: disc.POINTS.sport, sd: disc.POINTS.sd, read: disc.POINTS.read, project: 15, free: 0, learn: 0, comp: 10 };
+const POINTS_BY_KIND = { delay: 0, sport: disc.POINTS.sport, sd: disc.POINTS.sd, read: disc.POINTS.read, project: 15, free: 0, learn: 0, comp: 10 };
 
 /** Block abhaken. info: { minutes, pages } */
 export function finishBlock(date, block, info = {}) {
@@ -281,6 +281,43 @@ export function addWater(date, ml) {
     emit('celebrate', { points: disc.POINTS.water, title: 'Wasserziel geschafft', surprise: maybeSurprise(date, 'water') });
     checkAllGoals(date);
   }
+}
+
+// ---------- Verzögerung melden ----------
+export const DELAY_OPTIONS = [10, 15, 20, 30, 45, 60];
+/** Nils ist aufgehalten (zum Beispiel beim Essen). Der Rest des Tages rückt um die genannte Zeit nach hinten. */
+export function addDelay(date, reason, min) {
+  const r = String(reason || '').trim().slice(0, 60) || 'Aufgehalten';
+  const m = Math.round(Number(min));
+  if (!Number.isFinite(m) || m < 5 || m > 120) return { ok: false, msg: 'Sag, wie lange es dauert: 5 bis 120 Minuten.' };
+  let added = null;
+  store.updateDay(date, (d) => {
+    d.delays = d.delays || [];
+    if (d.delays.length >= 12) return;
+    // Läuft schon eine Verzögerung, schließt die neue direkt daran an
+    const open = d.delays.filter((x) => !x.ended).map((x) => x.at + x.min);
+    const at = Math.max(Math.round(nowMin()), ...open);
+    added = { id: uid(), reason: r, min: m, at };
+    d.delays.push(added);
+  });
+  if (!added) return { ok: false, msg: 'Heute sind schon viele Verzögerungen eingetragen.' };
+  return { ok: true, delay: added };
+}
+/** Fertig, bevor die Zeit um ist: Der Block endet jetzt und der Rest rückt wieder vor. */
+export function endDelay(date, id) {
+  store.updateDay(date, (d) => {
+    const x = (d.delays || []).find((y) => y.id === id);
+    if (!x) return;
+    const used = Math.max(1, Math.round(nowMin()) - x.at);
+    x.min = Math.min(x.min, used);
+    x.ended = true;
+  });
+}
+export function extendDelay(date, id, min) {
+  store.updateDay(date, (d) => {
+    const x = (d.delays || []).find((y) => y.id === id);
+    if (x && !x.ended) x.min = Math.min(120, x.min + Math.max(5, Math.round(min)));
+  });
 }
 
 // ---------- Gute Taten ----------

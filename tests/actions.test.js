@@ -296,3 +296,26 @@ describe('Gym statt Joggen', () => {
     expect(store.getSettings().sport[2].type).toBe('jog');
   });
 });
+
+describe('Verzögerung melden (Aktionen)', () => {
+  it('trägt Grund und Dauer ein, hängt eine zweite an die erste, prüft die Eingabe und kann vorzeitig enden', () => {
+    boot('2026-11-24', '16:00');
+    expect(A.addDelay('2026-11-24', 'Esse noch', 20).ok).toBe(true);
+    const d1 = store.getDay('2026-11-24').delays[0];
+    expect(d1.reason).toBe('Esse noch');
+    expect(d1.at).toBe(16 * 60);
+    expect(A.addDelay('2026-11-24', '', 15).ok).toBe(true); // leerer Grund: "Aufgehalten"
+    const d2 = store.getDay('2026-11-24').delays[1];
+    expect(d2.reason).toBe('Aufgehalten');
+    expect(d2.at).toBe(16 * 60 + 20); // schließt an
+    expect(A.addDelay('2026-11-24', 'x', 2).ok).toBe(false);
+    expect(A.addDelay('2026-11-24', 'x', 500).ok).toBe(false);
+    setSimulated('2026-11-24', '16:08');
+    A.endDelay('2026-11-24', d1.id);
+    const e = store.getDay('2026-11-24').delays[0];
+    expect(e.ended).toBe(true);
+    expect(e.min).toBe(8);
+    A.extendDelay('2026-11-24', d2.id, 10);
+    expect(store.getDay('2026-11-24').delays[1].min).toBe(25);
+  });
+});

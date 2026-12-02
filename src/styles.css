@@ -330,3 +330,4 @@ input[type='time'], input[type='date'] { min-width: 0; }
 .deeds li span { min-width: 0; overflow-wrap: anywhere; }
 .chips-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .btn-chip { cursor: pointer; background: var(--s2); color: var(--text); border: 1px solid var(--line); font-size: 13px; padding: 7px 11px; }
+.btn-chip.sel { background: var(--accent); color: var(--accent-ink); border-color: transparent; }

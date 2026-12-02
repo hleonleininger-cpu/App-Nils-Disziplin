@@ -12,6 +12,7 @@ export const COLORS = {
   sd: '#E8744F',
   read: '#D9779F',
   free: '#3CC4B0',
+  delay: '#8A93A6',
   project: '#4DA3E8',
   evening: '#8E7CF0',
   learn: '#FF6B2C',
@@ -288,6 +289,16 @@ export function buildDay(ctx) {
   } else {
     lunchEnd = afterMorning;
   }
+  // Verzögerungen, die Nils gemeldet hat ("esse noch", "Bus zu spät"): feste Blöcke ab dem Zeitpunkt der Meldung.
+  // Alles, was danach noch geplant wird, rückt hinter sie.
+  for (const dl of D.delays || []) {
+    const mins = Math.max(1, Math.round(dl.min || 0));
+    const end = dl.at + mins;
+    add({
+      id: `delay-${dl.id}`, kind: 'delay', delayId: dl.id, title: dl.reason || 'Aufgehalten', sub: `${mins} Min, danach geht es weiter`,
+      start: dl.at, dur: mins, color: COLORS.delay, icon: 'clock', fixed: true, status: dl.ended ? 'done' : timeStatus(dl.at, end),
+    });
+  }
   const bockStart = lunchEnd;
   add({
     id: 'bock', kind: 'bock', title: 'Worauf hast du Bock?', sub: 'Lernen, Lesen oder Freizeit', start: bockStart, dur: 0,
@@ -440,6 +451,7 @@ export function buildDay(ctx) {
     const lesson = pend.find((b) => b.kind === 'school' && b.status === 'running');
     if (evening.status === 'pending' && now >= evening.start) current = evening;
     else if (running) current = running;
+    else if (pend.find((b) => b.kind === 'delay' && b.status === 'running')) current = pend.find((b) => b.kind === 'delay' && b.status === 'running');
     else if (blocks.find((b) => b.id === 'morning').status === 'pending' && now >= planWake - 120 && !(school.lessons.length && now >= PERIODS[school.lessons[0].i][0] && D.wake == null && false)) current = blocks.find((b) => b.id === 'morning');
     else if (lesson) current = lesson;
     else {

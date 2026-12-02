@@ -50,6 +50,13 @@ function heroHtml(plan, today, S) {
   const idq = esc(b.id);
   const swap = `<button class="btn" data-act="h-swap">${icon('swap', 16)} Anderes zuerst</button>`;
   switch (b.kind) {
+    case 'delay': {
+      const dl = (D.delays || []).find((x) => `delay-${x.id}` === b.id);
+      title = b.title;
+      sub = b.status === 'running' ? `Noch ${until(b.end, now)}. Danach geht es weiter.` : `Ab ${fmt(b.start)}. Der Rest ist nach hinten geschoben.`;
+      if (dl) actions = `<button class="btn big" data-act="h-delay-end" data-id="${esc(dl.id)}">Fertig, weiter</button><button class="btn" data-act="h-delay-more" data-id="${esc(dl.id)}">+10 Minuten</button>`;
+      break;
+    }
     case 'morning':
       if (now < plan.planWake - 5) {
         title = `Aufstehen um ${fmt(plan.planWake)}`;
@@ -158,6 +165,7 @@ export default {
     <div class="card"><div class="row sp"><h2>Freizeit</h2><small>${free.takenMin ? `${free.takenMin} Min genommen` : 'noch nichts genommen'}${free.pending ? ` · ${free.pending} geplant` : ''}</small></div>
       <p class="muted" style="margin:6px 0 0;font-size:13px">Erst die Aufgaben. Jeder Druck schiebt den Rest des Tages um 15 Minuten nach hinten, aber nur, wenn danach noch alles reinpasst.</p>
       <div class="btns"><button class="btn" data-act="h-free">15 Minuten Freizeit</button></div></div>
+    <div class="card tight"><div class="row sp"><div><b>Aufgehalten?</b><div class="muted" style="font-size:13px">Du isst noch oder bist später dran? Sag, wie lange. Der Rest des Tages rückt nach hinten.</div></div><button class="btn sm" data-act="h-delay">Eintragen</button></div></div>
     <div class="card"><div class="row sp"><h2>${icon('star', 16)} Gute Taten</h2><small class="num">${(D.deeds || []).length} heute</small></div>
       <p class="muted" style="margin:6px 0 8px;font-size:13px">Etwas Gutes getan? Trag es ein. Für die ersten ${disc.POINTS.deedsPerDay} am Tag gibt es je ${disc.POINTS.deed} Punkte.</p>
       ${(D.deeds || []).length ? `<ul class="deeds">${D.deeds.map((x) => `<li><span>${esc(x.text)}</span><button class="btn sm ghost" data-act="h-deed-x" data-id="${esc(x.id)}" aria-label="Entfernen">${icon('x', 14)}</button></li>`).join('')}</ul>` : ''}
@@ -213,6 +221,39 @@ ACT['h-free'] = () => {
   else toast(r.msg, { kind: 'hard', ms: 6500 });
 };
 ACT['h-lunch'] = () => A.completeLunch();
+ACT['h-delay'] = () => {
+  const reasons = ['Esse noch', 'Familie', 'Telefon', 'Bus zu spät', 'Hausarbeit'];
+  modal(`<h2>Was hält dich auf?</h2><p class="muted">Der Rest des Tages rückt um die Zeit nach hinten. Wenn dann nicht mehr alles reinpasst, siehst du es im Plan.</p>
+    <label class="f">Grund</label><div class="chips-row">${reasons.map((r) => `<button class="chip btn-chip" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+    <input type="text" id="dl-r" maxlength="60" placeholder="Oder selbst schreiben" aria-label="Grund" style="margin-top:8px">
+    <label class="f">Wie lange?</label><div class="chips-row">${A.DELAY_OPTIONS.map((m) => `<button class="chip btn-chip dl-m ${m === 20 ? 'sel' : ''}" data-m="${m}">${m} Min</button>`).join('')}</div>
+    <div class="btns"><button class="btn primary" id="dl-ok">Eintragen</button><button class="btn" data-close>Abbrechen</button></div>`, {
+    onMount: (m, close) => {
+      let mins = 20;
+      m.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => (m.querySelector('#dl-r').value = b.dataset.r)));
+      m.querySelectorAll('.dl-m').forEach((b) => b.addEventListener('click', () => {
+        mins = Number(b.dataset.m);
+        m.querySelectorAll('.dl-m').forEach((x) => x.classList.toggle('sel', x === b));
+      }));
+      m.querySelector('#dl-ok').addEventListener('click', () => {
+        const r = A.addDelay(todayStr(), m.querySelector('#dl-r').value, mins);
+        if (!r.ok) return toast(r.msg, { kind: 'warn' });
+        close();
+        const left = A.planFor(todayStr()).overflow;
+        toast(left.length ? 'Eingetragen. Nicht mehr alles passt in den Tag, siehst du unter Plan.' : 'Eingetragen. Der Rest ist nach hinten geschoben.', { kind: left.length ? 'warn' : 'good', ms: 5000 });
+        document.dispatchEvent(new Event('app-refresh'));
+      });
+    },
+  });
+};
+ACT['h-delay-end'] = (el) => {
+  A.endDelay(todayStr(), el.dataset.id);
+  document.dispatchEvent(new Event('app-refresh'));
+};
+ACT['h-delay-more'] = (el) => {
+  A.extendDelay(todayStr(), el.dataset.id, 10);
+  document.dispatchEvent(new Event('app-refresh'));
+};
 const deedDone = (r) => (r.ok ? document.dispatchEvent(new Event('app-refresh')) : toast(r.msg, { kind: 'warn' }));
 ACT['h-deed-q'] = (el) => deedDone(A.addDeed(todayStr(), el.dataset.t));
 ACT['h-deed-add'] = () => {
