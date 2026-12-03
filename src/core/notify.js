@@ -32,7 +32,7 @@ export function buildReminders(date) {
   waterTimes.forEach((t, i) => {
     out.push({
       id: 'water' + i, at: hm(t), tag: 'water', title: 'Schon getrunken?', body: `Bisher ${((D().water || 0) / 1000).toFixed(2).replace('.', ',')} von ${S.waterGoal / 1000} Litern.`,
-      hard: `Nils. Wasser. ${Math.max(0, ((S.waterGoal - (D().water || 0)) / 1000)).toFixed(2).replace('.', ',')} Liter fehlen noch. Trink jetzt ein Glas.`,
+      // keine zweite, härtere Nachricht: Wasser kommt fünfmal am Tag, eine doppelte Meldung zu jeder wäre zu viel
       actions: [{ label: '+250 ml', run: () => addWater(date, 250) }, { label: '+500 ml', run: () => addWater(date, 500) }],
       cond: () => (D().water || 0) < S.waterGoal * (0.2 * (i + 1)),
     });
@@ -179,23 +179,52 @@ export async function enableServerPush() {
   }
   return true;
 }
-/** Legt die Erinnerungen für heute und morgen in der Cloud ab, damit der Server sie senden kann. */
+/**
+ * Gleicht die Erinnerungen in der Cloud mit dem aktuellen Stand ab, damit der Server nichts Veraltetes schickt:
+ *  - noch nicht gesendete Erinnerungen bekommen den aktuellen Text (zum Beispiel den Wasserstand)
+ *  - noch nicht gesendete Erinnerungen, die inzwischen erledigt sind, werden gelöscht
+ *  - schon gesendete, die inzwischen erledigt sind, werden als bestätigt markiert, damit keine zweite harte Nachricht folgt
+ *  - ist der harte Ton aus, bekommt der Server keinen harten Text
+ */
 export async function syncReminders() {
   if (!serverPushOn() || store.inSandbox()) return; // simulierte Tage erzeugen keine echten Erinnerungen
   const c = getClient();
   const { data } = await c.auth.getUser();
+  const uid = data.user.id;
   const today = todayStr();
+  const hardOn = store.getSettings().hardTone;
   const rows = [];
+  const doneToday = new Set();
   for (const date of [today, addDays(today, 1)]) {
     for (const r of buildReminders(date)) {
-      if (date === today && !r.cond()) continue; // schon erledigt, kein Push mehr nötig
+      const rid = `${date}|${r.id}`;
+      if (date === today && !r.cond()) {
+        doneToday.add(rid); // schon erledigt, kein Push mehr nötig
+        continue;
+      }
       const d = new Date(`${date}T00:00:00`);
-      rows.push({ user_id: data.user.id, rid: `${date}|${r.id}`, fire_at: new Date(d.getTime() + r.at * 60000).toISOString(), title: r.title, body: r.body, hard_body: r.hard || null, tag: r.tag });
+      rows.push({ user_id: uid, rid, fire_at: new Date(d.getTime() + r.at * 60000).toISOString(), title: r.title, body: r.body, hard_body: hardOn ? r.hard || null : null, tag: r.tag });
     }
   }
-  // Noch nicht gesendete Zeilen aktualisieren (gesendete bleiben unangetastet)
-  const { data: sent } = await c.from('reminders').select('rid').eq('sent', true).in('rid', rows.map((r) => r.rid));
-  const skip = new Set((sent || []).map((x) => x.rid));
-  const fresh = rows.filter((r) => !skip.has(r.rid));
+  const from = new Date(`${today}T00:00:00`).toISOString();
+  const { data: ex, error } = await c.from('reminders').select('rid,sent,acked,hard_sent').eq('user_id', uid).gte('fire_at', from);
+  if (error) throw error;
+  const known = new Map((ex || []).map((x) => [x.rid, x]));
+  const want = new Set(rows.map((r) => r.rid));
+  // 1) Nicht gesendete, aber nicht mehr gewünschte Erinnerungen entfernen
+  const stale = (ex || []).filter((x) => !x.sent && !want.has(x.rid)).map((x) => x.rid);
+  if (stale.length) await c.from('reminders').delete().eq('user_id', uid).in('rid', stale);
+  // 2) Gesendete, inzwischen erledigte Erinnerungen bestätigen: keine zweite harte Nachricht mehr
+  const done = (ex || []).filter((x) => x.sent && !x.acked && !x.hard_sent && doneToday.has(x.rid)).map((x) => x.rid);
+  if (done.length) await c.from('reminders').update({ acked: true }).eq('user_id', uid).in('rid', done);
+  // 3) Noch nicht gesendete Zeilen auf den aktuellen Stand bringen (gesendete bleiben unangetastet)
+  const fresh = rows.filter((r) => !known.get(r.rid)?.sent);
   if (fresh.length) await c.from('reminders').upsert(fresh, { onConflict: 'user_id,rid' });
+}
+
+let syncTimer = null;
+/** Kurz nach einer Änderung (Wasser getrunken, Block erledigt, Einstellung) den Abgleich anstoßen. */
+export function scheduleReminderSync() {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => syncReminders().catch((e) => reportError('Erinnerungen konnten nicht abgeglichen werden', e)), 3000);
 }

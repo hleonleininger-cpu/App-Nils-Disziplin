@@ -1,6 +1,14 @@
 // Kurze Änderungsnotizen pro Version. Neueste zuerst. Wird unter Mehr > Was ist neu angezeigt.
 export const CHANGES = [
   {
+    version: '1.3.3',
+    date: '4.12.2026',
+    items: [
+      "Behoben: Die Wasser-Erinnerungen kamen doppelt und mit veraltetem Stand. Ursache: Zu jeder Wasser-Erinnerung schickte der Server nach 10 Minuten eine zweite, harte Nachricht, auch wenn du schon getrunken hattest, und der Text („Bisher 0,00 von 3 Litern“) stammte vom Morgen. Jetzt gibt es beim Wasser keine zweite Nachricht mehr, und der Server wird nach jeder Änderung (zum Beispiel Wasser getrunken) abgeglichen: Erledigte Erinnerungen entfallen, der Text zeigt den aktuellen Stand.",
+      "Bei ausgeschaltetem „Harter Ton“ schickt der Server jetzt auch bei den anderen Erinnerungen keine zweite, harte Nachricht mehr. Fehler beim Abgleich der Erinnerungen landen im Fehlerprotokoll.",
+    ],
+  },
+  {
     version: '1.3.2',
     date: '4.12.2026',
     items: [

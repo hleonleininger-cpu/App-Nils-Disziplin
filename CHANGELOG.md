@@ -2,6 +2,11 @@
 
 Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu (Datei `src/data/changelog.js`).
 
+## 1.3.3 (4.12.2026)
+
+- Behoben: Die Wasser-Erinnerungen kamen doppelt und mit veraltetem Stand. Ursache: Zu jeder Wasser-Erinnerung schickte der Server nach 10 Minuten eine zweite, harte Nachricht, auch wenn du schon getrunken hattest, und der Text („Bisher 0,00 von 3 Litern“) stammte vom Morgen. Jetzt gibt es beim Wasser keine zweite Nachricht mehr, und der Server wird nach jeder Änderung (zum Beispiel Wasser getrunken) abgeglichen: Erledigte Erinnerungen entfallen, der Text zeigt den aktuellen Stand.
+- Bei ausgeschaltetem „Harter Ton“ schickt der Server jetzt auch bei den anderen Erinnerungen keine zweite, harte Nachricht mehr. Fehler beim Abgleich der Erinnerungen landen im Fehlerprotokoll.
+
 ## 1.3.2 (4.12.2026)
 
 - Sicherer: Die Test-Uhr kann deine echten Daten nicht mehr gefährden. Beim Start wird auf Reste geprüft: Ein winziger Zeitversatz wird entfernt, und eine Test-Uhr, die länger als 12 Stunden an ist, wird automatisch ausgeschaltet (mit Hinweis). Deine echten Daten werden dabei nie verändert. Sonst hättest du tagelang in der Kopie gearbeitet, und alles dort wäre beim Zurücksetzen weg gewesen.

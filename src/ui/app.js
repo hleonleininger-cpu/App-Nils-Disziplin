@@ -280,8 +280,11 @@ export async function start() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') tick20s();
   });
-  N.syncReminders().catch(() => {});
-  setInterval(() => N.syncReminders().catch(() => {}), 10 * 60000);
+  const syncRem = () => N.syncReminders().catch((e) => reportError('Erinnerungen konnten nicht abgeglichen werden', e));
+  syncRem();
+  setInterval(syncRem, 10 * 60000);
+  // Sofort nach einer Änderung des heutigen Tages oder der Einstellungen abgleichen, damit der Server nichts Veraltetes schickt
+  store.onChange((k) => { if (k === '*' || k === 'settings' || k === 'day:' + todayStr()) N.scheduleReminderSync(); });
   A.ensureDefaultBooks();
   setInterval(tick1s, 1000);
   setInterval(tick20s, 20000);
