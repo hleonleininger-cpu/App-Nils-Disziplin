@@ -637,6 +637,7 @@ async function waitServer() {
     await page.locator('#ed-s').fill('17:00');
     await page.locator('#ed-ok').click();
     await page.waitForTimeout(300);
+    await page.evaluate(() => localStorage.setItem('e2e.alarms', '1'));
     await at('2026-12-04', '17:00', '#/heute');
     await dismissAlert(); // Hinweis zu einem verpassten Tag würde die Erinnerung verdecken
     await page.waitForTimeout(2500);

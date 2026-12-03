@@ -41,7 +41,7 @@ const TEXT = {
 
 export function checkAlarms() {
   if (open || document.visibilityState !== 'visible') return;
-  if (store.inSandbox() && import.meta.env.MODE !== 'e2e') return; // Testmodus: keine echten Erinnerungen
+  if (store.inSandbox() && !(import.meta.env.MODE === 'e2e' && localStorage.getItem('e2e.alarms') === '1')) return; // Testmodus: keine echten Erinnerungen
   if (document.querySelector('.modal-bg, .focus, .celebrate')) return; // nichts überdecken, was gerade läuft
   const route = location.hash.replace(/^#\/?/, '').split('?')[0];
   if (route === 'session' || route === 'abend') return;
