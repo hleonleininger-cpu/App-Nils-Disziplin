@@ -259,6 +259,7 @@ export async function start() {
     setTimeout(() => {
       if (A.simLeftovers()) toast('In deinen echten Daten stecken Reste einer früheren Simulation.', { kind: 'warn', title: 'Simulationsreste', ms: 12000, actions: [{ label: 'Ansehen', run: () => showSimCleanup() }] });
       if (!document.getElementById('ds-ok')) backupReminder(); // nicht gleichzeitig mit dem Auswahl-Dialog
+      checkAlarms(); // gleich beim Öffnen prüfen, nicht erst nach 20 Sekunden
     }, 1200);
   }
 

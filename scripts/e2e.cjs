@@ -638,7 +638,8 @@ async function waitServer() {
     await page.locator('#ed-ok').click();
     await page.waitForTimeout(300);
     await at('2026-12-04', '17:00', '#/heute');
-    await page.waitForTimeout(1500);
+    await dismissAlert(); // Hinweis zu einem verpassten Tag würde die Erinnerung verdecken
+    await page.waitForTimeout(2500);
     await page.evaluate(() => document.dispatchEvent(new Event('app-refresh')));
     // der Alarm wird im 20-Sekunden-Takt geprüft: Takt direkt auslösen
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
