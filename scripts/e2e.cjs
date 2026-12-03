@@ -652,6 +652,47 @@ async function waitServer() {
       await page.waitForTimeout(300);
       ok((await page.locator('.alarm').count()) === 0, 'Große Erinnerung schließt sich mit Los');
     }
+    // ---- Tägliche Sicherung und Wiederherstellen (echtes IndexedDB, echte Daten, keine Test-Uhr) ----
+    await page.evaluate(() => {
+      ['disziplin.clockOffset', 'disziplin.clockSetAt', 'disziplin.sandbox.v1', 'e2e.alarms'].forEach((k) => localStorage.removeItem(k));
+    });
+    await page.goto(URL + '#/settings');
+    await page.reload();
+    await page.waitForSelector('#snaps');
+    // Einen Stand von vor 3 Tagen direkt ablegen, wie ihn die tägliche Sicherung angelegt hätte
+    const alt = await page.evaluate(async () => {
+      const d = new Date();
+      d.setDate(d.getDate() - 3);
+      const id = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const obj = { app: 'nils-disziplin', version: 1, exportedAt: d.toISOString(), data: { meta: { points: 777, onboarded: true }, 'day:2026-12-01': { water: 1500 } } };
+      await new Promise((res, rej) => {
+        const r = indexedDB.open('disziplin-sicherung', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('staende', { keyPath: 'id' });
+        r.onsuccess = () => {
+          const tx = r.result.transaction('staende', 'readwrite');
+          tx.objectStore('staende').put({ id, label: 'Tagessicherung', at: d.getTime(), keys: 2, days: 1, json: JSON.stringify(obj) });
+          tx.oncomplete = () => (r.result.close(), res());
+          tx.onerror = () => rej(tx.error);
+        };
+        r.onerror = () => rej(r.error);
+      });
+      return id;
+    });
+    await page.reload();
+    await page.waitForSelector('#snaps .list-item');
+    ok((await page.locator(`#snaps [data-act="s-restore"][data-id="${alt}"]`).count()) === 1, 'Einstellungen listen die Sicherung von vor 3 Tagen');
+    const punkteVorher = await page.evaluate(() => JSON.parse(localStorage.getItem('disziplin.v1')).data.meta?.v?.points ?? null);
+    page.once('dialog', (dlg) => dlg.accept());
+    await page.locator(`#snaps [data-act="s-restore"][data-id="${alt}"]`).evaluate((el) => el.click());
+    await page.waitForTimeout(800);
+    const nach = await page.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem('disziplin.v1')).data;
+      return { points: d.meta?.v?.points, water: d['day:2026-12-01']?.v?.water };
+    });
+    ok(nach.points === 777 && nach.water === 1500, `Stand von vor 3 Tagen ist zurück (Punkte vorher ${punkteVorher}, jetzt ${nach.points})`);
+    await page.waitForSelector('#snaps [data-id="vor-aktion"]');
+    ok((await page.locator('#snaps [data-id="vor-aktion"]').count()) === 1, 'Der Stand vor der Wiederherstellung liegt als Rückweg bereit');
+    await shot('sicherung-wiederhergestellt');
     ok(errors.length === 0, `Keine Konsolenfehler (${errors.length})`);
     errors.slice(0, 10).forEach((e) => console.log('   ', e));
     await browser.close();

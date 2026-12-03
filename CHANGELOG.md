@@ -2,6 +2,16 @@
 
 Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu (Datei `src/data/changelog.js`).
 
+## 1.3.2 (4.12.2026)
+
+- Sicherer: Die Test-Uhr kann deine echten Daten nicht mehr gefährden. Beim Start wird auf Reste geprüft: Ein winziger Zeitversatz wird entfernt, und eine Test-Uhr, die länger als 12 Stunden an ist, wird automatisch ausgeschaltet (mit Hinweis). Deine echten Daten werden dabei nie verändert. Sonst hättest du tagelang in der Kopie gearbeitet, und alles dort wäre beim Zurücksetzen weg gewesen.
+
+## 1.3.1 (4.12.2026)
+
+- Neu: Automatische Sicherung. Jeden Tag wird dein Stand auf diesem Gerät gesichert (die letzten 7 Tage), getrennt von deinen normalen Daten. Unter Mehr > Automatische Sicherung kannst du einen früheren Stand wiederherstellen.
+- Vor jeder Wiederherstellung, vor „Sauber neu starten“, vor den Testdaten und vor dem Laden einer Sicherungsdatei legt die App den jetzigen Stand extra ab („Stand vor der letzten Aktion“). Es gibt also immer einen Rückweg. Ein leerer Stand wird nie als Sicherung abgelegt.
+
+
 ## 1.3 (3.12.2026)
 
 - Das Design ist deutlich größer und kräftiger: größere Schrift und Knöpfe, ein Hauptblock mit Farbverlauf und Fortschrittsbalken, dicke farbige Plan-Einträge, größere Reiter. Auf dem Mac liegt die Leiste links, die Inhaltsbreite ist größer.

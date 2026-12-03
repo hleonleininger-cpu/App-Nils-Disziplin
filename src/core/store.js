@@ -266,6 +266,17 @@ export function importAll(obj) {
   for (const [k, v] of Object.entries(obj.data)) set(k, v, { silent: true });
   notifyAll();
 }
+/**
+ * Stellt einen früheren Gesamtstand her: Was in der Sicherung steht, wird übernommen, was es dort nicht gab, wird entfernt.
+ * Alles bekommt neue Zeitstempel, damit die Wiederherstellung auch beim Sync gegen neuere Stände anderer Geräte gewinnt.
+ */
+export function restoreAll(obj) {
+  if (!obj || obj.app !== 'nils-disziplin' || !obj.data) throw new Error('Keine gültige Sicherung.');
+  for (const k of Object.keys(data)) if (data[k].v != null && !(k in obj.data)) remove(k);
+  for (const [k, v] of Object.entries(obj.data)) set(k, v, { silent: true });
+  flush();
+  notifyAll();
+}
 export function resetAll({ keepSettings = false } = {}) {
   const keep = keepSettings ? { settings: data['settings'], timetable: data['timetable'] } : {};
   const old = Object.keys(data);
