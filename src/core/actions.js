@@ -350,6 +350,7 @@ export function finishBlock(date, block, info = {}) {
     }
     addLearnSeconds(date, minutes * 60, { silent: false, future: true });
   }
+  if (block.punish) addLearnSeconds(date, minutes * 60, { silent: false }); // Strafe abarbeiten zählt als Lernzeit
   if (block.kind === 'learn' && block.school) addLearnSeconds(date, minutes * 60, { silent: false, future: true }); // Lernen für die Schule zählt wie Lernzeit
   if (block.carryId) store.updateMeta((m) => (m.carry = m.carry.filter((c) => c.id !== block.carryId)));
   if (block.kind === 'read' && info.pages) addPagesToBook(info.pages, date);
@@ -357,6 +358,7 @@ export function finishBlock(date, block, info = {}) {
   if (block.kind === 'hw') pts = disc.POINTS.task + Math.floor(minutes / 30) * 10;
   if (block.kind === 'read') pts += Math.min(20, info.pages || 0);
   if (block.kind === 'learn' && !info.fromSession) pts = disc.POINTS.learnBase + Math.floor(minutes / 15) * disc.POINTS.learnPer15;
+  if (block.punish) pts = 0; // für die Strafe gibt es keine Punkte
   if (pts) award(date, pts, block.title);
   const surprise = block.kind === 'free' ? null : maybeSurprise(date, block.id);
   const bonus = checkAllGoals(date);
@@ -475,7 +477,7 @@ export function extendDelay(date, id, min) {
 const TIME_OK = /^([01]\d|2[0-3]):[0-5]\d$/;
 /** Welche Blöcke Nils im Plan selbst ändern darf. Unterricht, Wege und Abendcheck sind fest. */
 export const EDITABLE_KINDS = ['learn', 'read', 'sport', 'sd', 'hw', 'project', 'comp', 'custom', 'free'];
-export const canEditBlock = (b) => Boolean(b) && !b.fixed && !b.window && EDITABLE_KINDS.includes(b.kind) && (b.status === 'pending' || b.status === 'missed');
+export const canEditBlock = (b) => Boolean(b) && !b.punish && !b.fixed && !b.window && EDITABLE_KINDS.includes(b.kind) && (b.status === 'pending' || b.status === 'missed');
 
 /** Titel, Beginn und Dauer eines Blocks für diesen Tag ändern. Leere Felder = automatisch bzw. Standard. */
 export function editBlock(date, blockId, { title, start, dur }) {
@@ -842,12 +844,7 @@ export function submitExcuse(date, { cat, text }) {
     d.excuse = { cat, text, accepted: v.ok, msg: v.msg || '', ts: nowTs() };
   });
   store.set('excuse:' + date, { cat, text, accepted: v.ok, ts: nowTs() });
-  if (v.ok) {
-    const next = addDays(date, 1);
-    store.updateMeta((m) => {
-      m.comps[next] = { freeMinus: 15, extraPages: 1, from: date };
-    });
-  }
+  // Ein echter Grund: keine Strafe und auch kein Ausgleich. Die Serie bleibt (der Tag zählt als entschuldigt).
   return v;
 }
 
@@ -906,6 +903,9 @@ export function rollover() {
       }
       mm.carry = mm.carry.filter((c) => c.manual || diffDays(c.from, today) <= 6); // eigene Einträge bleiben, bis du sie löschst
       if (st === 'missed') {
+        // Strafe: am nächsten Tag kommen 30 Minuten Extra-Lernen dazu (nur wenn dieser Tag noch bevorsteht oder heute ist)
+        const nextDay = addDays(d, 1);
+        if (nextDay >= today) mm.comps[nextDay] = { freeMinus: disc.PUNISH_MIN, extraPages: 0, punish: true, from: d };
         const prev = disc.computeStreak(days, d, mm); // d selbst zählt nicht (offen)
         const missCount = (days[addDays(d, -1)] && disc.dayStatus(days[addDays(d, -1)], addDays(d, -1), today, mm) === 'missed') ? 2 : 1;
         mm.recovery = { missDate: d, prevStreak: prev, need: 3, done: 0, until: today, restored: false };

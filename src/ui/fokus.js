@@ -1,5 +1,5 @@
 // Fokus-Ansicht: Vollbild mit ruhigem, bewegtem Hintergrund und großem Countdown. Sonst nichts.
-import { esc } from '../lib/util.js';
+import { esc, buzz } from '../lib/util.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -31,7 +31,7 @@ export function openFocus({ title, sub = '', minutes = 25, color = '#ff6b2c' }) 
       el.querySelector('h1').textContent = 'Geschafft.';
       el.querySelector('.hint').textContent = 'Die Zeit ist um. Zurück in die App und abhaken.';
       el.querySelector('#fk-x').textContent = 'Zurück zur App';
-      try { navigator.vibrate?.([200, 100, 200]); } catch { /* ohne Vibration */ }
+      buzz([200, 100, 200]);
     }
   };
   tick();

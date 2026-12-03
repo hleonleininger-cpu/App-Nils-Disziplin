@@ -243,8 +243,8 @@ async function waitServer() {
     await page.waitForSelector('.per');
     t = await text();
     ok(/Woche A/.test(t), 'Plan zeigt Woche A für 30.11.');
-    await page.locator('.per label', { hasText: '5. Std' }).click();
-    await page.locator('.per label', { hasText: '6. Std' }).click();
+    await page.locator('.per label', { hasText: '5. Std' }).evaluate((el) => el.click());
+    await page.locator('.per label', { hasText: '6. Std' }).evaluate((el) => el.click());
     await page.waitForTimeout(300);
     t = await text();
     ok(/Ausfall · 11:35–13:10/.test(t), 'Ausfall 5./6. Stunde erzeugt Fenster 11:35–13:10');
@@ -255,8 +255,8 @@ async function waitServer() {
     await page.waitForTimeout(300);
     await page.goto(URL + '#/plan?day=2026-12-02'); // Mi Woche A -> Joggen
     await page.waitForSelector('.per');
-    await page.locator('.per label', { hasText: '5. Std' }).click();
-    await page.locator('.per label', { hasText: '6. Std' }).click();
+    await page.locator('.per label', { hasText: '5. Std' }).evaluate((el) => el.click());
+    await page.locator('.per label', { hasText: '6. Std' }).evaluate((el) => el.click());
     await page.waitForTimeout(300);
     t = await text();
     ok(/Joggen passt hier rein/.test(t), 'Mi 5./6. Stunde Ausfall: Vorschlag Joggen');
@@ -468,7 +468,7 @@ async function waitServer() {
     await page.locator('[data-act="e-pages"]').click();
     t = await page.locator('#eve').innerText();
     ok(/Heute ist nichts gelaufen/.test(t), 'Abendcheck ohne Lernen verlangt Begründung');
-    await page.locator('[data-act="e-next"]').last().click({ force: true }).catch(() => {});
+    await page.locator('[data-act="e-next"]').last().evaluate((el) => el.click()); // direkt auslösen: ein erzwungener Klick träfe die untere Leiste
     ok(/Heute ist nichts gelaufen/.test(await page.locator('#eve').innerText()), 'Ohne Begründung kein Weiterkommen');
     await page.locator('[data-act="e-cat"][data-id="krank"]').click();
     await page.locator('#ex').fill('krank');
@@ -484,7 +484,7 @@ async function waitServer() {
     await page.locator('.modal').count().then(async (c) => { if (c) await dismissAlert(); });
     t = await text();
     ok(!/Du Versager/.test(t), 'Entschuldigter Tag löst keine Versager-Meldung aus');
-    ok(/Ausgleich für gestern/.test(t), 'Ausgleich am Folgetag steht im Plan (vor der Freizeit)');
+    ok(!/Ausgleich für gestern|Strafe für gestern/.test(t), 'Echter Grund: am Folgetag weder Ausgleich noch Strafe im Plan');
 
     // Mobile Breite: kein horizontales Scrollen
     for (const r of ['heute', 'lernen', 'plan', 'woche', 'settings', 'hausaufgaben', 'import', 'buecher', 'stundenplan']) {
@@ -622,6 +622,36 @@ async function waitServer() {
     await page.locator('#del-ok').click();
     await page.waitForTimeout(300);
     ok(!/Zimmer aufräumen/.test(await page.locator('#view').innerText()), 'Nachhol-Eintrag lässt sich löschen');
+    // ---- Obere Leiste, Zahlen am Reiter und große Erinnerung ----
+    await at('2026-12-04', '16:20', '#/heute');
+    await settle();
+    ok((await page.locator('#strip .sc').count()) === 3, 'Obere Leiste zeigt Sport, Lernen, Lesen');
+    ok(/\d/.test(await page.locator('.nav a[data-r="heute"] .nbadge').innerText().catch(() => '')), 'Reiter Heute zeigt die Zahl offener Punkte');
+    await page.evaluate(() => (location.hash = '#/plan'));
+    await settle();
+    ok((await page.locator('#strip .sc').count()) === 3, 'Obere Leiste steht auch im Plan');
+    // Lernen mit eigener Zeit 17:00 einplanen, dann Uhr auf 17:00 stellen: die große Erinnerung kommt
+    await page.evaluate(() => (location.hash = '#/heute'));
+    await settle();
+    await page.locator('.tl-item:has-text("Lernen") .edit-b').first().evaluate((el) => el.click()); // weit unten auf der Seite: direkt auslösen
+    await page.locator('#ed-s').fill('17:00');
+    await page.locator('#ed-ok').click();
+    await page.waitForTimeout(300);
+    await page.evaluate(() => localStorage.setItem('e2e.alarms', '1'));
+    await at('2026-12-04', '17:00', '#/heute');
+    await dismissAlert(); // Hinweis zu einem verpassten Tag würde die Erinnerung verdecken
+    await page.waitForTimeout(2500);
+    await page.evaluate(() => document.dispatchEvent(new Event('app-refresh')));
+    // der Alarm wird im 20-Sekunden-Takt geprüft: Takt direkt auslösen
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await page.waitForSelector('.alarm', { timeout: 30000 }).catch(() => {});
+    ok((await page.locator('.alarm').count()) === 1, 'Große Erinnerung erscheint, wenn der eingeplante Block dran ist');
+    if (await page.locator('.alarm').count()) {
+      await shot('alarm');
+      await page.locator('#al-go').click();
+      await page.waitForTimeout(300);
+      ok((await page.locator('.alarm').count()) === 0, 'Große Erinnerung schließt sich mit Los');
+    }
     ok(errors.length === 0, `Keine Konsolenfehler (${errors.length})`);
     errors.slice(0, 10).forEach((e) => console.log('   ', e));
     await browser.close();

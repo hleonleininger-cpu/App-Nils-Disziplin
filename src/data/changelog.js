@@ -1,6 +1,16 @@
 // Kurze Änderungsnotizen pro Version. Neueste zuerst. Wird unter Mehr > Was ist neu angezeigt.
 export const CHANGES = [
   {
+    version: '1.3',
+    date: '3.12.2026',
+    items: [
+      'Das Design ist deutlich größer und kräftiger: größere Schrift und Knöpfe, ein Hauptblock mit Farbverlauf und Fortschrittsbalken, dicke farbige Plan-Einträge, größere Reiter. Auf dem Mac liegt die Leiste links, die Inhaltsbreite ist größer.',
+      'Neu: Obere Leiste auf jeder Seite mit Training, Lernen und Lesen. Grün = erledigt, orange = läuft, rot und pulsierend = noch keine Zeit eingetragen, überfällig oder verpasst. Verpasstes steht zusätzlich als rotes Band, ein Tipp führt in den Plan.',
+      'Neu: Zahlen an den Reitern (offene Punkte bei Heute, Nachhol-Einträge bei Plan) und am App-Symbol auf dem Homescreen (wenn dein Gerät das erlaubt).',
+      'Neu: Große Erinnerung. Wenn ein eingeplanter Block dran ist, füllt sie den ganzen Bildschirm (mit Ton und Vibration, wenn eingeschaltet): Los, in 10 Minuten nochmal oder Ändern. Beim Training kommt sie 10 Minuten vor dem Hinweg, abends für den Abendcheck. Jede Erinnerung kommt einmal pro Tag, außer du schiebst sie.',
+    ],
+  },
+  {
     version: '1.2',
     date: '2.12.2026',
     items: [
@@ -8,6 +18,7 @@ export const CHANGES = [
       'Heimweg: Nach Schulschluss kommt ein Heimweg-Block (Standard 40 Minuten, einstellbar). 15:20 plus 40 ergibt 16:00 zu Hause, Dienstag 13:10 plus 40 ergibt 13:50.',
       'Hausaufgaben zählen zum Lernziel. Sie ersetzen den Themenblock ganz oder teilweise, der Tag wird dadurch nicht länger.',
       'Neu: Dein Tag. Beim Öffnen wählst du, was du heute machst: Training, Lernen und Lesen planst du mit deinen eigenen Zeiten. Beim Training trägst du Art (Handball, Gym, Boxen, MMA ...), Beginn, Dauer und Hin- und Rückweg ein, die App plant Hinweg, Training und Rückweg als Fenster und alles andere drumherum. Bei Lernen und Lesen kannst du optional auch Beginn und Dauer festlegen. Dann gibst du selbst das Go. Ohne Zeit plant die App. Bei Lernen sagst du Schule (Fach und Aufgabe) oder nächstes Thema, bei Lesen Buch und aktuelle Seite. Leere Felder zeigen „Wähle aus“, auf Heute und im Plan. Die früheren automatischen Trainingszeiten (Gym ab 19:00, Handball fest mit 20 Minuten Weg) sind aus, einschaltbar unter Mehr. Der Abendcheck fragt, wie viele Seiten du gelesen hast, und das Buch rückt entsprechend vor.',
+      'Begründungen: Echte Gründe (krank, Termin, Familie, Notfall) bringen keine Strafe und keinen Ausgleich mehr, die Serie bleibt. „Zu faul“, „vergessen“, „kein Bock“ und Zeitvertreib (Zocken, YouTube, Netflix ...) werden abgelehnt und bestraft: Der Tag zählt als ausgefallen, die Serie reißt, und am nächsten Tag steht im Plan eine Strafe mit 30 Minuten Extra-Lernen (nicht änderbar, keine Punkte). Das Abarbeiten zählt als Lernzeit.',
       'Der Plan steht im Vordergrund: Auf Heute folgt direkt unter dem Hauptblock „Dein Plan heute“ (größer, mit Rahmen), schon Erledigtes ist eingeklappt, sodass das, was jetzt und gleich dran ist, oben steht. Wasser, Gute Taten, Freizeit und Co. stehen darunter unter „Weiteres für heute“ und lassen sich zuklappen. Plan ist jetzt der zweite Reiter. Auf der Plan-Seite steht der Tag zuerst, „Dein Tag“ nur oben, wenn noch etwas fehlt.',
       'Der Plan ist von dir veränderbar. Bei jedem Block (Lernen, Lesen, Training, Hausaufgaben ...) gibt es einen Stift: Name, Beginn und Dauer ändern, auf später verschieben oder für heute streichen. Mit „+ Eigener Punkt“ legst du eigene Punkte an (Zimmer aufräumen, Friseur ...).',
       'Neu: Nachholen. Eine eigene Seite (im Plan und auf Heute verlinkt) mit allem, was liegen geblieben ist oder was du auf später verschoben hast. Du kannst Einträge bearbeiten, löschen, neu anlegen, ihnen einen Tag und eine Uhrzeit geben oder sie heute einplanen. Einträge mit Tag erscheinen nur an diesem Tag.',

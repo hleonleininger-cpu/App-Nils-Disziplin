@@ -30,6 +30,8 @@ import { reportError, installGlobalHandlers } from '../lib/errlog.js';
 import { backupReminder } from './backup.js';
 import { showSimCleanup } from './settings.js';
 import { shouldAsk, openDaySetup } from './tag.js';
+import { checkAlarms } from './alarm.js';
+import { dayChecklist, openCount } from '../engine/checklist.js';
 
 const SCREENS = Object.fromEntries([heute, bock, lernen, session, plan, abend, woche, settings, stundenplan, buecher, importScreen, hausaufgaben, nachholen].map((s) => [s.route, s]));
 const TABS = [
@@ -54,6 +56,48 @@ function paintNav() {
   const r = routeName();
   const on = TAB_OF[r] || r;
   document.querySelector('.nav')?.querySelectorAll('a').forEach((a) => a.classList.toggle('on', a.dataset.r === on));
+  paintStrip();
+}
+
+// Die Leiste oben und die Zahlen an den Reitern: damit nichts untergeht
+const STATE_TXT = { done: 'erledigt', running: 'läuft', missed: 'verpasst', late: 'spät!', open: 'offen', unplanned: 'Zeit eintragen' };
+function paintStrip() {
+  const strip = document.getElementById('strip');
+  if (!strip) return;
+  const r = routeName();
+  const today = todayStr();
+  const plan = A.planFor(today);
+  const stats = A.statsFor(today);
+  const list = dayChecklist(plan, stats.goals, nowMin());
+  const hide = ['session', 'abend'].includes(r);
+  strip.hidden = hide || store.getMeta().onboarded !== true;
+  strip.innerHTML = `<div class="strip-in">${list.items.map((i) => `<button class="sc st-${i.state}" data-act="${i.state === 'unplanned' ? 't-pick' : 'h-strip'}" data-k="${i.id}" data-d="${today}" aria-label="${esc(i.label)}: ${STATE_TXT[i.state]}">
+      <span class="sc-ic">${i.state === 'done' ? icon('check', 22) : icon(i.id === 'sport' ? 'dumbbell' : 'book', 22)}</span>
+      <span class="sc-t"><b>${esc(i.short)}</b><small>${i.state === 'open' && i.time != null ? fmt(i.time) : STATE_TXT[i.state]}</small></span></button>`).join('')}</div>
+    ${list.missed.length ? `<div class="strip-miss" data-act="h-strip-miss">${icon('warn', 18)} <b>Verpasst:</b> ${esc(list.missed.slice(0, 2).map((b) => b.title.replace(/^Lernen: /, '')).join(', '))}${list.missed.length > 2 ? ` und ${list.missed.length - 2} mehr` : ''} <u>Ansehen</u></div>` : ''}`;
+  // Zahlen an den Reitern und am App-Symbol
+  const open = openCount(list);
+  const carry = A.carryList().length;
+  const badge = (route, n) => {
+    const a = document.querySelector(`.nav a[data-r="${route}"]`);
+    if (!a) return;
+    let b = a.querySelector('.nbadge');
+    if (!n) return void b?.remove();
+    if (!b) {
+      b = document.createElement('span');
+      b.className = 'nbadge';
+      a.appendChild(b);
+    }
+    b.textContent = n > 9 ? '9+' : String(n);
+  };
+  badge('heute', open);
+  badge('plan', carry);
+  try {
+    if (open > 0) navigator.setAppBadge?.(open);
+    else navigator.clearAppBadge?.();
+  } catch {
+    // Badge nicht verfügbar (nur Homescreen-App auf iPhone und Chrome)
+  }
 }
 
 function render(keepScroll = false) {
@@ -72,7 +116,7 @@ function render(keepScroll = false) {
 
 function shell() {
   const app = document.getElementById('app');
-  app.innerHTML = `<div id="sim" class="sim" hidden></div>${installBanner()}<div id="view"></div>
+  app.innerHTML = `<div id="sim" class="sim" hidden></div>${installBanner()}<div id="strip" class="strip" hidden></div><div id="view"></div>
   <nav class="nav">${TABS.map(([r, ic, l]) => `<a href="#/${r}" data-r="${r}">${icon(ic, 22)}<span>${l}</span></a>`).join('')}</nav>`;
   view = document.getElementById('view');
 }
@@ -108,6 +152,7 @@ function showAlerts() {
     const when = al.date === addDays(todayStr(), -1) ? 'Gestern' : niceDate(al.date);
     modal(`<div class="alert-miss big-msg"><div class="big-ic" style="color:#ff9b99">${icon('warn', 30)}</div><h2>${hard ? `${name ? `${esc(name)}. ` : ''}${when} ist komplett ausgefallen. Du Versager.` : `${name ? `${esc(name)}, ` : ''}${name ? when.charAt(0).toLowerCase() + when.slice(1) : when} ist komplett ausgefallen.`}</h2>
       <p>${al.prev ? `Deine Kette von <b>${al.prev}</b> ${al.prev === 1 ? 'Tag' : 'Tagen'} ist gerissen.` : 'Die Kette ist weg.'}</p>
+      ${store.getMeta().comps?.[todayStr()]?.punish ? `<p style="margin-top:8px;color:#ff9b99"><b>Strafe: Heute kommen ${store.getMeta().comps[todayStr()].freeMinus} Minuten Extra-Lernen dazu.</b> Du findest sie im Plan.</p>` : ''}
       <p class="muted" style="margin-top:8px">${hard ? 'Das war es. Aber das hier ist nicht das Ende:' : ''} Mach heute <b>drei Mini-Lektionen</b> ${al.prev ? `und deine Streak steht wieder bei <b>${restore}</b>.` : 'und du bist wieder drin.'}</p>
       <p style="margin-top:8px"><b>Nächster Schritt: Mini-Lektion 1 von 3. Jetzt.</b></p></div>
       <div class="btns"><a class="btn primary big" href="#/session?mini=1" data-close>Mini-Lektion starten</a></div>`, {
@@ -157,6 +202,8 @@ function tick20s() {
   lastDate = t;
   N.tickReminders();
   if (current?.live) render(true);
+  else paintStrip();
+  checkAlarms();
 }
 
 export async function start() {
@@ -212,6 +259,7 @@ export async function start() {
     setTimeout(() => {
       if (A.simLeftovers()) toast('In deinen echten Daten stecken Reste einer früheren Simulation.', { kind: 'warn', title: 'Simulationsreste', ms: 12000, actions: [{ label: 'Ansehen', run: () => showSimCleanup() }] });
       if (!document.getElementById('ds-ok')) backupReminder(); // nicht gleichzeitig mit dem Auswahl-Dialog
+      checkAlarms(); // gleich beim Öffnen prüfen, nicht erst nach 20 Sekunden
     }, 1200);
   }
 

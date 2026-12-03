@@ -387,3 +387,141 @@ details.more > summary small { color: var(--muted); font-weight: 600; }
 details.more > summary::before { content: '▸'; margin-right: 6px; }
 details.more[open] > summary::before { content: '▾'; }
 .tl-fold { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--muted); font-weight: 700; font-size: 13px; padding: 8px 2px; cursor: pointer; }
+
+/* ===================== Upgrade 2.0: größer, auffälliger, nichts vergessen ===================== */
+:root { --r: 20px; --accent-2: #ffb020; }
+body { font-size: 17px; line-height: 1.35; }
+:root[data-theme='dark'], :root:not([data-theme]) { --glow: rgba(255, 107, 44, 0.16); }
+:root[data-theme='light'] { --glow: rgba(232, 89, 12, 0.13); }
+body { background: radial-gradient(1100px 520px at 50% -160px, var(--glow), transparent 72%), var(--bg); background-attachment: fixed; }
+h1 { font-size: 32px; letter-spacing: -0.8px; }
+h2 { font-size: 20px; }
+h3 { font-size: 18px; }
+.cap { font-size: 13px; }
+.muted, small { font-size: 14px; }
+#app { max-width: 640px; padding-left: 18px; padding-right: 18px; padding-bottom: calc(112px + var(--safe-b)); }
+
+/* Karten und Knöpfe */
+.card { padding: 20px 18px; border-radius: var(--r); border-width: 1.5px; margin-top: 16px; }
+.card.tight { padding: 16px 16px; }
+.btn { min-height: 52px; font-size: 17px; border-radius: 16px; padding: 14px 18px; border-width: 1.5px; }
+.btn.sm { min-height: 42px; font-size: 15px; padding: 10px 14px; border-radius: 13px; }
+.btn.big { min-height: 66px; font-size: 21px; padding: 20px; border-radius: 18px; font-weight: 800; letter-spacing: -0.2px; }
+.btn.primary, .hero .actions .btn.big { box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 38%, transparent); }
+input[type='text'], input[type='email'], input[type='password'], input[type='time'], input[type='number'], input[type='date'], textarea, select { font-size: 18px; padding: 14px 15px; border-radius: 14px; border-width: 1.5px; }
+label.f { font-size: 14px; margin-top: 16px; }
+.chip { font-size: 13px; padding: 5px 11px; }
+.bar { height: 10px; }
+.sec-title h2 { font-size: 14px; }
+
+/* Kopf */
+.top .date { font-size: 14px; }
+.motto { font-size: 16px; }
+.pts b { font-size: 24px; }
+.lvl { font-size: 13px; }
+
+/* Hauptblock: das, was JETZT dran ist */
+.hero { margin-top: 18px; border-radius: 26px; padding: 26px 22px 22px 28px; border: 2px solid color-mix(in srgb, var(--c) 55%, var(--line));
+  background: linear-gradient(140deg, color-mix(in srgb, var(--c) 26%, var(--s1)) 0%, var(--s1) 62%); box-shadow: 0 14px 44px color-mix(in srgb, var(--c) 28%, transparent); }
+.hero::before { width: 10px; }
+.hero .lab { font-size: 15px; letter-spacing: 1.6px; }
+.hero .time { font-size: 20px; margin-top: 16px; color: var(--sub); font-weight: 800; }
+.hero h2 { font-size: clamp(40px, 11vw, 54px); line-height: 1.02; margin-top: 8px; letter-spacing: -1.4px; overflow-wrap: anywhere; }
+.hero .sub { font-size: 19px; margin-top: 12px; }
+.hero .timer { font-size: 72px; letter-spacing: -2px; margin-top: 14px; }
+.hero .actions { margin-top: 22px; gap: 12px; }
+.hero .hbar { height: 12px; border-radius: 99px; background: color-mix(in srgb, var(--c) 18%, var(--s3)); margin-top: 16px; overflow: hidden; }
+.hero .hbar > i { display: block; height: 100%; background: var(--c); border-radius: 99px; }
+.next { padding: 16px 18px; border-radius: 18px; }
+.next b { font-size: 18px; }
+
+/* Zahlen */
+.stats { gap: 12px; margin-top: 16px; }
+.stat { min-height: 124px; padding: 16px 12px; border-radius: var(--r); border-width: 1.5px; }
+.stat .big { font-size: 40px; }
+.stat .lab2 { font-size: 14px; }
+.goal { font-size: 15px; padding: 14px 12px; border-radius: 16px; }
+.goal .bar { height: 7px; }
+
+/* Plan */
+.tl { gap: 8px; }
+.tl-item { padding: 15px 14px; border-radius: 16px; border-left-width: 7px; gap: 14px; }
+.tl-item .t { width: 58px; font-size: 17px; font-weight: 800; color: var(--text); }
+.tl-item .n { font-size: 17px; }
+.tl-item .n small { font-size: 14px; margin-top: 2px; }
+.tl-item.now { outline-width: 2.5px; background: color-mix(in srgb, var(--c) 16%, var(--s3)); box-shadow: 0 6px 22px color-mix(in srgb, var(--c) 26%, transparent); }
+.tl-item .st { width: 28px; }
+.tl-item.done { opacity: 0.55; }
+.planbox { border-width: 2.5px; }
+.planbox h2 { font-size: 24px; }
+.planbox .tl-item .n b { font-size: 19px; }
+.dtab { padding: 14px 4px; font-size: 17px; border-radius: 14px; }
+.dtab small { font-size: 14px; }
+.slot { padding: 16px 0; }
+.slot .sl-ic { width: 48px; height: 48px; border-radius: 14px; }
+.slot b { font-size: 18px; }
+.slot small { font-size: 13px; }
+.slot .sl-go { font-size: 15px; }
+.slot.empty { padding: 16px; border-width: 2.5px; border-radius: 18px; }
+
+/* Obere Leiste: immer sichtbar, die drei Kernpunkte */
+.strip { position: sticky; top: 0; z-index: 15; margin: 0 -18px; padding: calc(8px + var(--safe-t)) 14px 8px; background: var(--nav-bg); backdrop-filter: blur(16px); border-bottom: 1.5px solid var(--line); }
+.strip[hidden] { display: none; }
+.strip-in { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sc { display: flex; align-items: center; gap: 9px; padding: 10px 10px; border-radius: 16px; border: 2px solid var(--line); background: var(--s1); text-align: left; cursor: pointer; color: var(--text); min-width: 0; }
+.sc .sc-ic { width: 38px; height: 38px; border-radius: 12px; flex: none; display: inline-flex; align-items: center; justify-content: center; background: var(--s2); color: var(--muted); }
+.sc .sc-t { min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.sc .sc-t b { font-size: 16px; font-weight: 800; }
+.sc .sc-t small { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc.st-done { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--s1)); }
+.sc.st-done .sc-ic { background: var(--good); color: #fff; }
+.sc.st-done .sc-t small { color: var(--good); }
+.sc.st-running { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--s1)); }
+.sc.st-running .sc-ic { background: var(--accent); color: var(--accent-ink); }
+.sc.st-open .sc-t small { color: var(--text); }
+.sc.st-unplanned, .sc.st-late, .sc.st-missed { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 13%, var(--s1)); animation: pulse 2s ease-in-out infinite; }
+.sc.st-unplanned .sc-ic, .sc.st-late .sc-ic, .sc.st-missed .sc-ic { background: var(--bad); color: #fff; }
+.sc.st-unplanned .sc-t small, .sc.st-late .sc-t small, .sc.st-missed .sc-t small { color: var(--bad); }
+.strip-miss { margin-top: 8px; padding: 10px 14px; border-radius: 14px; background: var(--bad); color: #fff; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; cursor: pointer; }
+.strip-miss u { margin-left: auto; font-weight: 800; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bad) 45%, transparent); } 50% { box-shadow: 0 0 0 7px transparent; } }
+@media (prefers-reduced-motion: reduce) { .sc { animation: none !important; } }
+
+/* Untere Leiste größer, mit Zahlen */
+.nav { padding: 8px 10px calc(8px + var(--safe-b)); border-top-width: 1.5px; }
+.nav a { position: relative; font-size: 13px; padding: 9px 4px 7px; gap: 4px; border-radius: 14px; }
+.nav a .ic { width: 28px; height: 28px; }
+.nav a.on { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.nbadge { position: absolute; top: 1px; left: calc(50% + 8px); min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: var(--bad); color: #fff; font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--bg); }
+@media (min-width: 900px) {
+  #app { max-width: 720px; margin-left: calc(50% - 300px); }
+  .strip { margin: 0 -18px; }
+  .nav { width: 104px; }
+}
+
+/* Große Erinnerung, füllt den Bildschirm */
+.alarm { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; text-align: center; padding: calc(24px + var(--safe-t)) 22px calc(24px + var(--safe-b));
+  background: radial-gradient(900px 600px at 50% 30%, color-mix(in srgb, var(--c) 55%, #000), #05060a 80%); color: #fff; animation: alarmin 0.25s ease-out both; }
+@keyframes alarmin { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+.alarm-in { width: 100%; max-width: 520px; }
+.alarm .al-ic { width: 112px; height: 112px; border-radius: 34px; margin: 0 auto 18px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.16); animation: ring 1.4s ease-in-out infinite; }
+@keyframes ring { 0%, 100% { transform: rotate(0); } 12% { transform: rotate(-9deg); } 24% { transform: rotate(9deg); } 36% { transform: rotate(-6deg); } 48% { transform: rotate(0); } }
+.alarm .al-cap { font-size: 16px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; }
+.alarm h1 { font-size: clamp(40px, 12vw, 60px); line-height: 1.04; margin-top: 10px; letter-spacing: -1.5px; overflow-wrap: anywhere; }
+.alarm p { font-size: 20px; margin-top: 14px; opacity: 0.92; }
+.alarm .al-go { margin-top: 30px; background: #fff; color: #111; border: 0; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
+.alarm .two { display: flex; gap: 10px; margin-top: 12px; }
+.alarm .two .btn { flex: 1; background: rgba(255, 255, 255, 0.14); color: #fff; border-color: rgba(255, 255, 255, 0.4); }
+@media (prefers-reduced-motion: reduce) { .alarm, .alarm .al-ic { animation: none; } }
+
+/* Dialoge und Meldungen größer */
+.modal { border-radius: 26px; padding: 24px 20px; }
+.modal h2 { font-size: 26px; }
+.toast { font-size: 17px; padding: 16px 18px; border-radius: 16px; }
+.opt { padding: 18px 17px; font-size: 18px; border-radius: 16px; }
+.pill { padding: 12px 16px; font-size: 16px; border-radius: 14px; }
+.chip.btn-chip, .btn-chip { font-size: 16px; padding: 10px 14px; }
+.late-row .warn { font-size: 15px; }
+.planbox h2 { font-size: 22px; white-space: nowrap; }
+.planbox .row.sp .btn { white-space: nowrap; flex: none; }
+@media (max-width: 420px) { .planbox .row.sp .btn.sm { padding: 10px 11px; } }

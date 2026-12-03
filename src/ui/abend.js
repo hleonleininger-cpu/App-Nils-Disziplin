@@ -75,11 +75,11 @@ function show() {
     const recent = disc.acceptedExcusesInWeek(days, date);
     const ex = D.excuse;
     root.innerHTML = `${progress()}<div class="card" style="border-color:#ff4d6d"><h2>Heute ist nichts gelaufen</h2>
-      <p style="margin-top:8px">Du hast heute keine ${disc.STREAK_MIN} Minuten gelernt. Kein Tag darf ohne Grund ausfallen. Entweder du lernst jetzt ${disc.STREAK_MIN} Minuten, oder du gibst jetzt eine ehrliche Begründung ab. Ohne beides ist der Tag verloren und die Streak reißt.</p>
+      <p style="margin-top:8px">Du hast heute keine ${disc.STREAK_MIN} Minuten gelernt. Kein Tag darf ohne Grund ausfallen. Entweder du lernst jetzt ${disc.STREAK_MIN} Minuten, oder du gibst jetzt eine ehrliche Begründung ab. Ohne beides ist der Tag verloren, die Serie reißt und morgen kommen ${disc.PUNISH_MIN} Minuten Extra-Lernen dazu (Strafe).</p>
       <div class="btns"><a class="btn primary" href="#/session?mini=1">Jetzt 5 Minuten lernen</a></div></div>
       <div class="card"><b>Oder: Begründung</b><div class="pill-row" style="margin:10px 0">${disc.EXCUSE_CATS.map((c) => `<span class="pill ${E.cat === c.id ? 'on' : ''}" data-act="e-cat" data-id="${c.id}">${c.label}</span>`).join('')}</div>
       <textarea id="ex" placeholder="Was ist passiert? Konkret und ehrlich.">${esc(ex?.text || '')}</textarea>
-      <small>Akzeptierte Begründungen diese Woche: ${recent} von ${S.maxExcuses}. Bei Annahme: morgen 15 Minuten Ausgleich (kommt vor die Freizeit) und eine Seite mehr lesen.</small>
+      <small>Akzeptierte Begründungen diese Woche: ${recent} von ${S.maxExcuses}. Bei einem echten Grund (krank, Termin, Familie, Notfall) bleibt deine Serie, es gibt keine Strafe. "Zu faul", "vergessen" oder Zeitvertreib zählt nicht und wird bestraft.</small>
       <div id="exres">${ex ? (ex.accepted ? '<p class="ok">Angenommen.</p>' : `<p class="err">${esc(ex.msg)}</p>`) : ''}</div>
       <div class="btns"><button class="btn primary" data-act="e-excuse">Begründung abgeben</button></div></div>
       <div class="btns"><button class="btn ghost ${ex?.accepted ? '' : 'off'}" data-act="e-next">Weiter</button></div>`;
@@ -143,7 +143,7 @@ ACT['e-excuse'] = () => {
   show();
   const ta = document.getElementById('ex');
   if (ta) ta.value = text;
-  if (v.ok) toast('Begründung angenommen. Ausgleich morgen: 15 Minuten extra und eine Seite mehr lesen.', { kind: 'warn', ms: 5000 });
+  if (v.ok) toast('Begründung angenommen. Deine Serie bleibt, keine Strafe.', { kind: 'good', ms: 5000 });
 };
 ACT['e-finish'] = () => {
   E.words = document.getElementById('wo')?.value || '';
