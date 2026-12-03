@@ -633,18 +633,10 @@ async function waitServer() {
     // Lernen mit eigener Zeit 17:00 einplanen, dann Uhr auf 17:00 stellen: die große Erinnerung kommt
     await page.evaluate(() => (location.hash = '#/heute'));
     await settle();
-    if (await page.locator('.slot[data-k="learn"]').count()) {
-      await page.locator('.slots .slot[data-k="learn"]').first().click();
-      await page.locator('.ls').first().click();
-      await page.locator('#lt-t').fill('17:00');
-      await page.locator('#ls-ok').click();
-      await page.waitForTimeout(300);
-    } else {
-      await page.locator('.tl-item:has-text("Lernen") .edit-b').first().click();
-      await page.locator('#ed-s').fill('17:00');
-      await page.locator('#ed-ok').click();
-      await page.waitForTimeout(300);
-    }
+    await page.locator('.tl-item:has-text("Lernen") .edit-b').first().click();
+    await page.locator('#ed-s').fill('17:00');
+    await page.locator('#ed-ok').click();
+    await page.waitForTimeout(300);
     await at('2026-12-04', '17:00', '#/heute');
     await page.waitForTimeout(1500);
     await page.evaluate(() => document.dispatchEvent(new Event('app-refresh')));
