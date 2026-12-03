@@ -1,6 +1,16 @@
 // Kurze Änderungsnotizen pro Version. Neueste zuerst. Wird unter Mehr > Was ist neu angezeigt.
 export const CHANGES = [
   {
+    version: '1.3',
+    date: '3.12.2026',
+    items: [
+      'Das Design ist deutlich größer und kräftiger: größere Schrift und Knöpfe, ein Hauptblock mit Farbverlauf und Fortschrittsbalken, dicke farbige Plan-Einträge, größere Reiter. Auf dem Mac liegt die Leiste links, die Inhaltsbreite ist größer.',
+      'Neu: Obere Leiste auf jeder Seite mit Training, Lernen und Lesen. Grün = erledigt, orange = läuft, rot und pulsierend = noch keine Zeit eingetragen, überfällig oder verpasst. Verpasstes steht zusätzlich als rotes Band, ein Tipp führt in den Plan.',
+      'Neu: Zahlen an den Reitern (offene Punkte bei Heute, Nachhol-Einträge bei Plan) und am App-Symbol auf dem Homescreen (wenn dein Gerät das erlaubt).',
+      'Neu: Große Erinnerung. Wenn ein eingeplanter Block dran ist, füllt sie den ganzen Bildschirm (mit Ton und Vibration, wenn eingeschaltet): Los, in 10 Minuten nochmal oder Ändern. Beim Training kommt sie 10 Minuten vor dem Hinweg, abends für den Abendcheck. Jede Erinnerung kommt einmal pro Tag, außer du schiebst sie.',
+    ],
+  },
+  {
     version: '1.2',
     date: '2.12.2026',
     items: [

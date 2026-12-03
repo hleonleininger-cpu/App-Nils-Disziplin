@@ -136,6 +136,7 @@ function heroHtml(plan, today, S) {
     ${timeLine ? `<div class="time">${timeLine}</div>` : ''}
     <h2>${esc(title)}</h2>
     ${sub ? `<div class="sub">${esc(sub)}</div>` : ''}${extra}
+${b.dur > 0 && b.start <= now && now < b.end && !['bock', 'evening', 'morning'].includes(b.kind) ? `<div class="hbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(((now - b.start) / b.dur) * 100)}"><i style="width:${Math.min(100, Math.max(2, ((now - b.start) / b.dur) * 100))}%"></i></div>` : ''}
     <div class="actions">${actions}</div></div>`;
 }
 
@@ -253,6 +254,8 @@ ACT['h-free'] = () => {
   else toast(r.msg, { kind: 'hard', ms: 6500 });
 };
 ACT['h-lunch'] = () => A.completeLunch();
+ACT['h-strip'] = () => go('#/heute');
+ACT['h-strip-miss'] = () => go('#/plan');
 ACT['h-fold'] = () => {
   foldOpen = !foldOpen;
   document.dispatchEvent(new Event('app-refresh'));
