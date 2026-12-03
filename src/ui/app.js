@@ -2,7 +2,7 @@ import * as store from '../core/store.js';
 import * as A from '../core/actions.js';
 import * as sync from '../core/sync.js';
 import * as N from '../core/notify.js';
-import { todayStr, nowTs, isSimulated, nowMin } from '../lib/clock.js';
+import { todayStr, nowTs, isSimulated, nowMin, takeSimExpiredNotice } from '../lib/clock.js';
 import { weekdayIdx, fmt, addDays, niceDate } from '../lib/dates.js';
 import { DAY_COLORS } from '../data/texts.js';
 import { setSoundEnabled } from '../lib/sound.js';
@@ -28,6 +28,7 @@ import nachholen from './nachholen.js';
 import './aendern.js';
 import { reportError, installGlobalHandlers } from '../lib/errlog.js';
 import { backupReminder } from './backup.js';
+import { ensureDailySnapshot } from '../core/snapshots.js';
 import { showSimCleanup } from './settings.js';
 import { shouldAsk, openDaySetup } from './tag.js';
 import { checkAlarms } from './alarm.js';
@@ -200,6 +201,7 @@ function tick20s() {
     setTimeout(showAlerts, 400);
   }
   lastDate = t;
+  ensureDailySnapshot();
   N.tickReminders();
   if (current?.live) render(true);
   else paintStrip();
@@ -260,6 +262,8 @@ export async function start() {
       if (A.simLeftovers()) toast('In deinen echten Daten stecken Reste einer früheren Simulation.', { kind: 'warn', title: 'Simulationsreste', ms: 12000, actions: [{ label: 'Ansehen', run: () => showSimCleanup() }] });
       if (!document.getElementById('ds-ok')) backupReminder(); // nicht gleichzeitig mit dem Auswahl-Dialog
       checkAlarms(); // gleich beim Öffnen prüfen, nicht erst nach 20 Sekunden
+      ensureDailySnapshot();
+      if (takeSimExpiredNotice()) toast('Die Test-Uhr war noch an und ist jetzt aus. Deine echten Daten wurden nicht verändert.', { kind: 'warn', title: 'Test-Uhr beendet', ms: 10000 });
     }, 1200);
   }
 

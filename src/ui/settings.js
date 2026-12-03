@@ -14,6 +14,8 @@ import { authHtml } from './auth.js';
 import { icon } from './icons.js';
 import { getTheme, setTheme, THEMES } from '../lib/theme.js';
 import { saveBackup, backupAgeDays } from './backup.js';
+import { listSnapshots, restoreSnapshot, snapshotBeforeAction, lastSnapshotAt, BEFORE_ID } from '../core/snapshots.js';
+import { reportError } from '../lib/errlog.js';
 import { errorLog, errorLogText, clearErrorLog } from '../lib/errlog.js';
 import { VERSION, CHANGES } from '../data/changelog.js';
 
@@ -34,6 +36,9 @@ function toolsVisible() {
 export default {
   route: 'settings',
   live: false,
+  mount(view) {
+    fillSnaps(view.querySelector('#snaps'));
+  },
   render() {
     const S = store.getSettings();
     const meta = store.getMeta();
@@ -88,6 +93,9 @@ export default {
       <div class="btns"><button class="btn" data-act="s-export">Sicherung speichern</button><button class="btn" data-act="s-import">Sicherung laden</button></div>
       ${A.simLeftovers() ? '<p class="warn">Es gibt Reste einer früheren Simulation in deinen echten Daten.</p><div class="btns"><button class="btn" data-act="s-simclean">Simulationsreste ansehen</button></div>' : ''}
       <div class="btns"><button class="btn" data-act="s-demo">Testdaten laden</button><button class="btn danger" data-act="s-fresh">Sauber neu starten</button></div></div>
+    <div class="card"><h2>Automatische Sicherung</h2>
+      <p class="muted" style="margin-top:4px">Jeden Tag wird dein Stand auf diesem Gerät gesichert, die letzten 7 Tage bleiben. Vor jeder Wiederherstellung wird der aktuelle Stand extra abgelegt.</p>
+      <div id="snaps"><p class="muted">Lädt ...</p></div></div>
     <div class="card"><h2>Fehlerprotokoll</h2><p class="muted">${errorLog().length ? `${errorLog().length} Einträge auf diesem Gerät.` : 'Keine Fehler auf diesem Gerät.'}</p>
       ${errorLog().length ? '<div class="btns"><button class="btn" data-act="s-errlog">Ansehen und kopieren</button><button class="btn" data-act="s-errclear">Leeren</button></div>' : ''}</div>
     ${toolsVisible() ? `<div class="card"><h2>Test-Werkzeuge</h2>
@@ -273,7 +281,10 @@ ACT['s-import'] = () => {
   f.accept = 'application/json';
   f.onchange = async () => {
     try {
-      store.importAll(JSON.parse(await f.files[0].text()));
+      const obj = JSON.parse(await f.files[0].text());
+      if (!obj || obj.app !== 'nils-disziplin' || !obj.data) throw new Error('Keine gültige Sicherung.');
+      await snapshotBeforeAction('Stand vor dem Laden einer Sicherung');
+      store.importAll(obj);
       toast('Sicherung geladen.', { kind: 'good' });
     } catch (e) {
       toast(e.message, { kind: 'hard' });
@@ -283,12 +294,14 @@ ACT['s-import'] = () => {
 };
 ACT['s-demo'] = () => {
   if (!confirm(sync.isLoggedIn() ? 'ACHTUNG: Du bist angemeldet. Testdaten ersetzen ALLE deine Daten, auch in der Cloud, auf allen Geräten. Wirklich?' : 'Testdaten laden? Alle bisherigen Daten werden ersetzt.')) return;
+  snapshotBeforeAction('Stand vor den Testdaten');
   A.loadDemoData();
   toast('Testdaten geladen: 14 Tage Verlauf, zwei Bücher.', { kind: 'good' });
   location.hash = '#/heute';
 };
 ACT['s-fresh'] = () => {
   if (!confirm(sync.isLoggedIn() ? 'ACHTUNG: Du bist angemeldet. Das löscht alle Tage, Streak, Punkte und Bücher auch in der Cloud, auf allen Geräten. Einstellungen und Stundenplan bleiben. Wirklich?' : 'Wirklich alles löschen und sauber neu starten? (Einstellungen und Stundenplan bleiben)')) return;
+  snapshotBeforeAction('Stand vor „Sauber neu starten“');
   A.startFresh();
   location.hash = '#/heute';
 };
@@ -303,4 +316,37 @@ ACT['s-sim'] = () => {
 ACT['s-simreset'] = () => {
   resetClock();
   location.reload();
+};
+
+// ---------- Automatische Sicherung: Liste und Wiederherstellen ----------
+const fmtAt = (at) => new Date(at).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+async function fillSnaps(el) {
+  if (!el) return;
+  if (store.inSandbox()) {
+    el.innerHTML = '<p class="warn">Testmodus: Hier gibt es keine Sicherungen. Sie gehören zu deinen echten Daten.</p>';
+    return;
+  }
+  try {
+    const list = await listSnapshots();
+    const last = lastSnapshotAt();
+    el.innerHTML = `${last ? `<p>Letzte Sicherung: <b>${fmtAt(last)}</b></p>` : '<p class="warn"><b>Es gibt noch keine automatische Sicherung.</b></p>'}
+      ${list.map((r) => `<div class="list-item"><div class="grow"><b>${r.id === BEFORE_ID ? 'Stand vor der letzten Aktion' : esc(r.id)}</b><br><small>${fmtAt(r.at)} · ${r.days} Tage, ${r.keys} Einträge${r.id === BEFORE_ID ? ' · ' + esc(r.label || '') : ''}</small></div><button class="btn sm" data-act="s-restore" data-id="${esc(r.id)}">Wiederherstellen</button></div>`).join('')}`;
+  } catch (e) {
+    reportError('Sicherungen konnten nicht gelesen werden', e);
+    el.innerHTML = '<p class="warn"><b>Die automatische Sicherung ist auf diesem Gerät nicht verfügbar.</b> Speichere deine Sicherung bis dahin von Hand.</p>';
+  }
+}
+ACT['s-restore'] = async (el) => {
+  const id = el.dataset.id;
+  const msg = `Stand „${id === BEFORE_ID ? 'vor der letzten Aktion' : id}“ wiederherstellen?\n\nDeine Daten werden auf diesen Stand zurückgesetzt, alles, was danach dazukam, verschwindet${sync.isLoggedIn() ? ', auch in der Cloud und auf deinen anderen Geräten' : ''}.\n\nDer jetzige Stand wird vorher gesichert, du kannst also zurück.`;
+  if (!confirm(msg)) return;
+  try {
+    await restoreSnapshot(id);
+    toast('Stand wiederhergestellt. Der vorherige Stand liegt unter „Stand vor der letzten Aktion“.', { kind: 'good', ms: 7000 });
+    document.dispatchEvent(new Event('app-refresh'));
+    await fillSnaps(document.getElementById('snaps'));
+  } catch (e) {
+    reportError('Wiederherstellen fehlgeschlagen', e, { visible: true });
+    toast(e.message || 'Wiederherstellen fehlgeschlagen.', { kind: 'hard' });
+  }
 };
