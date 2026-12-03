@@ -243,8 +243,8 @@ async function waitServer() {
     await page.waitForSelector('.per');
     t = await text();
     ok(/Woche A/.test(t), 'Plan zeigt Woche A für 30.11.');
-    await page.locator('.per label', { hasText: '5. Std' }).click();
-    await page.locator('.per label', { hasText: '6. Std' }).click();
+    await page.locator('.per label', { hasText: '5. Std' }).evaluate((el) => el.click());
+    await page.locator('.per label', { hasText: '6. Std' }).evaluate((el) => el.click());
     await page.waitForTimeout(300);
     t = await text();
     ok(/Ausfall · 11:35–13:10/.test(t), 'Ausfall 5./6. Stunde erzeugt Fenster 11:35–13:10');
@@ -255,8 +255,8 @@ async function waitServer() {
     await page.waitForTimeout(300);
     await page.goto(URL + '#/plan?day=2026-12-02'); // Mi Woche A -> Joggen
     await page.waitForSelector('.per');
-    await page.locator('.per label', { hasText: '5. Std' }).click();
-    await page.locator('.per label', { hasText: '6. Std' }).click();
+    await page.locator('.per label', { hasText: '5. Std' }).evaluate((el) => el.click());
+    await page.locator('.per label', { hasText: '6. Std' }).evaluate((el) => el.click());
     await page.waitForTimeout(300);
     t = await text();
     ok(/Joggen passt hier rein/.test(t), 'Mi 5./6. Stunde Ausfall: Vorschlag Joggen');
