@@ -633,7 +633,7 @@ async function waitServer() {
     // Lernen mit eigener Zeit 17:00 einplanen, dann Uhr auf 17:00 stellen: die große Erinnerung kommt
     await page.evaluate(() => (location.hash = '#/heute'));
     await settle();
-    await page.locator('.tl-item:has-text("Lernen") .edit-b').first().click();
+    await page.locator('.tl-item:has-text("Lernen") .edit-b').first().evaluate((el) => el.click()); // weit unten auf der Seite: direkt auslösen
     await page.locator('#ed-s').fill('17:00');
     await page.locator('#ed-ok').click();
     await page.waitForTimeout(300);
