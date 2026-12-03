@@ -48,6 +48,35 @@ document.addEventListener('toggle', (e) => {
   }
 }, true);
 
+// ---------- Schnellleiste: sprungfertig und mit Markierung, wo man gerade ist ----------
+const RAIL = ['a-jetzt', 'a-plan', 'a-wasser', 'a-taten', 'a-nachholen'];
+let railWatch = null;
+/** Unterkante der oberen Leiste (inklusive Statusleiste des Geräts) plus etwas Luft: dort soll der Abschnitt beginnen. */
+function topOffset() {
+  const st = document.getElementById('strip');
+  return (st && !st.hidden ? st.getBoundingClientRect().bottom : 0) + 12;
+}
+function railMark(force) {
+  const rail = document.querySelector('.rail');
+  if (!rail) return;
+  const off = topOffset();
+  let cur = force || RAIL[0];
+  if (!force) {
+    const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    if (atEnd) cur = [...RAIL].reverse().find((id) => document.getElementById(id)) || cur;
+    else for (const id of RAIL) {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= off + 24) cur = id;
+    }
+  }
+  rail.querySelectorAll('button').forEach((b) => {
+    const on = b.dataset.t === cur;
+    b.classList.toggle('on', on);
+    if (on) b.setAttribute('aria-current', 'true');
+    else b.removeAttribute('aria-current');
+  });
+}
+
 function heroHtml(plan, today, S) {
   const now = nowMin();
   const b = plan.current;
@@ -220,6 +249,15 @@ export default {
   },
   mount() {
     trackSeen();
+    railWatch = () => railMark();
+    window.addEventListener('scroll', railWatch, { passive: true });
+    window.addEventListener('resize', railWatch);
+    railMark();
+  },
+  unmount() {
+    window.removeEventListener('scroll', railWatch);
+    window.removeEventListener('resize', railWatch);
+    railWatch = null;
   },
 };
 
@@ -377,7 +415,9 @@ ACT['h-jump'] = (el) => {
   if (!t) return;
   const d = t.closest('details.more');
   if (d && !d.open) d.open = true;
-  t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  railMark(el.dataset.t); // sofort markieren, nicht erst, wenn das Scrollen fertig ist
+  const top = el.dataset.t === RAIL[0] ? 0 : Math.max(0, window.scrollY + t.getBoundingClientRect().top - topOffset()); // „Jetzt“ ganz nach oben
+  window.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   t.classList.add('flash');
   setTimeout(() => t.classList.remove('flash'), 1200);
 };
