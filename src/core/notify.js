@@ -8,6 +8,7 @@ import { toast } from '../ui/fx.js';
 import { play } from '../lib/sound.js';
 import { getClient, isLoggedIn, cloudConfigured } from './sync.js';
 import { reportError } from '../lib/errlog.js';
+import { buzz } from '../lib/util.js';
 
 export const pushSupported = () => 'Notification' in window && 'serviceWorker' in navigator;
 export const permission = () => (pushSupported() ? Notification.permission : 'unsupported');
@@ -99,11 +100,7 @@ function fire(r, hard = false) {
     });
   } else showNative(title, body, r.id + (hard ? '-h' : ''));
   if (S.sound) play(hard ? 'warn' : 'ding');
-  try {
-    navigator.vibrate?.(hard ? [200, 100, 200] : 120);
-  } catch {
-    // Gerät ohne Vibration: kein Fehler
-  }
+  buzz(hard ? [200, 100, 200] : 120);
 }
 
 export function ack(tag) {

@@ -5,7 +5,7 @@ import { dueAlarms } from '../engine/checklist.js';
 import { todayStr, nowMin } from '../lib/clock.js';
 import { fmt } from '../lib/dates.js';
 import { play } from '../lib/sound.js';
-import { esc } from '../lib/util.js';
+import { esc, buzz } from '../lib/util.js';
 import { reportError } from '../lib/errlog.js';
 import { icon } from './icons.js';
 import { go } from './nav.js';
@@ -40,7 +40,8 @@ const TEXT = {
 };
 
 export function checkAlarms() {
-  if (open || document.visibilityState !== 'visible' || store.inSandbox()) return;
+  if (open || document.visibilityState !== 'visible') return;
+  if (store.inSandbox() && import.meta.env.MODE !== 'e2e') return; // Testmodus: keine echten Erinnerungen
   if (document.querySelector('.modal-bg, .focus, .celebrate')) return; // nichts überdecken, was gerade läuft
   const route = location.hash.replace(/^#\/?/, '').split('?')[0];
   if (route === 'session' || route === 'abend') return;
@@ -65,11 +66,7 @@ function show(a, date) {
   document.body.style.overflow = 'hidden';
   const S = store.getSettings();
   if (S.sound) play('warn');
-  try {
-    navigator.vibrate?.([300, 120, 300, 120, 500]);
-  } catch {
-    // ohne Vibration
-  }
+  buzz([300, 120, 300, 120, 500]);
   const close = () => {
     el.remove();
     document.body.style.overflow = '';

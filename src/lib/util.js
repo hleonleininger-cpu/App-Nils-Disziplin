@@ -79,3 +79,13 @@ export function addressed(S, text, sep = ', ') {
   if (n) return n + sep + text;
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+/** Vibrieren, wenn das Gerät es kann und der Browser es erlaubt (erst nach einer Berührung der Seite). */
+export function buzz(pattern) {
+  try {
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    navigator.vibrate?.(pattern);
+  } catch {
+    // Gerät ohne Vibration: kein Fehler
+  }
+}
