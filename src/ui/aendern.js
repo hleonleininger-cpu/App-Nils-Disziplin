@@ -1,7 +1,7 @@
 // Den Plan selbst verändern: Block ändern, auf später verschieben, streichen, eigenen Punkt anlegen.
 import * as store from '../core/store.js';
 import * as A from '../core/actions.js';
-import { todayStr } from '../lib/clock.js';
+import { todayStr, nowMin } from '../lib/clock.js';
 import { addDays, niceDate } from '../lib/dates.js';
 import { esc } from '../lib/util.js';
 import { ACT, go } from './nav.js';
@@ -13,7 +13,7 @@ const refresh = () => document.dispatchEvent(new Event('app-refresh'));
 const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
 /** Kleiner Stift-Knopf an veränderbaren Blöcken. */
-export const editButton = (b, date) => (A.canEditBlock(b) ? `<button class="btn sm ghost edit-b" data-act="a-edit" data-id="${esc(b.id)}" data-d="${date}" aria-label="Ändern: ${esc(b.title)}">${icon('pencil', 14)}</button>` : '');
+export const editButton = (b, date) => (A.canCorrectDone(b) ? `<button class="btn sm ghost edit-b" data-act="a-fix" data-id="${esc(b.id)}" data-d="${date}" aria-label="Zeit korrigieren: ${esc(b.title)}">${icon('clock', 14)}</button>` : A.canEditBlock(b) ? `<button class="btn sm ghost edit-b" data-act="a-edit" data-id="${esc(b.id)}" data-d="${date}" aria-label="Ändern: ${esc(b.title)}">${icon('pencil', 14)}</button>` : '');
 
 export function editDialog(date, b) {
   if (b.kind === 'sport') return pickSport(date, refresh);
@@ -96,3 +96,53 @@ ACT['a-edit'] = (el) => {
   if (b) editDialog(date, b);
 };
 ACT['a-custom'] = (el) => customDialog(el.dataset.d || todayStr());
+
+// ---------- Zu spät gestartet: Beginn korrigieren ----------
+const nowHm = () => hhmm(Math.floor(nowMin()));
+export function backDialog(date, b) {
+  const running = b.status === 'running';
+  modal(`<h2>${running ? 'Beginn korrigieren' : 'Schon angefangen?'}</h2>
+    <p class="muted">${esc(b.title)}. Wann hast du wirklich angefangen? Die Zeit zählt ab dann${running ? '' : ', der Block läuft sofort'}. Punkte und Serie bleiben, wie sie sind.</p>
+    <div class="chips-row">${[5, 10, 15, 20, 30, 45, 60].map((m) => `<button class="chip btn-chip" data-m="${m}">vor ${m} Min</button>`).join('')}</div>
+    <label class="f" for="bk-t">Begonnen um</label><input type="time" id="bk-t" value="${running ? hhmm(b.start) : nowHm()}">
+    <div class="btns"><button class="btn primary" id="bk-ok">Beginn setzen</button><button class="btn" data-close>Abbrechen</button></div>`, {
+    onMount: (el, close) => {
+      el.querySelectorAll('[data-m]').forEach((c) => c.addEventListener('click', () => (el.querySelector('#bk-t').value = hhmm(Math.max(0, Math.floor(nowMin()) - Number(c.dataset.m))))));
+      el.querySelector('#bk-ok').addEventListener('click', () => {
+        const r = A.backdateStart(date, b.id, { atTime: el.querySelector('#bk-t').value });
+        if (!r.ok) return toast(r.msg, { kind: 'warn' });
+        close();
+        toast(`Beginn ${hhmm(r.startMin)} gesetzt.`, { kind: 'good' });
+        refresh();
+      });
+    },
+  });
+}
+export function fixDialog(date, b) {
+  modal(`<h2>Zeit korrigieren</h2>
+    <p class="muted">${esc(b.title)}: Wann war es wirklich? Punkte, Serie und Tagesziele bleiben, wie sie sind. Es ändert sich nur die eingetragene Zeit.</p>
+    <label class="f" for="fx-s">Begonnen um</label><input type="time" id="fx-s" value="${hhmm(b.start)}">
+    <label class="f" for="fx-d">Dauer (Min)</label><input type="number" id="fx-d" min="5" max="300" inputmode="numeric" value="${b.dur}">
+    <div class="chips-row" style="margin-top:6px">${[15, 20, 30, 45, 60, 90].map((m) => `<button class="chip btn-chip" data-m="${m}">${m}</button>`).join('')}</div>
+    <div class="btns"><button class="btn primary" id="fx-ok">Speichern</button><button class="btn" data-close>Abbrechen</button></div>`, {
+    onMount: (el, close) => {
+      el.querySelectorAll('[data-m]').forEach((c) => c.addEventListener('click', () => (el.querySelector('#fx-d').value = c.dataset.m)));
+      el.querySelector('#fx-ok').addEventListener('click', () => {
+        const r = A.correctDone(date, b.id, { start: el.querySelector('#fx-s').value, min: el.querySelector('#fx-d').value });
+        if (!r.ok) return toast(r.msg, { kind: 'warn' });
+        close();
+        toast('Zeit korrigiert.', { kind: 'good' });
+        refresh();
+      });
+    },
+  });
+}
+const planBlock = (date, id) => A.planFor(date).blocks.find((x) => x.id === id);
+ACT['a-back'] = (el) => {
+  const b = planBlock(el.dataset.d, el.dataset.id);
+  if (b) backDialog(el.dataset.d, b);
+};
+ACT['a-fix'] = (el) => {
+  const b = planBlock(el.dataset.d, el.dataset.id);
+  if (b) fixDialog(el.dataset.d, b);
+};

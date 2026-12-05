@@ -353,8 +353,15 @@ async function waitServer() {
     await page.waitForTimeout(300);
     t = await text();
     ok(/Gym/.test(t), 'Tauschen: Gym kommt zuerst (Di = Gym)');
-    await click('Los geht');
+    // Zu spät gestartet: Beginn auf früher setzen
+    await click('Schon angefangen');
+    await page.locator('.modal [data-m="20"]').click();
+    const gesetzt = await page.locator('#bk-t').inputValue();
+    await page.locator('#bk-ok').click();
     await page.waitForSelector('.timer');
+    ok(/Beginn korrigieren/.test(await text()), 'Schon angefangen: Block läuft, Knopf „Beginn korrigieren“ erscheint');
+    const sek = await page.locator('.timer').evaluate((el) => Math.round((Date.now() + Number(localStorage.getItem('disziplin.clockOffset') || 0) - Number(el.dataset.since)) / 1000)); // die App rechnet mit der Test-Uhr
+    ok(sek >= 19 * 60 && sek <= 21 * 60, `Schon angefangen: Timer läuft ab dem früheren Beginn (${gesetzt}, ${Math.round(sek / 60)} Min)`);
     await click('Fertig');
     await page.waitForSelector('.celebrate');
     ok((await page.locator('.celebrate').innerText()).includes('Punkte'), 'Abhaken zeigt Feier mit Punkten');
@@ -365,6 +372,15 @@ async function waitServer() {
     ok((await page.locator('.tl-fold').count()) >= 1 || (await page.locator('.tl-item.done').count()) >= 1, 'Erledigtes ist im Tagesverlauf (eingeklappt oder abgehakt)');
     if (await page.locator('.tl-fold').count()) await page.locator('.tl-fold').click();
     ok((await page.locator('.tl-item.done').count()) >= 1, 'Erledigtes ist nach dem Aufklappen im Tagesverlauf abgehakt');
+    // Zeit eines abgehakten Blocks korrigieren
+    await page.locator('.tl-item.done [data-act="a-fix"]').first().evaluate((el) => el.click());
+    await page.locator('#fx-d').fill('15'); // der Block lief erst 20 Minuten: 30 würden ins Ende in der Zukunft ragen
+    await page.locator('#fx-ok').click();
+    await page.waitForTimeout(400);
+    ok(/Zeit korrigiert/.test(await page.locator('.toast').last().innerText().catch(() => '')), 'Abgehakte Zeit lässt sich korrigieren');
+    await page.locator('.tl-item.done [data-act="a-fix"]').first().evaluate((el) => el.click());
+    ok((await page.locator('#fx-d').inputValue()) === '15', 'Korrigierte Dauer ist gespeichert');
+    await page.locator('.modal [data-close]').first().click();
     // Lesen mit Seiten
     await click('Anderes zuerst');
     await page.locator('[data-bid="read"]').click();

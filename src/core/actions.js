@@ -292,6 +292,57 @@ export function finishLate(date, blockId, info = {}) {
   const res = finishBlock(date, b, { ...info, minutes: info.minutes ?? b.dur, late: true });
   return { ok: true, ...res };
 }
+// ---------- Zeiten korrigieren: zu spät gestartet oder abgehakt ----------
+/** Blöcke, deren Zeiten man nachträglich ändern darf. Lernen und Hausaufgaben nicht: Ihre Zeit kommt aus der Lernsitzung. */
+export const CORRECT_KINDS = ['sport', 'sd', 'read', 'project', 'comp', 'custom'];
+export const BACKDATE_MAX = 180; // höchstens 3 Stunden zurück
+export const canBackdate = (b) => Boolean(b) && !b.fixed && !b.window && CORRECT_KINDS.includes(b.kind) && ['pending', 'missed', 'running'].includes(b.status);
+export const canCorrectDone = (b) => Boolean(b) && !b.fixed && !b.window && CORRECT_KINDS.includes(b.kind) && b.status === 'done';
+const toMin = (t) => {
+  const [h, m] = String(t).split(':').map(Number);
+  return h * 60 + m;
+};
+/**
+ * Beginn eines Blocks auf früher legen: "Ich habe schon vor 20 Minuten angefangen."
+ * Startet den Block mit diesem Beginn, oder korrigiert den Beginn, wenn er schon läuft. Nur für heute.
+ * Punkte, Serie und Tagesziele ändern sich dadurch nicht, nur die gemessene Zeit.
+ */
+export function backdateStart(date, id, { atTime, agoMin } = {}) {
+  if (date !== todayStr()) return { ok: false, msg: 'Das geht nur für heute.' };
+  const b = planFor(date).blocks.find((x) => x.id === id);
+  if (!canBackdate(b)) return { ok: false, msg: 'Bei diesem Block lässt sich der Beginn nicht ändern.' };
+  const nowM = nowMin();
+  let startMin;
+  if (atTime) {
+    if (!TIME_OK.test(atTime)) return { ok: false, msg: 'Bitte eine Uhrzeit eintragen.' };
+    startMin = toMin(atTime);
+  } else startMin = Math.floor(nowM) - Math.round(Number(agoMin));
+  if (!Number.isFinite(startMin)) return { ok: false, msg: 'Bitte eine Uhrzeit oder Minuten wählen.' };
+  if (startMin > nowM + 0.5) return { ok: false, msg: 'Der Beginn liegt in der Zukunft.' };
+  if (startMin < 0) return { ok: false, msg: 'Der Beginn muss heute liegen.' };
+  if (nowM - startMin > BACKDATE_MAX) return { ok: false, msg: `Höchstens ${BACKDATE_MAX / 60} Stunden zurück.` };
+  store.updateDay(date, (d) => {
+    d.started = d.started || {};
+    d.started[id] = { min: startMin, ts: nowTs() - Math.round((nowM - startMin) * 60000) };
+  });
+  return { ok: true, startMin };
+}
+/** Beginn und Dauer eines schon abgehakten Blocks ändern. Punkte, Serie und Tagesziele bleiben wie sie sind. */
+export function correctDone(date, id, { start, min }) {
+  const b = planFor(date).blocks.find((x) => x.id === id);
+  const rec = store.getDay(date).done?.[id];
+  if (!canCorrectDone(b) || !rec) return { ok: false, msg: 'Bei diesem Block lässt sich die Zeit nicht ändern.' };
+  if (!TIME_OK.test(start || '')) return { ok: false, msg: 'Bitte eine Uhrzeit eintragen.' };
+  const m = Math.round(Number(min));
+  if (!Number.isFinite(m) || m < 5 || m > 300) return { ok: false, msg: 'Die Dauer liegt zwischen 5 und 300 Minuten.' };
+  const s0 = toMin(start);
+  const limit = date === todayStr() ? Math.ceil(nowMin()) : 24 * 60;
+  if (s0 + m > limit) return { ok: false, msg: date === todayStr() ? 'Das Ende läge in der Zukunft.' : 'Das Ende läge nach Mitternacht.' };
+  store.updateDay(date, (d) => {
+    d.done[id] = { ...rec, start: s0, end: s0 + m, min: m, corrected: true };
+  });
+  return { ok: true };
+}
 export function skipBlock(date, id) {
   store.updateDay(date, (d) => {
     d.skipped = d.skipped || {};

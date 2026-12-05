@@ -594,3 +594,77 @@ describe('Strafe bei Faulheit, keine Strafe bei echtem Grund', () => {
     expect(store.getMeta().alerts.some((a) => a.type === 'missed')).toBe(false);
   });
 });
+
+describe('Zu spät gestartet: Beginn und Zeit korrigieren', () => {
+  const sport = () => A.planFor('2026-11-25').blocks.find((b) => b.kind === 'sport');
+  function setup(time = '18:20') {
+    boot('2026-11-25', '15:00');
+    store.updateSettings((s) => (s.autoSportTimes = false));
+    A.setSportPick('2026-11-25', { name: 'MMA', start: '18:00', dur: 60, travel: 0 });
+    setSimulated('2026-11-25', time);
+  }
+  it('„Schon angefangen?“: der Block läuft mit dem früheren Beginn, die gemessene Zeit stimmt', () => {
+    setup('18:20');
+    const b = sport();
+    expect(A.canBackdate(b)).toBe(true);
+    const r = A.backdateStart('2026-11-25', b.id, { atTime: '18:00' });
+    expect(r).toMatchObject({ ok: true, startMin: 18 * 60 });
+    const run = sport();
+    expect(run.status).toBe('running');
+    expect(run.start).toBe(18 * 60);
+    const st = store.getDay('2026-11-25').started[b.id];
+    expect(Math.round((Date.now() - st.ts) / 60000)).toBeGreaterThanOrEqual(0); // nur zur Sicherheit: ts ist gesetzt
+    setSimulated('2026-11-25', '18:50');
+    const p0 = store.getMeta().points;
+    A.finishBlock('2026-11-25', sport());
+    const d = store.getDay('2026-11-25').done[b.id];
+    expect(d.start).toBe(18 * 60);
+    expect(d.min).toBe(50); // 18:00 bis 18:50, nicht ab dem Moment des Antippens
+    expect(store.getMeta().points).toBeGreaterThan(p0);
+  });
+  it('„vor 20 Min“ geht auch, und ein laufender Block lässt sich korrigieren', () => {
+    setup('18:30');
+    const b = sport();
+    A.backdateStart('2026-11-25', b.id, { agoMin: 20 });
+    expect(sport().start).toBe(18 * 60 + 10);
+    expect(A.backdateStart('2026-11-25', b.id, { atTime: '18:05' }).ok).toBe(true); // korrigieren, während er läuft
+    expect(sport().start).toBe(18 * 60 + 5);
+  });
+  it('lehnt Zukunft, mehr als 3 Stunden zurück, Unsinn und feste oder Lern-Blöcke ab', () => {
+    setup('18:20');
+    const b = sport();
+    expect(A.backdateStart('2026-11-25', b.id, { atTime: '19:00' }).ok).toBe(false);
+    expect(A.backdateStart('2026-11-25', b.id, { atTime: '14:00' }).ok).toBe(false);
+    expect(A.backdateStart('2026-11-25', b.id, { atTime: '25:99' }).ok).toBe(false);
+    expect(A.backdateStart('2026-11-25', b.id, {}).ok).toBe(false);
+    expect(A.backdateStart('2026-11-24', b.id, { atTime: '18:00' }).ok).toBe(false); // nur heute
+    expect(A.canBackdate({ kind: 'learn', status: 'pending' })).toBe(false);
+    expect(A.canBackdate({ kind: 'sport', status: 'pending', fixed: true })).toBe(false);
+    expect(A.canBackdate({ kind: 'sport', status: 'done' })).toBe(false);
+    expect(store.getDay('2026-11-25').started?.[b.id]).toBeUndefined(); // nichts davon hat etwas verändert
+  });
+  it('Zeit eines schon abgehakten Blocks korrigieren: Zeit ändert sich, Punkte, Ziele und Serie nicht', () => {
+    setup('18:20');
+    const b = sport();
+    A.startBlock('2026-11-25', b.id); // zu spät gestartet, um 18:20
+    setSimulated('2026-11-25', '19:00');
+    A.finishBlock('2026-11-25', sport());
+    expect(store.getDay('2026-11-25').done[b.id]).toMatchObject({ start: 18 * 60 + 20, min: 40 });
+    const pts = store.getMeta().points;
+    const goals = JSON.stringify(A.statsFor('2026-11-25').goals);
+    const streak = A.streakNow();
+    expect(A.canCorrectDone(sport())).toBe(true);
+    expect(A.correctDone('2026-11-25', b.id, { start: '18:00', min: 55 }).ok).toBe(true);
+    expect(store.getDay('2026-11-25').done[b.id]).toMatchObject({ start: 18 * 60, end: 18 * 60 + 55, min: 55, corrected: true });
+    expect(sport()).toMatchObject({ status: 'done', start: 18 * 60, dur: 55 });
+    expect(store.getMeta().points).toBe(pts);
+    expect(JSON.stringify(A.statsFor('2026-11-25').goals)).toBe(goals);
+    expect(A.streakNow()).toBe(streak);
+    // Ablehnen: Ende in der Zukunft, zu kurz, zu lang, falsche Uhrzeit
+    expect(A.correctDone('2026-11-25', b.id, { start: '18:30', min: 60 }).ok).toBe(false); // Ende 19:30, es ist 19:00
+    expect(A.correctDone('2026-11-25', b.id, { start: '18:00', min: 2 }).ok).toBe(false);
+    expect(A.correctDone('2026-11-25', b.id, { start: '18:00', min: 400 }).ok).toBe(false);
+    expect(A.correctDone('2026-11-25', b.id, { start: '7:00', min: 30 }).ok).toBe(false);
+    expect(store.getDay('2026-11-25').done[b.id].min).toBe(55); // unverändert
+  });
+});
