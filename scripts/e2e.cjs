@@ -381,6 +381,17 @@ async function waitServer() {
     await page.locator('.tl-item.done [data-act="a-fix"]').first().evaluate((el) => el.click());
     ok((await page.locator('#fx-d').inputValue()) === '15', 'Korrigierte Dauer ist gespeichert');
     await page.locator('.modal [data-close]').first().click();
+    // Lernzeit des Tages korrigieren (Timer vergessen)
+    await page.locator('[data-act="h-streak"]').first().evaluate((el) => el.click());
+    await page.locator('.modal [data-act="a-learnfix"]').first().evaluate((el) => el.click());
+    await page.locator('#lf-m').fill('7');
+    await page.locator('#lf-ok').click();
+    await page.waitForTimeout(400);
+    ok(/Lernzeit/.test(await page.locator('.toast').last().innerText().catch(() => '')), 'Lernzeit des Tages lässt sich korrigieren');
+    await page.locator('[data-act="h-streak"]').first().evaluate((el) => el.click());
+    await page.locator('.modal [data-act="a-learnfix"]').first().evaluate((el) => el.click());
+    ok((await page.locator('#lf-m').inputValue()) === '7', 'Korrigierte Lernzeit ist gespeichert');
+    await page.locator('.modal [data-close]').first().click();
     // Lesen mit Seiten
     await click('Anderes zuerst');
     await page.locator('[data-bid="read"]').click();

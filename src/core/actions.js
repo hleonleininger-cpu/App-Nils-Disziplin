@@ -712,7 +712,7 @@ export function addLearnSeconds(date, sec, { silent = true, future = true } = {}
     { silent },
   );
   const after = before + sec;
-  if (before < disc.STREAK_MIN * 60 && after >= disc.STREAK_MIN * 60) {
+  if (before < disc.STREAK_MIN * 60 && after >= disc.STREAK_MIN * 60 && !store.getDay(date).streakCounted) {
     const streak = streakNow();
     const pts = disc.POINTS.streakDay * Math.min(10, streak);
     store.updateDay(date, (d) => (d.streakCounted = true), { silent: true });
@@ -721,6 +721,26 @@ export function addLearnSeconds(date, sec, { silent = true, future = true } = {}
     emit('streak', event);
   }
   return event;
+}
+
+export const LEARN_FIX_DAYS = 7;
+/** Eingetragene Lernzeit eines Tages auf den echten Wert setzen (z. B. wenn der Timer weiterlief). Punkte bleiben, wie sie sind. */
+export function correctLearnTime(date, minutes) {
+  const m = Math.round(Number(minutes));
+  if (!Number.isFinite(m) || m < 0 || m > 600) return { ok: false, msg: 'Die Lernzeit liegt zwischen 0 und 600 Minuten.' };
+  const today = todayStr();
+  if (date > today || diffDays(date, today) > LEARN_FIX_DAYS) return { ok: false, msg: `Nur für heute und die letzten ${LEARN_FIX_DAYS} Tage.` };
+  const D = store.getDay(date);
+  const oldSec = D.learnSec || 0;
+  const newSec = m * 60;
+  if (newSec === oldSec) return { ok: true, from: oldSec / 60, to: m, changed: false };
+  store.updateDay(date, (d) => {
+    const fut = d.futureSec || 0;
+    d.futureSec = oldSec > 0 ? Math.min(newSec, Math.round((fut * newSec) / oldSec)) : 0;
+    d.learnSec = newSec;
+    d.learnFix = { from: Math.round(oldSec / 60), to: m, t: Date.now() };
+  });
+  return { ok: true, from: oldSec / 60, to: m, changed: true, streakLost: oldSec >= disc.STREAK_MIN * 60 && newSec < disc.STREAK_MIN * 60, streakGained: oldSec < disc.STREAK_MIN * 60 && newSec >= disc.STREAK_MIN * 60 };
 }
 
 export function recordLesson(date) {

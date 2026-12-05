@@ -431,7 +431,7 @@ ACT['h-streak'] = () => {
   const meta = store.getMeta();
   const best = disc.bestStreak(store.allDays(), today(), meta);
   modal(`<h2>Streak</h2><p>Ein Tag zählt ab <b>${disc.STREAK_MIN} Minuten</b> Lernen (Lektionen, Hausaufgaben). Aktuell: <b>${A.streakNow()}</b>. Rekord: <b>${best}</b>.</p>
-    <p class="muted" style="margin-top:8px">Kein Tag fällt ohne Grund aus. Ohne Lernzeit und ohne akzeptierte Begründung am gleichen Tag reißt die Kette.</p><div class="btns"><a class="btn primary" href="#/woche" data-close>Wochenrückblick</a></div>`);
+    <p class="muted" style="margin-top:8px">Kein Tag fällt ohne Grund aus. Ohne Lernzeit und ohne akzeptierte Begründung am gleichen Tag reißt die Kette.</p><div class="btns"><a class="btn primary" href="#/woche" data-close>Wochenrückblick</a><button class="btn" data-act="a-learnfix" data-d="${today()}" data-close>Lernzeit heute korrigieren</button></div>`);
 };
 ACT['h-points'] = () => {
   A.trackUsage('points');

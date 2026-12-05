@@ -668,3 +668,43 @@ describe('Zu spät gestartet: Beginn und Zeit korrigieren', () => {
     expect(store.getDay('2026-11-25').done[b.id].min).toBe(55); // unverändert
   });
 });
+
+describe('Lernzeit korrigieren', () => {
+  const D = () => store.getDay('2026-11-25');
+  it('setzt die Zeit herunter, rechnet Zukunftswissen mit und lässt Punkte stehen', () => {
+    boot('2026-11-25', '20:00');
+    A.addLearnSeconds('2026-11-25', 300 * 60, { silent: false, future: true });
+    const pts = store.getMeta().points;
+    expect(D().learnSec).toBe(300 * 60);
+    const r = A.correctLearnTime('2026-11-25', 40);
+    expect(r).toMatchObject({ ok: true, changed: true, to: 40 });
+    expect(D().learnSec).toBe(40 * 60);
+    expect(D().futureSec).toBe(40 * 60);
+    expect(store.getMeta().points).toBe(pts);
+    expect(D().learnFix).toMatchObject({ from: 300, to: 40 });
+  });
+  it('unter 5 Minuten zählt der Tag nicht mehr, Punkte werden nicht doppelt vergeben', () => {
+    boot('2026-11-25', '20:00');
+    A.addLearnSeconds('2026-11-25', 600, { silent: false, future: false });
+    const pts = store.getMeta().points;
+    const r = A.correctLearnTime('2026-11-25', 2);
+    expect(r.streakLost).toBe(true);
+    expect(A.statsFor('2026-11-25').learnMin).toBeCloseTo(2);
+    A.addLearnSeconds('2026-11-25', 600, { silent: false, future: false }); // wieder über 5
+    expect(store.getMeta().points).toBe(pts);
+  });
+  it('lehnt unsinnige Werte und zu alte oder zukünftige Tage ab', () => {
+    boot('2026-11-25', '20:00');
+    expect(A.correctLearnTime('2026-11-25', -1).ok).toBe(false);
+    expect(A.correctLearnTime('2026-11-25', 601).ok).toBe(false);
+    expect(A.correctLearnTime('2026-11-26', 10).ok).toBe(false);
+    expect(A.correctLearnTime('2026-11-10', 10).ok).toBe(false);
+    expect(A.correctLearnTime('2026-11-25', 'abc').ok).toBe(false);
+  });
+  it('gleicher Wert ändert nichts', () => {
+    boot('2026-11-25', '20:00');
+    A.addLearnSeconds('2026-11-25', 1200, { silent: false, future: false });
+    expect(A.correctLearnTime('2026-11-25', 20)).toMatchObject({ ok: true, changed: false });
+    expect(D().learnFix).toBeUndefined();
+  });
+});

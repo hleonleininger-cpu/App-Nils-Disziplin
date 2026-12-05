@@ -2,6 +2,11 @@
 
 Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu (Datei `src/data/changelog.js`).
 
+## 1.3.5 (5.12.2026)
+
+- Neu: Lernzeit korrigieren. Wenn du vergessen hast, die Zeit anzuhalten, und plötzlich 5 Stunden eingetragen sind: Tippe oben auf die Flamme (Streak) und dann auf „Lernzeit heute korrigieren“, oder im Abendcheck auf die kleine Uhr neben „Min gelernt“. Du trägst die echte Zeit ein (0 bis 600 Minuten), das geht für heute und die letzten 7 Tage.
+- Was dabei passiert: Es ändert sich nur die eingetragene Zeit, damit auch Lernziel und Serie dieses Tages. Schon vergebene Punkte bleiben. Setzt du die Zeit unter 5 Minuten, zählt der Tag nicht mehr für die Serie, das steht vorher im Fenster. Der Anteil „Zukunftswissen“ wird im gleichen Verhältnis mit gekürzt.
+
 ## 1.3.4 (5.12.2026)
 
 - Neu: Zu spät gestartet? Bei Training, Selbstverteidigung, Lesen, Projekt, Ausgleich und eigenen Punkten gibt es im Hauptblock „Schon angefangen?“. Du wählst „vor 5 bis 60 Minuten“ oder eine Uhrzeit, der Block läuft dann ab diesem Beginn, und die gemessene Zeit stimmt. Läuft er schon, korrigierst du den Beginn mit „Beginn korrigieren“. Höchstens 3 Stunden zurück, nur für heute.
