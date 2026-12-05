@@ -153,10 +153,10 @@ function heroHtml(plan, today, S) {
       } else if (run) {
         const limit = b.kind === 'free' ? b.dur * 60 : 0;
         extra = `<div class="timer" data-since="${started.ts}" ${limit ? `data-limit="${limit}"` : ''}>00:00</div>`;
-        actions = `<button class="btn big" data-act="h-done" data-id="${idq}">${b.kind === 'free' ? 'Freizeit beenden' : 'Fertig'}</button>`;
+        actions = `<button class="btn big" data-act="h-done" data-id="${idq}">${b.kind === 'free' ? 'Freizeit beenden' : 'Fertig'}</button>${A.canBackdate(b) ? `<button class="btn" data-act="a-back" data-id="${idq}" data-d="${today}">${icon('clock', 16)} Beginn korrigieren</button>` : ''}`;
       } else {
         const label = b.kind === 'free' ? 'Freizeit starten' : b.kind === 'sport' ? 'Los geht\'s' : 'Starten';
-        actions = `<button class="btn big" data-act="h-start" data-id="${idq}">${label}</button>${b.punish ? '' : `<div class="two">${swap}${b.kind === 'free' ? '' : `<button class="btn" data-act="h-skip" data-id="${idq}">Später</button>`}</div>`}`;
+        actions = `<button class="btn big" data-act="h-start" data-id="${idq}">${label}</button>${b.punish ? '' : `<div class="two">${swap}${b.kind === 'free' ? '' : `<button class="btn" data-act="h-skip" data-id="${idq}">Später</button>`}</div>`}${A.canBackdate(b) ? `<button class="btn ghost" data-act="a-back" data-id="${idq}" data-d="${today}">${icon('clock', 16)} Schon angefangen?</button>` : ''}`;
       }
     }
   }

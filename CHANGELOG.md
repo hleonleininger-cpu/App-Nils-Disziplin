@@ -2,6 +2,12 @@
 
 Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu (Datei `src/data/changelog.js`).
 
+## 1.3.4 (5.12.2026)
+
+- Neu: Zu spät gestartet? Bei Training, Selbstverteidigung, Lesen, Projekt, Ausgleich und eigenen Punkten gibt es im Hauptblock „Schon angefangen?“. Du wählst „vor 5 bis 60 Minuten“ oder eine Uhrzeit, der Block läuft dann ab diesem Beginn, und die gemessene Zeit stimmt. Läuft er schon, korrigierst du den Beginn mit „Beginn korrigieren“. Höchstens 3 Stunden zurück, nur für heute.
+- Neu: Schon abgehakt, aber die Zeit stimmt nicht? An abgehakten Blöcken (im Tagesverlauf unter „erledigt“ und im Plan) gibt es eine kleine Uhr. Damit änderst du Beginn und Dauer. Punkte, Serie und Tagesziele bleiben dabei, wie sie sind, es ändert sich nur die eingetragene Zeit.
+- Nicht dabei: Lernen und Hausaufgaben. Ihre Zeit kommt aus der Lernsitzung und wirkt auf Serie und Lernziel.
+
 ## 1.3.3 (4.12.2026)
 
 - Behoben: Die Wasser-Erinnerungen kamen doppelt und mit veraltetem Stand. Ursache: Zu jeder Wasser-Erinnerung schickte der Server nach 10 Minuten eine zweite, harte Nachricht, auch wenn du schon getrunken hattest, und der Text („Bisher 0,00 von 3 Litern“) stammte vom Morgen. Jetzt gibt es beim Wasser keine zweite Nachricht mehr, und der Server wird nach jeder Änderung (zum Beispiel Wasser getrunken) abgeglichen: Erledigte Erinnerungen entfallen, der Text zeigt den aktuellen Stand.
