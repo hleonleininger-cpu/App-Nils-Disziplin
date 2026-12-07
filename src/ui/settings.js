@@ -4,7 +4,7 @@ import * as sync from '../core/sync.js';
 import * as N from '../core/notify.js';
 import { MECHANICS } from '../core/defaults.js';
 import { setSoundEnabled } from '../lib/sound.js';
-import { getOffset, isSimulated, setSimulated, resetClock, todayStr, nowDate, getLearnSpeed, setLearnSpeed } from '../lib/clock.js';
+import { getOffset, isSimulated, setSimulated, resetClock, todayStr, nowDate, getLearnSpeed, setLearnSpeed, setDayEnd } from '../lib/clock.js';
 import { weekType, WD_LONG, fmt, isoWeek } from '../lib/dates.js';
 import { esc, copyText } from '../lib/util.js';
 import { pageHead } from './components.js';
@@ -56,6 +56,7 @@ export default {
     <div class="card"><h2>Zeiten</h2>
       ${row('Aufstehen Mo–Fr', inp('wake.wk', S.wake.wk, 'time'))}${row('Aufstehen Wochenende', inp('wake.we', S.wake.we, 'time'))}
       ${row('Abendcheck-Richtzeit Mo–Fr', inp('evening.wk', S.evening.wk, 'time'), 'Bis dahin plant die App deine Aufgaben. Gestartet wird der Abendcheck per Knopf, sobald du zu Hause bist.')}${row('Abendcheck-Richtzeit Wochenende', inp('evening.we', S.evening.we, 'time'))}
+      ${row('Der Tag endet um', `<select data-chg="s-set" data-path="dayEnd">${[[0, 'Mitternacht'], [60, '01:00'], [120, '02:00'], [180, '03:00'], [240, '04:00']].map(([v, l]) => `<option value="${v}" ${(S.dayEnd || 0) === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`, 'Wenn du nach Mitternacht noch wach bist, zählt die Zeit bis dahin noch zum Vortag. Abendcheck, Lernen und Abhaken landen dann im alten Tag.')}
       ${row('Wasserziel (ml)', inp('waterGoal', S.waterGoal, 'number', 'min="500" step="250" inputmode="numeric"'))}
       ${row('Lernziel Mo–Fr (Min)', inp('learnTarget.wk', S.learnTarget.wk, 'number', 'min="10" inputmode="numeric"'))}${row('Lernziel Wochenende (Min)', inp('learnTarget.we', S.learnTarget.we, 'number', 'min="10" inputmode="numeric"'))}
       ${row('Lesezeit (Min)', inp('readMinutes', S.readMinutes, 'number', 'min="5" inputmode="numeric"'))}
@@ -145,7 +146,7 @@ export function onChange(el) {
   if (raw === 'name') v = String(v).trim().slice(0, 30);
   if (/^sport\.\d\.name$/.test(raw)) v = String(v).trim().slice(0, 30);
   if (el.type === 'time' && !TIME_RE.test(el.value)) return bad('Bitte eine Uhrzeit eintragen. Der alte Wert bleibt.');
-  if (el.tagName === 'SELECT' && !isNaN(Number(v)) && ['sdMinutes'].includes(raw)) v = Number(v);
+  if (el.tagName === 'SELECT' && !isNaN(Number(v)) && ['sdMinutes', 'dayEnd'].includes(raw)) v = Number(v);
   if (raw === 'topicDays.max' && v < store.getSettings().topicDays.min) return bad('Das Maximum darf nicht kleiner sein als das Minimum.');
   if (raw === 'topicDays.min' && v > store.getSettings().topicDays.max) return bad('Das Minimum darf nicht größer sein als das Maximum.');
   const hb = path[0] === 'sport' && (path[2] === 'start' || path[2] === 'end');
@@ -161,6 +162,10 @@ export function onChange(el) {
     o[path[path.length - 1]] = v;
   });
   setSoundEnabled(store.getSettings().sound);
+  if (raw === 'dayEnd') {
+    setDayEnd(store.getSettings().dayEnd);
+    document.dispatchEvent(new Event('app-refresh'));
+  }
   if (el.tagName === 'SELECT' && path[0] === 'sport') document.dispatchEvent(new Event('app-refresh'));
 }
 

@@ -419,6 +419,13 @@ async function waitServer() {
     ok((await page.locator('input[data-path="hardTone"]').isChecked()) !== before, 'Schalter lässt sich umlegen');
     await page.locator('.sw').first().click();
     await shot('settings-schalter');
+    // Tagesende nach Mitternacht: Auswahl ist da, Umstellen und Zurückstellen bricht nichts
+    ok((await page.locator('select[data-path="dayEnd"] option').count()) === 5, 'Einstellung „Der Tag endet um“ hat fünf Stufen');
+    await page.locator('select[data-path="dayEnd"]').selectOption('180');
+    await page.waitForTimeout(400);
+    ok((await page.locator('select[data-path="dayEnd"]').inputValue()) === '180', 'Tagesende 03:00 ist gespeichert');
+    await page.locator('select[data-path="dayEnd"]').selectOption('0');
+    await page.waitForTimeout(300);
     ok(!(await page.locator('select[data-path="sport.2.type"] option[value="handball"]').count()), 'Handball ist nur für Mo und Fr wählbar');
     ok((await page.locator('select[data-path="sport.0.type"] option[value="handball"]').count()) === 1, 'Handball ist für Montag wählbar');
     // Ungültige Eingaben zerstören den Plan nicht

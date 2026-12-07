@@ -66,12 +66,25 @@ export function nowDate() {
 export function nowTs() {
   return Date.now() + offsetMs;
 }
-export function todayStr() {
-  return ymd(nowDate());
+// Tagesende: Wer nach Mitternacht noch wach ist, bleibt im „alten“ Tag. 0 = der Tag endet um Mitternacht.
+let dayEnd = 0;
+export function setDayEnd(min) {
+  const m = Math.round(Number(min));
+  dayEnd = Number.isFinite(m) && m > 0 && m <= 360 ? m : 0;
 }
+export const getDayEnd = () => dayEnd;
+const realMin = (d) => d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
+/** Liegt die Uhr zwischen Mitternacht und dem Tagesende? Dann gehört die Zeit noch zum Vortag. */
+const inLateWindow = (d) => dayEnd > 0 && realMin(d) < dayEnd;
+export function todayStr() {
+  const d = nowDate();
+  if (inLateWindow(d)) d.setDate(d.getDate() - 1);
+  return ymd(d);
+}
+/** Minuten seit Mitternacht des Tages, in dem man gerade ist. Nach Mitternacht (im Zeitfenster) über 1440: 00:30 ist dann 1470. */
 export function nowMin() {
   const d = nowDate();
-  return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
+  return realMin(d) + (inLateWindow(d) ? 1440 : 0);
 }
 export function getOffset() {
   return offsetMs;

@@ -11,6 +11,7 @@ export const DEFAULT_SETTINGS = {
   hardTone: true,
   sound: false,
   waterGoal: 3000,
+  dayEnd: 0, // Minuten nach Mitternacht, bis zu denen der Tag noch weitergeht (0 = Mitternacht, 180 = 03:00)
   learnTarget: { wk: 45, we: 60 },
   readMinutes: 20,
   project: '',
