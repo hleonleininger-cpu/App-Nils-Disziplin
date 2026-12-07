@@ -2,7 +2,7 @@ import * as store from '../core/store.js';
 import * as A from '../core/actions.js';
 import * as sync from '../core/sync.js';
 import * as N from '../core/notify.js';
-import { todayStr, nowTs, isSimulated, nowMin, takeSimExpiredNotice } from '../lib/clock.js';
+import { todayStr, nowTs, isSimulated, nowMin, takeSimExpiredNotice, setDayEnd } from '../lib/clock.js';
 import { weekdayIdx, fmt, addDays, niceDate } from '../lib/dates.js';
 import { DAY_COLORS } from '../data/texts.js';
 import { setSoundEnabled } from '../lib/sound.js';
@@ -250,6 +250,7 @@ export async function start() {
   bindGlobal();
   setRefresh(() => render(true));
   A.migrateSettings();
+  setDayEnd(store.getSettings().dayEnd);
   A.rollover();
   lastDate = todayStr();
   render();
@@ -284,6 +285,7 @@ export async function start() {
   syncRem();
   setInterval(syncRem, 10 * 60000);
   // Sofort nach einer Änderung des heutigen Tages oder der Einstellungen abgleichen, damit der Server nichts Veraltetes schickt
+  store.onChange((k) => { if (k === '*' || k === 'settings') setDayEnd(store.getSettings().dayEnd); });
   store.onChange((k) => { if (k === '*' || k === 'settings' || k === 'day:' + todayStr()) N.scheduleReminderSync(); });
   A.ensureDefaultBooks();
   setInterval(tick1s, 1000);

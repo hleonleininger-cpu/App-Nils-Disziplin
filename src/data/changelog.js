@@ -1,6 +1,14 @@
 // Kurze Änderungsnotizen pro Version. Neueste zuerst. Wird unter Mehr > Was ist neu angezeigt.
 export const CHANGES = [
   {
+    version: '1.3.6',
+    date: '7.12.2026',
+    items: [
+      "Neu: Tagesende. Wenn du nach Mitternacht noch wach bist, kannst du unter Mehr > Zeiten einstellen, wann dein Tag endet („Der Tag endet um“: Mitternacht, 01:00 bis 04:00). Bis dahin gehört alles noch zum Vortag: Abendcheck, Lernen, Abhaken, Wasser und Gute Taten. Der neue Tag beginnt erst zur eingestellten Uhrzeit, und der Vortag zählt erst dann als abgeschlossen.",
+      "Standardmäßig bleibt alles wie bisher (Mitternacht). Nach Mitternacht erscheinen Uhrzeiten ganz normal, zum Beispiel 00:30. Unter „Tag endet um“ 03:00 wird eine frühe Aufstehzeit vor 03:00 dem alten Tag zugerechnet, stell es deshalb nicht höher als nötig ein.",
+    ],
+  },
+  {
     version: '1.3.5',
     date: '5.12.2026',
     items: [

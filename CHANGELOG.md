@@ -2,6 +2,11 @@
 
 Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu (Datei `src/data/changelog.js`).
 
+## 1.3.6 (7.12.2026)
+
+- Neu: Tagesende. Wenn du nach Mitternacht noch wach bist, kannst du unter Mehr > Zeiten einstellen, wann dein Tag endet („Der Tag endet um“: Mitternacht, 01:00 bis 04:00). Bis dahin gehört alles noch zum Vortag: Abendcheck, Lernen, Abhaken, Wasser und Gute Taten. Der neue Tag beginnt erst zur eingestellten Uhrzeit, und der Vortag zählt erst dann als abgeschlossen.
+- Standardmäßig bleibt alles wie bisher (Mitternacht). Nach Mitternacht erscheinen Uhrzeiten ganz normal, zum Beispiel 00:30. Unter „Tag endet um“ 03:00 wird eine frühe Aufstehzeit vor 03:00 dem alten Tag zugerechnet, stell es deshalb nicht höher als nötig ein.
+
 ## 1.3.5 (5.12.2026)
 
 - Neu: Lernzeit korrigieren. Wenn du vergessen hast, die Zeit anzuhalten, und plötzlich 5 Stunden eingetragen sind: Tippe oben auf die Flamme (Streak) und dann auf „Lernzeit heute korrigieren“, oder im Abendcheck auf die kleine Uhr neben „Min gelernt“. Du trägst die echte Zeit ein (0 bis 600 Minuten), das geht für heute und die letzten 7 Tage.
