@@ -1,6 +1,14 @@
 // Kurze Änderungsnotizen pro Version. Neueste zuerst. Wird unter Mehr > Was ist neu angezeigt.
 export const CHANGES = [
   {
+    version: '1.3.7',
+    date: '7.12.2026',
+    items: [
+      "Neu: Gestern nachtragen. Auf der Heute-Seite im Bereich „Selten gebraucht“ (Karte „Gestern nachtragen“) trägst du für den Vortag nach: Lernzeit, Wasser, Aufgaben mit echter Uhrzeit (auch nach Mitternacht) und den Abendcheck. Punkte gibt es wie sonst.",
+      "Rettest du einen als verpasst gezählten Tag, etwa mit 5 Minuten Lernzeit oder einer angenommenen Begründung, nimmt die App die Folgen zurück: die „Tag verpasst“-Meldung, die Strafe für heute und den Wiedereinstieg. Das geht nur für gestern, nicht für ältere Tage. Die Lernzeit lässt sich jetzt auch bei heute und gestern mit Streak-Punkten nachholen, wenn der Tag vorher unter 5 Minuten lag.",
+    ],
+  },
+  {
     version: '1.3.6',
     date: '7.12.2026',
     items: [

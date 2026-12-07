@@ -25,6 +25,7 @@ import buecher from './buecher.js';
 import importScreen from './import.js';
 import hausaufgaben from './hausaufgaben.js';
 import nachholen from './nachholen.js';
+import gestern from './gestern.js';
 import './aendern.js';
 import { reportError, installGlobalHandlers } from '../lib/errlog.js';
 import { backupReminder } from './backup.js';
@@ -34,7 +35,7 @@ import { shouldAsk, openDaySetup } from './tag.js';
 import { checkAlarms } from './alarm.js';
 import { dayChecklist, openCount } from '../engine/checklist.js';
 
-const SCREENS = Object.fromEntries([heute, bock, lernen, session, plan, abend, woche, settings, stundenplan, buecher, importScreen, hausaufgaben, nachholen].map((s) => [s.route, s]));
+const SCREENS = Object.fromEntries([heute, bock, lernen, session, plan, abend, woche, settings, stundenplan, buecher, importScreen, hausaufgaben, nachholen, gestern].map((s) => [s.route, s]));
 const TABS = [
   ['heute', 'home', 'Heute'],
   ['plan', 'calendar', 'Plan'],
@@ -42,7 +43,7 @@ const TABS = [
   ['woche', 'chart', 'Woche'],
   ['settings', 'gear', 'Mehr'],
 ];
-const TAB_OF = { bock: 'heute', session: 'lernen', abend: 'heute', stundenplan: 'settings', buecher: 'lernen', import: 'lernen', hausaufgaben: 'heute', nachholen: 'plan' };
+const TAB_OF = { bock: 'heute', session: 'lernen', abend: 'heute', stundenplan: 'settings', buecher: 'lernen', import: 'lernen', hausaufgaben: 'heute', nachholen: 'plan', gestern: 'heute' };
 const CHANGE = { 'p-cancel': planChange, 's-set': settingsChange, 't-cell': ttChange };
 
 let current = null;

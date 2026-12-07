@@ -145,7 +145,7 @@ export function learnFixDialog(date) {
     <p class="muted">${esc(niceDate(date))}: Eingetragen sind <b>${cur} Minuten</b>. Wie lange hast du wirklich gelernt?</p>
     <label class="f" for="lf-m">Echte Lernzeit (Min)</label><input type="number" id="lf-m" min="0" max="600" inputmode="numeric" value="${cur}">
     <div class="chips-row" style="margin-top:6px">${[0, 10, 20, 30, 45, 60, 90].map((m) => `<button class="chip btn-chip" data-m="${m}">${m}</button>`).join('')}</div>
-    <p class="muted" style="margin-top:8px;font-size:13px">${need} Schon vergebene Punkte bleiben. Es ändert sich nur die Zeit, und damit Ziele und Serie dieses Tages.</p>
+    <p class="muted" style="margin-top:8px;font-size:13px">${need} Schon vergebene Punkte bleiben. Kommst du von unter 5 auf 5 Minuten oder mehr, gibt es die Streak-Punkte dieses Tages einmalig dazu. Sonst ändert sich nur die Zeit, und damit Ziele und Serie.</p>
     <div class="btns"><button class="btn primary" id="lf-ok">Speichern</button><button class="btn" data-close>Abbrechen</button></div>`, {
     onMount: (el, close) => {
       el.querySelectorAll('[data-m]').forEach((c) => c.addEventListener('click', () => (el.querySelector('#lf-m').value = c.dataset.m)));

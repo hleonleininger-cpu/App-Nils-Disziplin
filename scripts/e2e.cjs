@@ -426,6 +426,23 @@ async function waitServer() {
     ok((await page.locator('select[data-path="dayEnd"]').inputValue()) === '180', 'Tagesende 03:00 ist gespeichert');
     await page.locator('select[data-path="dayEnd"]').selectOption('0');
     await page.waitForTimeout(300);
+    // Gestern nachtragen: Seite, Wasser und Lernzeit für den Vortag
+    await page.goto(URL + '#/gestern');
+    await page.waitForSelector('[data-act="g-water"]', { timeout: 5000 }).catch(() => {});
+    ok((await page.locator('[data-act="g-water"]').count()) === 1 && (await page.locator('[data-act="a-learnfix"]').count()) === 1, 'Gestern nachtragen zeigt Lernzeit und Wasser');
+    ok((await page.locator('a[href^="#/abend?d="]').count()) === 1, 'Gestern nachtragen führt zum Abendcheck von gestern');
+    await page.locator('[data-act="g-water"]').click();
+    await page.locator('#gw-m').fill('2000');
+    await page.locator('#gw-ok').click();
+    await page.waitForTimeout(400);
+    ok(/2,00/.test(await page.locator('main, #app').first().innerText().catch(() => '')), 'Nachgetragenes Wasser steht auf der Seite');
+    await page.locator('[data-act="a-learnfix"]').click();
+    await page.locator('#lf-m').fill('12');
+    await page.locator('#lf-ok').click();
+    await page.waitForTimeout(400);
+    ok(/12 Min eingetragen/.test(await page.locator('main, #app').first().innerText().catch(() => '')), 'Nachgetragene Lernzeit steht auf der Seite');
+    await page.goto(URL + '#/settings');
+    await page.waitForSelector('.sw');
     ok(!(await page.locator('select[data-path="sport.2.type"] option[value="handball"]').count()), 'Handball ist nur für Mo und Fr wählbar');
     ok((await page.locator('select[data-path="sport.0.type"] option[value="handball"]').count()) === 1, 'Handball ist für Montag wählbar');
     // Ungültige Eingaben zerstören den Plan nicht
