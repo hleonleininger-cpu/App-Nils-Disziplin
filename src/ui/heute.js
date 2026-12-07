@@ -243,6 +243,8 @@ export default {
     <div class="card"><div class="row sp"><h2>Freizeit</h2><small>${free.takenMin ? `${free.takenMin} Min genommen` : 'noch nichts genommen'}${free.pending ? ` · ${free.pending} geplant` : ''}</small></div>
       <p class="muted" style="margin:6px 0 0;font-size:13px">Erst die Aufgaben. Jeder Druck schiebt den Rest des Tages um 15 Minuten nach hinten, aber nur, wenn danach noch alles reinpasst.</p>
       <div class="btns"><button class="btn" data-act="h-free">15 Minuten Freizeit</button></div></div>
+    <div class="card"><div class="row sp"><h2>Gestern nachtragen</h2><a class="btn sm" href="#/gestern">Öffnen</a></div>
+      <p class="muted" style="margin:6px 0 0;font-size:13px">Lernzeit, Wasser, Aufgaben und den Abendcheck für gestern eintragen, zum Beispiel wenn du nach Mitternacht weitergemacht hast.</p></div>
     <div class="card tight" data-act="h-teaser"><div class="row sp"><h2>${icon('bulb', 16)} Denkaufgabe des Tages</h2><small>Tippen für Lösung</small></div><p style="margin-top:6px">${esc(teaser.q)}</p><p class="ok teaser-a" hidden>${esc(teaser.a)}</p></div>
     <div class="btns"><a class="btn" href="#/hausaufgaben">${icon('pencil', 16)} Hausaufgabe eintragen</a></div>
     <div class="btns"><button class="btn" data-act="h-oversleep">Verschlafen</button><button class="btn" data-act="h-evening">Abendcheck</button></div></details></div>`;

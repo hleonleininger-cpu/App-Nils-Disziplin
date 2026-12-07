@@ -2,6 +2,11 @@
 
 Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu (Datei `src/data/changelog.js`).
 
+## 1.3.7 (7.12.2026)
+
+- Neu: Gestern nachtragen. Auf der Heute-Seite im Bereich „Selten gebraucht“ (Karte „Gestern nachtragen“) trägst du für den Vortag nach: Lernzeit, Wasser, Aufgaben mit echter Uhrzeit (auch nach Mitternacht) und den Abendcheck. Punkte gibt es wie sonst.
+- Rettest du einen als verpasst gezählten Tag, etwa mit 5 Minuten Lernzeit oder einer angenommenen Begründung, nimmt die App die Folgen zurück: die „Tag verpasst“-Meldung, die Strafe für heute und den Wiedereinstieg. Das geht nur für gestern, nicht für ältere Tage. Die Lernzeit lässt sich jetzt auch bei heute und gestern mit Streak-Punkten nachholen, wenn der Tag vorher unter 5 Minuten lag.
+
 ## 1.3.6 (7.12.2026)
 
 - Neu: Tagesende. Wenn du nach Mitternacht noch wach bist, kannst du unter Mehr > Zeiten einstellen, wann dein Tag endet („Der Tag endet um“: Mitternacht, 01:00 bis 04:00). Bis dahin gehört alles noch zum Vortag: Abendcheck, Lernen, Abhaken, Wasser und Gute Taten. Der neue Tag beginnt erst zur eingestellten Uhrzeit, und der Vortag zählt erst dann als abgeschlossen.

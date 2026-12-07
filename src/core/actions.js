@@ -379,7 +379,7 @@ export function finishBlock(date, block, info = {}) {
   store.updateDay(date, (d) => {
     d.done = d.done || {};
     // Nachträglich eingetragen: es zählen die geplanten Zeiten des Blocks, nicht der Moment des Eintragens
-    d.done[block.id] = info.late ? { start: block.start, end: block.start + minutes, min: minutes, late: true } : { start: startedAt ?? now - minutes, end: now, min: minutes };
+    d.done[block.id] = info.late ? { start: info.start ?? block.start, end: (info.start ?? block.start) + minutes, min: minutes, late: true } : { start: startedAt ?? now - minutes, end: now, min: minutes };
     if (d.started) delete d.started[block.id];
     if (block.kind === 'free') {
       d.freeLog = d.freeLog || [];
@@ -723,6 +723,68 @@ export function addLearnSeconds(date, sec, { silent = true, future = true } = {}
   return event;
 }
 
+// ---------- Gestern nachtragen ----------
+/** Nachtragen geht nur für den Vortag. */
+export const canLateEdit = (date) => Boolean(date) && date === addDays(todayStr(), -1) && date >= (store.getMeta().startDate || '');
+/**
+ * Wurde der Vortag erst durch das Nachtragen gerettet (Lernzeit oder angenommene Begründung), nimmt die App die Folgen des
+ * „verpassten Tages“ zurück: Meldung, Strafe am Folgetag und Wiedereinstieg. Die Serie rechnet sich aus den Tagen selbst neu.
+ */
+export function afterPastEdit(date) {
+  const today = todayStr();
+  if (date >= today) return false;
+  const D = store.getDay(date);
+  if (disc.dayStatus(D, date, today, store.getMeta()) === 'missed') return false;
+  const m0 = store.getMeta();
+  const hadAlert = m0.alerts.some((a) => a.type === 'missed' && a.date === date);
+  const hadRec = m0.recovery?.missDate === date;
+  const hadPun = Object.values(m0.comps || {}).some((c) => c?.punish && c.from === date);
+  if (!hadAlert && !hadRec && !hadPun) return false;
+  store.updateMeta((m) => {
+    m.alerts = m.alerts.filter((a) => !(a.type === 'missed' && a.date === date));
+    for (const k of Object.keys(m.comps || {})) if (m.comps[k]?.punish && m.comps[k].from === date) delete m.comps[k];
+    if (m.recovery?.missDate === date && !m.recovery.done) m.recovery = null;
+  });
+  return true;
+}
+/** Block von gestern mit echter Zeit abhaken. Punkte gibt es wie sonst. */
+export function finishPast(date, id, { start, min, pages = 0 }) {
+  if (!canLateEdit(date)) return { ok: false, msg: 'Nachtragen geht nur für gestern.' };
+  const b = planFor(date).blocks.find((x) => x.id === id);
+  if (!b || !CORRECT_KINDS.includes(b.kind) || b.fixed || b.window || b.status === 'done') return { ok: false, msg: 'Diesen Block kannst du nicht nachtragen.' };
+  if (!TIME_OK.test(start || '')) return { ok: false, msg: 'Bitte eine Uhrzeit eintragen.' };
+  const m = Math.round(Number(min));
+  if (!Number.isFinite(m) || m < 5 || m > 300) return { ok: false, msg: 'Die Dauer liegt zwischen 5 und 300 Minuten.' };
+  const s0 = toMin(start);
+  if (s0 + m > 24 * 60 + 360) return { ok: false, msg: 'Das Ende liegt zu spät.' };
+  const pg = b.kind === 'read' ? Math.max(0, Math.min(500, Math.round(Number(pages) || 0))) : 0;
+  const r = finishBlock(date, b, { minutes: m, late: true, start: s0, pages: pg });
+  store.updateMeta((mm) => (mm.carry = mm.carry.filter((c) => !(c.from === date && c.kind === b.kind && !c.manual && !c.when))));
+  afterPastEdit(date);
+  return { ok: true, points: r.points };
+}
+/** Wassermenge eines Tages auf den echten Wert setzen (nur gestern oder heute). */
+export function setWaterTotal(date, ml) {
+  const v = Math.round(Number(ml));
+  if (!Number.isFinite(v) || v < 0 || v > 10000) return { ok: false, msg: 'Die Menge liegt zwischen 0 und 10000 ml.' };
+  const today = todayStr();
+  if (date !== today && !canLateEdit(date)) return { ok: false, msg: 'Nur für heute und gestern.' };
+  const S = store.getSettings();
+  let hit = false;
+  store.updateDay(date, (d) => {
+    d.water = v;
+    if (v >= S.waterGoal && !d.waterAwarded) {
+      d.waterAwarded = true;
+      hit = true;
+    }
+  });
+  if (hit) {
+    award(date, disc.POINTS.water, 'Wasserziel');
+    checkAllGoals(date);
+  }
+  return { ok: true, goal: v >= S.waterGoal };
+}
+
 export const LEARN_FIX_DAYS = 7;
 /** Eingetragene Lernzeit eines Tages auf den echten Wert setzen (z. B. wenn der Timer weiterlief). Punkte bleiben, wie sie sind. */
 export function correctLearnTime(date, minutes) {
@@ -740,6 +802,13 @@ export function correctLearnTime(date, minutes) {
     d.learnSec = newSec;
     d.learnFix = { from: Math.round(oldSec / 60), to: m, t: Date.now() };
   });
+  const gained = oldSec < disc.STREAK_MIN * 60 && newSec >= disc.STREAK_MIN * 60;
+  if (gained && !store.getDay(date).streakCounted) {
+    const streak = disc.computeStreak(store.allDays(), date, store.getMeta());
+    store.updateDay(date, (d) => (d.streakCounted = true), { silent: true });
+    award(date, disc.POINTS.learnBase + disc.POINTS.streakDay * Math.min(10, streak), 'Streak-Tag');
+  }
+  afterPastEdit(date);
   return { ok: true, from: oldSec / 60, to: m, changed: true, streakLost: oldSec >= disc.STREAK_MIN * 60 && newSec < disc.STREAK_MIN * 60, streakGained: oldSec < disc.STREAK_MIN * 60 && newSec >= disc.STREAK_MIN * 60 };
 }
 
@@ -915,6 +984,7 @@ export function submitExcuse(date, { cat, text }) {
     d.excuse = { cat, text, accepted: v.ok, msg: v.msg || '', ts: nowTs() };
   });
   store.set('excuse:' + date, { cat, text, accepted: v.ok, ts: nowTs() });
+  afterPastEdit(date);
   // Ein echter Grund: keine Strafe und auch kein Ausgleich. Die Serie bleibt (der Tag zählt als entschuldigt).
   return v;
 }

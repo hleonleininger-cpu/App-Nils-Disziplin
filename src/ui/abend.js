@@ -9,7 +9,7 @@ import { esc, copyText, nameOf } from '../lib/util.js';
 import { runItems } from './itemrunner.js';
 import { icon } from './icons.js';
 import { ring } from './components.js';
-import { ACT, go } from './nav.js';
+import { ACT, go, hashParams } from './nav.js';
 import { toast } from './fx.js';
 import { promptFor } from './lernen.js';
 
@@ -22,7 +22,8 @@ export default {
     return `<div id="eve"></div>`;
   },
   mount(root) {
-    const date = todayStr();
+    const wanted = hashParams().d;
+    const date = wanted && A.canLateEdit(wanted) ? wanted : todayStr(); // „Gestern nachtragen“ öffnet den Abendcheck für den Vortag
     const D = store.getDay(date);
     const learnMin = disc.learnMinutes(D);
     const needExcuse = learnMin < disc.STREAK_MIN && !D.excuse?.accepted;
