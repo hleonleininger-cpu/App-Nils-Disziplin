@@ -163,6 +163,7 @@ function dropEditTime(d, id) {
   if (!e) return;
   delete e.start;
   delete e.dur;
+  delete e.title; // die neue Auswahl (Fach, Thema, Buch) bestimmt den Namen, ein früher festgehaltener Name würde sie überdecken
   if (!Object.keys(e).length) delete d.edits[id];
 }
 export function setLearnPick(date, pick) {
@@ -545,7 +546,15 @@ export function editBlock(date, blockId, { title, start, dur }) {
   if (start && !TIME_OK.test(start)) return { ok: false, msg: 'Bitte eine Uhrzeit eintragen oder das Feld leer lassen.' };
   const d = dur === '' || dur == null ? null : Math.round(Number(dur));
   if (d != null && (!Number.isFinite(d) || d < 5 || d > 300)) return { ok: false, msg: 'Die Dauer liegt zwischen 5 und 300 Minuten.' };
-  const t = String(title || '').trim().slice(0, 60);
+  let t = String(title || '').trim().slice(0, 60);
+  if (t && !blockId.startsWith('custom-')) {
+    // Der Name steht im Dialog schon vorausgefüllt. Nur ein wirklich geänderter Name wird festgehalten, sonst bliebe er für immer stehen.
+    const D0 = store.getDay(date);
+    const edits = { ...(D0.edits || {}) };
+    delete edits[blockId];
+    const base = planFor(date, { D: { ...D0, edits } }).blocks.find((b) => b.id === blockId);
+    if (base && base.title === t) t = '';
+  }
   store.updateDay(date, (x) => {
     if (blockId.startsWith('custom-')) {
       const c = (x.custom || []).find((y) => `custom-${y.id}` === blockId);
