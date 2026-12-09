@@ -1,6 +1,13 @@
 // Kurze Änderungsnotizen pro Version. Neueste zuerst. Wird unter Mehr > Was ist neu angezeigt.
 export const CHANGES = [
   {
+    version: '1.3.9',
+    date: '9.12.2026',
+    items: [
+      "Behoben: „Anderes zuerst“ (Was zuerst?) wirkte bei Blöcken mit fester Uhrzeit nicht. Wenn du zum Beispiel Lernen auf 17:00 gelegt hattest und um 16:11 „Lernen“ gewählt hast, blieb alles bei 17:00. Jetzt gilt deine Wahl: Der Block beginnt sofort und ist der aktuelle Block. Hat die feste Zeit schon begonnen, ändert sich nichts.",
+    ],
+  },
+  {
     version: '1.3.8',
     date: '9.12.2026',
     items: [

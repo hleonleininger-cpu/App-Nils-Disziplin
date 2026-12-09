@@ -734,3 +734,39 @@ describe('Neue Auswahl ersetzt ältere Zeit-Änderung', () => {
     expect(store.getDay('2026-12-09').edits.learn).toEqual({ title: 'Mathe Klausur' });
   });
 });
+
+describe('„Was zuerst?“ mit fester Uhrzeit', () => {
+  const D = '2026-12-09';
+  function setup() {
+    boot(D, '08:00');
+    store.updateSettings((s) => (s.autoSportTimes = false));
+    A.setLearnPick(D, { mode: 'school', subject: 'Mathe', what: '', time: { start: '17:00', dur: 60 } });
+    store.getBooks().length || 0;
+    setSimulated(D, '16:11');
+  }
+  it('Wahl von „Lernen“ holt den Block auf jetzt und macht ihn zum aktuellen', () => {
+    setup();
+    A.editBlock(D, 'read', { title: '', start: '16:00', dur: 30 });
+    const before = A.planFor(D);
+    expect(before.blocks.find((b) => b.id === 'learn').start).toBe(17 * 60);
+    A.chooseBock(D, 'learn', 'learn');
+    const p = A.planFor(D);
+    const l = p.blocks.find((b) => b.id === 'learn');
+    expect(l.start).toBe(16 * 60 + 11);
+    expect(l.dur).toBe(60);
+    expect(p.current.id).toBe('learn');
+  });
+  it('ohne Wahl bleibt die feste Uhrzeit, und eine spätere Zeit wird nie vorgezogen, wenn sie schon begonnen hat', () => {
+    setup();
+    expect(A.planFor(D).blocks.find((b) => b.id === 'learn').start).toBe(17 * 60);
+    setSimulated(D, '17:20');
+    A.chooseBock(D, 'learn', 'learn');
+    expect(A.planFor(D).blocks.find((b) => b.id === 'learn').start).toBe(17 * 60);
+  });
+  it('Lernen lässt sich nach der Wahl normal starten und abhaken', () => {
+    setup();
+    A.chooseBock(D, 'learn', 'learn');
+    A.startBlock(D, 'learn');
+    expect(A.planFor(D).blocks.find((b) => b.id === 'learn').status).toBe('running');
+  });
+});

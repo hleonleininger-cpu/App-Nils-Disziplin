@@ -2,6 +2,10 @@
 
 Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu (Datei `src/data/changelog.js`).
 
+## 1.3.9 (9.12.2026)
+
+- Behoben: „Anderes zuerst“ (Was zuerst?) wirkte bei Blöcken mit fester Uhrzeit nicht. Wenn du zum Beispiel Lernen auf 17:00 gelegt hattest und um 16:11 „Lernen“ gewählt hast, blieb alles bei 17:00. Jetzt gilt deine Wahl: Der Block beginnt sofort und ist der aktuelle Block. Hat die feste Zeit schon begonnen, ändert sich nichts.
+
 ## 1.3.8 (9.12.2026)
 
 - Behoben: Hast du bei Lernen oder Lesen erst über „Ändern“ eine Uhrzeit gesetzt und später in der Auswahl eine neue eingetragen, blieb die alte Zeit stehen (zum Beispiel oben in der Leiste 11:35 statt 17:00). Jetzt gilt immer die zuletzt eingetragene Zeit. Ein geänderter Name bleibt dabei erhalten.
