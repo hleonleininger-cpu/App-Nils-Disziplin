@@ -1,6 +1,13 @@
 // Kurze Änderungsnotizen pro Version. Neueste zuerst. Wird unter Mehr > Was ist neu angezeigt.
 export const CHANGES = [
   {
+    version: '1.3.8',
+    date: '9.12.2026',
+    items: [
+      "Behoben: Hast du bei Lernen oder Lesen erst über „Ändern“ eine Uhrzeit gesetzt und später in der Auswahl eine neue eingetragen, blieb die alte Zeit stehen (zum Beispiel oben in der Leiste 11:35 statt 17:00). Jetzt gilt immer die zuletzt eingetragene Zeit. Ein geänderter Name bleibt dabei erhalten.",
+    ],
+  },
+  {
     version: '1.3.7',
     date: '7.12.2026',
     items: [

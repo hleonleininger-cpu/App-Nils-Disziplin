@@ -708,3 +708,29 @@ describe('Lernzeit korrigieren', () => {
     expect(D().learnFix).toBeUndefined();
   });
 });
+
+describe('Neue Auswahl ersetzt ältere Zeit-Änderung', () => {
+  const learn = () => A.planFor('2026-12-09').blocks.find((b) => b.kind === 'learn');
+  it('Lernen: erst „Ändern“ auf 11:35, dann Auswahl mit 17:00 zeigt 17:00', () => {
+    boot('2026-12-09', '08:00');
+    setSimulated('2026-12-09', '13:05');
+    A.editBlock('2026-12-09', 'learn', { title: '', start: '11:35', dur: 45 });
+    expect(learn().start).toBe(11 * 60 + 35);
+    A.setLearnPick('2026-12-09', { mode: 'school', subject: 'Mathe', what: '', time: { start: '17:00', dur: 45 } });
+    expect(learn().start).toBe(17 * 60);
+    expect(store.getDay('2026-12-09').edits?.learn?.start).toBeUndefined();
+  });
+  it('Lernen: Auswahl, dann „Ändern“ gilt weiter die neuere Eingabe', () => {
+    boot('2026-12-09', '08:00');
+    setSimulated('2026-12-09', '13:05');
+    A.setLearnPick('2026-12-09', { mode: 'school', subject: 'Mathe', what: '', time: { start: '11:35', dur: 45 } });
+    A.editBlock('2026-12-09', 'learn', { title: '', start: '17:00', dur: 45 });
+    expect(learn().start).toBe(17 * 60);
+  });
+  it('ein geänderter Titel bleibt erhalten, wenn nur die Zeit neu gewählt wird', () => {
+    boot('2026-12-09', '08:00');
+    A.editBlock('2026-12-09', 'learn', { title: 'Mathe Klausur', start: '11:35', dur: 30 });
+    A.setLearnPick('2026-12-09', { mode: 'school', subject: 'Mathe', what: '', time: { start: '17:00', dur: 45 } });
+    expect(store.getDay('2026-12-09').edits.learn).toEqual({ title: 'Mathe Klausur' });
+  });
+});

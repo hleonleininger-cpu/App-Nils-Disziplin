@@ -2,6 +2,10 @@
 
 Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu (Datei `src/data/changelog.js`).
 
+## 1.3.8 (9.12.2026)
+
+- Behoben: Hast du bei Lernen oder Lesen erst über „Ändern“ eine Uhrzeit gesetzt und später in der Auswahl eine neue eingetragen, blieb die alte Zeit stehen (zum Beispiel oben in der Leiste 11:35 statt 17:00). Jetzt gilt immer die zuletzt eingetragene Zeit. Ein geänderter Name bleibt dabei erhalten.
+
 ## 1.3.7 (7.12.2026)
 
 - Neu: Gestern nachtragen. Auf der Heute-Seite im Bereich „Selten gebraucht“ (Karte „Gestern nachtragen“) trägst du für den Vortag nach: Lernzeit, Wasser, Aufgaben mit echter Uhrzeit (auch nach Mitternacht) und den Abendcheck. Punkte gibt es wie sonst.
