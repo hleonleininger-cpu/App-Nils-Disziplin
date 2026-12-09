@@ -486,7 +486,7 @@ export function buildDay(ctx) {
       if (!f.optional) overflow.push({ id: f.id, kind: f.kind, min: f.dur, title: f.title, carryable: f.carryable, carried: f.carried });
       continue;
     }
-    add({ ...f, start: spot.start, dur: spot.dur, status: 'pending', shrunk: spot.dur < f.dur });
+    add({ ...f, start: spot.start, dur: spot.dur, status: 'pending', shrunk: spot.dur < f.dur, ...(f === chosenDef ? { chosenNow: true } : {}) });
   }
 
   for (const b of blocks) if (b.subFn) b.sub = b.subFn(b.start, b);

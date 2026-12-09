@@ -1,6 +1,14 @@
 // Kurze Änderungsnotizen pro Version. Neueste zuerst. Wird unter Mehr > Was ist neu angezeigt.
 export const CHANGES = [
   {
+    version: '1.4.0',
+    date: '9.12.2026',
+    items: [
+      "Neu: „Aus Versehen gestartet“. Läuft ein Block, den du gar nicht begonnen hast (zum Beispiel Lesen), nimmt dieser Knopf unter „Fertig“ den Start zurück. Der Block ist danach wieder offen, nichts wird als erledigt gezählt.",
+      "Behoben: „Freizeit“ aus „Was zuerst?“ wurde nicht zum aktuellen Block, wenn davor ein Block mit fester Uhrzeit stand (zum Beispiel Lesen um 16:00). Jetzt wird jeder bewusst gewählte Block der aktuelle.",
+    ],
+  },
+  {
     version: '1.3.9',
     date: '9.12.2026',
     items: [

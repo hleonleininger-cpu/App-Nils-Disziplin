@@ -770,3 +770,32 @@ describe('„Was zuerst?“ mit fester Uhrzeit', () => {
     expect(A.planFor(D).blocks.find((b) => b.id === 'learn').status).toBe('running');
   });
 });
+
+describe('Aus Versehen gestartet und Freizeit wählen', () => {
+  const D = '2026-12-09';
+  function setup() {
+    boot(D, '08:00');
+    store.updateSettings((s) => (s.autoSportTimes = false));
+    A.editBlock(D, 'read', { title: '', start: '16:00', dur: 30 });
+    setSimulated(D, '16:11');
+  }
+  it('Start zurücknehmen macht den Block wieder offen und löscht nichts', () => {
+    setup();
+    A.startBlock(D, 'read');
+    expect(A.planFor(D).blocks.find((b) => b.id === 'read').status).toBe('running');
+    A.cancelStart(D, 'read');
+    const b = A.planFor(D).blocks.find((x) => x.id === 'read');
+    expect(b.status).toBe('pending');
+    expect(store.getDay(D).done?.read).toBeUndefined();
+  });
+  it('„Freizeit“ aus „Was zuerst?“ wird der aktuelle Block, auch wenn Lesen früher festgelegt ist', () => {
+    setup();
+    expect(A.requestFree(D).ok).toBe(true);
+    expect(A.planFor(D).current.id).not.toBe('free-1');
+    A.chooseBock(D, 'free', 'free-1');
+    const p = A.planFor(D);
+    expect(p.current.id).toBe('free-1');
+    A.startBlock(D, 'free-1');
+    expect(A.planFor(D).blocks.find((b) => b.id === 'free-1').status).toBe('running');
+  });
+});

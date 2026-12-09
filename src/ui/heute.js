@@ -149,11 +149,11 @@ function heroHtml(plan, today, S) {
         else actions += `<button class="btn" data-act="h-learn" data-id="${idq}">Mit dem Vorschlag starten</button>`;
       } else if (b.kind === 'learn' && !b.school) {
         actions = `<button class="btn big" data-act="h-learn" data-id="${idq}">${started ? 'Weiterlernen' : 'Lektion starten'}</button>
-          <div class="two"><button class="btn" data-act="h-focus">Fokus starten</button><button class="btn" data-act="h-mini">5-Min-Mini</button></div>${swap}`;
+          <div class="two"><button class="btn" data-act="h-focus">Fokus starten</button><button class="btn" data-act="h-mini">5-Min-Mini</button></div>${swap}${started ? `<button class="btn ghost" data-act="h-unstart" data-id="${idq}">Aus Versehen gestartet</button>` : ''}`;
       } else if (run) {
         const limit = b.kind === 'free' ? b.dur * 60 : 0;
         extra = `<div class="timer" data-since="${started.ts}" ${limit ? `data-limit="${limit}"` : ''}>00:00</div>`;
-        actions = `<button class="btn big" data-act="h-done" data-id="${idq}">${b.kind === 'free' ? 'Freizeit beenden' : 'Fertig'}</button>${A.canBackdate(b) ? `<button class="btn" data-act="a-back" data-id="${idq}" data-d="${today}">${icon('clock', 16)} Beginn korrigieren</button>` : ''}`;
+        actions = `<button class="btn big" data-act="h-done" data-id="${idq}">${b.kind === 'free' ? 'Freizeit beenden' : 'Fertig'}</button>${A.canBackdate(b) ? `<button class="btn" data-act="a-back" data-id="${idq}" data-d="${today}">${icon('clock', 16)} Beginn korrigieren</button>` : ''}<button class="btn ghost" data-act="h-unstart" data-id="${idq}">Aus Versehen gestartet</button>`;
       } else {
         const label = b.kind === 'free' ? 'Freizeit starten' : b.kind === 'sport' ? 'Los geht\'s' : 'Starten';
         actions = `<button class="btn big" data-act="h-start" data-id="${idq}">${label}</button>${b.punish ? '' : `<div class="two">${swap}${b.kind === 'free' ? '' : `<button class="btn" data-act="h-skip" data-id="${idq}">Später</button>`}</div>`}${A.canBackdate(b) ? `<button class="btn ghost" data-act="a-back" data-id="${idq}" data-d="${today}">${icon('clock', 16)} Schon angefangen?</button>` : ''}`;
@@ -358,6 +358,10 @@ ACT['h-learn'] = (el) => {
 };
 ACT['h-mini'] = () => go('#/session?mini=1');
 ACT['h-start'] = (el) => A.startBlock(today(), el.dataset.id);
+ACT['h-unstart'] = (el) => {
+  A.cancelStart(today(), el.dataset.id);
+  toast('Start zurückgenommen. Der Block ist wieder offen.', { kind: 'good' });
+};
 ACT['h-done'] = (el) => {
   const b = blockById(el.dataset.id);
   if (!b) return;

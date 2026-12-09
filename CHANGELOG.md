@@ -2,6 +2,11 @@
 
 Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu (Datei `src/data/changelog.js`).
 
+## 1.4.0 (9.12.2026)
+
+- Neu: „Aus Versehen gestartet“. Läuft ein Block, den du gar nicht begonnen hast (zum Beispiel Lesen), nimmt dieser Knopf unter „Fertig“ den Start zurück. Der Block ist danach wieder offen, nichts wird als erledigt gezählt.
+- Behoben: „Freizeit“ aus „Was zuerst?“ wurde nicht zum aktuellen Block, wenn davor ein Block mit fester Uhrzeit stand (zum Beispiel Lesen um 16:00). Jetzt wird jeder bewusst gewählte Block der aktuelle.
+
 ## 1.3.9 (9.12.2026)
 
 - Behoben: „Anderes zuerst“ (Was zuerst?) wirkte bei Blöcken mit fester Uhrzeit nicht. Wenn du zum Beispiel Lernen auf 17:00 gelegt hattest und um 16:11 „Lernen“ gewählt hast, blieb alles bei 17:00. Jetzt gilt deine Wahl: Der Block beginnt sofort und ist der aktuelle Block. Hat die feste Zeit schon begonnen, ändert sich nichts.
