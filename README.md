@@ -187,3 +187,6 @@ Der Fokus der App heißt „Disziplin“, der iPhone-Kurzbefehl „Fokus Diszipl
 - Keine Passwörter oder Schlüssel im Code. Zugang nur über Umgebungsvariablen (`.env` ist in `.gitignore`).
 - Alle Cloud-Daten hängen an `auth.uid()` (Row Level Security). Ohne Login sieht niemand etwas.
 - *Mehr > Sicherung* exportiert alles als JSON, *Sicherung laden* spielt es zurück.
+
+## JARVIS-Zugang (lesend)
+Die Edge Function `jarvis-heute` liefert dem lokalen Assistenten JARVIS das Tageslog von heute, Serie/Punkte und offene Hausaufgaben (nur Lesen, GET mit Header `x-jarvis-secret`). Einspielen: Migration `0004_jarvis_heute.sql` im SQL Editor ausführen und die Funktion deployen (`supabase functions deploy jarvis-heute --no-verify-jwt`). Das Geheimnis steht danach in `public.push_config` unter `jarvis_secret` (Table Editor) und kommt auf dem PC in den Schlüsselbund von JARVIS.
