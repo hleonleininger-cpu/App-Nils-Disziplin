@@ -157,6 +157,14 @@ function cleanTime(t, min, max, def) {
   if (d < min || d > max) return undefined;
   return { start: t.start, dur: d };
 }
+/** Eine neue Auswahl mit Uhrzeit ersetzt eine ältere Änderung von Beginn und Dauer, sonst bliebe die alte Zeit stehen. */
+function dropEditTime(d, id) {
+  const e = d.edits?.[id];
+  if (!e) return;
+  delete e.start;
+  delete e.dur;
+  if (!Object.keys(e).length) delete d.edits[id];
+}
 export function setLearnPick(date, pick) {
   const time = cleanTime(pick.time, 10, 240, 45);
   if (time === undefined) return { ok: false, msg: 'Die Zeit für das Lernen stimmt nicht: Beginn als Uhrzeit, Dauer 10 bis 240 Minuten.' };
@@ -180,6 +188,7 @@ export function setLearnPick(date, pick) {
     });
   }
   store.updateDay(date, (d) => {
+    if (time) dropEditTime(d, 'learn');
     d.picks = { ...(d.picks || {}), learn: p, at: nowTs() };
   });
   return { ok: true };
@@ -200,6 +209,7 @@ export function setReadPick(date, bookId, page, rawTime) {
     });
   }
   store.updateDay(date, (d) => {
+    if (time) dropEditTime(d, 'read');
     d.picks = { ...(d.picks || {}), read: time ? { bookId, time } : { bookId }, at: nowTs() };
     d.readStart = { bookId, page: pg };
   });
