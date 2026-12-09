@@ -734,3 +734,68 @@ describe('Neue Auswahl ersetzt ältere Zeit-Änderung', () => {
     expect(store.getDay('2026-12-09').edits.learn).toEqual({ title: 'Mathe Klausur' });
   });
 });
+
+describe('„Was zuerst?“ mit fester Uhrzeit', () => {
+  const D = '2026-12-09';
+  function setup() {
+    boot(D, '08:00');
+    store.updateSettings((s) => (s.autoSportTimes = false));
+    A.setLearnPick(D, { mode: 'school', subject: 'Mathe', what: '', time: { start: '17:00', dur: 60 } });
+    store.getBooks().length || 0;
+    setSimulated(D, '16:11');
+  }
+  it('Wahl von „Lernen“ holt den Block auf jetzt und macht ihn zum aktuellen', () => {
+    setup();
+    A.editBlock(D, 'read', { title: '', start: '16:00', dur: 30 });
+    const before = A.planFor(D);
+    expect(before.blocks.find((b) => b.id === 'learn').start).toBe(17 * 60);
+    A.chooseBock(D, 'learn', 'learn');
+    const p = A.planFor(D);
+    const l = p.blocks.find((b) => b.id === 'learn');
+    expect(l.start).toBe(16 * 60 + 11);
+    expect(l.dur).toBe(60);
+    expect(p.current.id).toBe('learn');
+  });
+  it('ohne Wahl bleibt die feste Uhrzeit, und eine spätere Zeit wird nie vorgezogen, wenn sie schon begonnen hat', () => {
+    setup();
+    expect(A.planFor(D).blocks.find((b) => b.id === 'learn').start).toBe(17 * 60);
+    setSimulated(D, '17:20');
+    A.chooseBock(D, 'learn', 'learn');
+    expect(A.planFor(D).blocks.find((b) => b.id === 'learn').start).toBe(17 * 60);
+  });
+  it('Lernen lässt sich nach der Wahl normal starten und abhaken', () => {
+    setup();
+    A.chooseBock(D, 'learn', 'learn');
+    A.startBlock(D, 'learn');
+    expect(A.planFor(D).blocks.find((b) => b.id === 'learn').status).toBe('running');
+  });
+});
+
+describe('Aus Versehen gestartet und Freizeit wählen', () => {
+  const D = '2026-12-09';
+  function setup() {
+    boot(D, '08:00');
+    store.updateSettings((s) => (s.autoSportTimes = false));
+    A.editBlock(D, 'read', { title: '', start: '16:00', dur: 30 });
+    setSimulated(D, '16:11');
+  }
+  it('Start zurücknehmen macht den Block wieder offen und löscht nichts', () => {
+    setup();
+    A.startBlock(D, 'read');
+    expect(A.planFor(D).blocks.find((b) => b.id === 'read').status).toBe('running');
+    A.cancelStart(D, 'read');
+    const b = A.planFor(D).blocks.find((x) => x.id === 'read');
+    expect(b.status).toBe('pending');
+    expect(store.getDay(D).done?.read).toBeUndefined();
+  });
+  it('„Freizeit“ aus „Was zuerst?“ wird der aktuelle Block, auch wenn Lesen früher festgelegt ist', () => {
+    setup();
+    expect(A.requestFree(D).ok).toBe(true);
+    expect(A.planFor(D).current.id).not.toBe('free-1');
+    A.chooseBock(D, 'free', 'free-1');
+    const p = A.planFor(D);
+    expect(p.current.id).toBe('free-1');
+    A.startBlock(D, 'free-1');
+    expect(A.planFor(D).blocks.find((b) => b.id === 'free-1').status).toBe('running');
+  });
+});

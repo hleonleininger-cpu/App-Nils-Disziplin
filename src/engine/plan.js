@@ -470,6 +470,11 @@ export function buildDay(ctx) {
   }
   const base = Math.max(bockStart, now == null ? 0 : now);
   // Zeiten, die Nils selbst festgelegt hat: genau dann, als Fenster. Alles andere wird um sie herum geplant.
+  // Hat Nils bewusst gewählt, was zuerst kommt, gilt seine feste Uhrzeit für diesen Block nicht mehr: Er beginnt jetzt.
+  if (chosenDef && chosenDef.at != null && now != null && chosenDef.at > now && pendingDefs.includes(chosenDef)) {
+    add({ ...chosenDef, at: undefined, start: Math.ceil(now), status: 'pending', chosenNow: true });
+    pendingDefs = pendingDefs.filter((x) => x !== chosenDef);
+  }
   for (const f of pendingDefs.filter((x) => x.at != null)) {
     add({ ...f, start: f.at, status: flexStatus(f.id, f.at + f.dur, true), scheduled: true });
   }
@@ -481,7 +486,7 @@ export function buildDay(ctx) {
       if (!f.optional) overflow.push({ id: f.id, kind: f.kind, min: f.dur, title: f.title, carryable: f.carryable, carried: f.carried });
       continue;
     }
-    add({ ...f, start: spot.start, dur: spot.dur, status: 'pending', shrunk: spot.dur < f.dur });
+    add({ ...f, start: spot.start, dur: spot.dur, status: 'pending', shrunk: spot.dur < f.dur, ...(f === chosenDef ? { chosenNow: true } : {}) });
   }
 
   for (const b of blocks) if (b.subFn) b.sub = b.subFn(b.start, b);
@@ -513,7 +518,7 @@ export function buildDay(ctx) {
     else if (blocks.find((b) => b.id === 'morning').status === 'pending' && now >= planWake - 120 && !(school.lessons.length && now >= PERIODS[school.lessons[0].i][0] && D.wake == null && false)) current = blocks.find((b) => b.id === 'morning');
     else if (lesson) current = lesson;
     else {
-      const c = pend.filter((b) => b.kind !== 'evening').sort((a, b) => a.start - b.start)[0];
+      const c = pend.find((b) => b.chosenNow) || pend.filter((b) => b.kind !== 'evening').sort((a, b) => a.start - b.start)[0];
       current = c || (evening.status === 'pending' ? evening : null);
     }
     if (current) {
