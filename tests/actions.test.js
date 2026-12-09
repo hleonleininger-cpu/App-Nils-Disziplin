@@ -727,11 +727,25 @@ describe('Neue Auswahl ersetzt ältere Zeit-Änderung', () => {
     A.editBlock('2026-12-09', 'learn', { title: '', start: '17:00', dur: 45 });
     expect(learn().start).toBe(17 * 60);
   });
-  it('ein geänderter Titel bleibt erhalten, wenn nur die Zeit neu gewählt wird', () => {
+  it('die neue Auswahl bestimmt auch den Namen, ein alter Name überdeckt sie nicht', () => {
     boot('2026-12-09', '08:00');
     A.editBlock('2026-12-09', 'learn', { title: 'Mathe Klausur', start: '11:35', dur: 30 });
-    A.setLearnPick('2026-12-09', { mode: 'school', subject: 'Mathe', what: '', time: { start: '17:00', dur: 45 } });
-    expect(store.getDay('2026-12-09').edits.learn).toEqual({ title: 'Mathe Klausur' });
+    A.setLearnPick('2026-12-09', { mode: 'school', subject: 'Deutsch', what: '', time: { start: '17:00', dur: 45 } });
+    expect(store.getDay('2026-12-09').edits?.learn).toBeUndefined();
+    expect(learn().title).toBe('Lernen: Deutsch');
+  });
+  it('„Ändern“ speichert den vorausgefüllten Namen nicht fest, eine spätere Auswahl zeigt sich', () => {
+    boot('2026-12-09', '08:00');
+    const t0 = learn().title;
+    A.editBlock('2026-12-09', 'learn', { title: t0, start: '16:00', dur: 45 }); // Name unverändert, nur Zeit
+    expect(store.getDay('2026-12-09').edits.learn.title).toBeUndefined();
+    A.setLearnPick('2026-12-09', { mode: 'school', subject: 'Englisch', what: '' });
+    expect(learn().title).toBe('Lernen: Englisch');
+  });
+  it('ein wirklich geänderter Name bleibt bei „Ändern“ erhalten', () => {
+    boot('2026-12-09', '08:00');
+    A.editBlock('2026-12-09', 'learn', { title: 'Vokabeltest', start: '16:00', dur: 45 });
+    expect(learn().title).toBe('Vokabeltest');
   });
 });
 

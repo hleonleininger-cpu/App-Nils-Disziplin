@@ -1,6 +1,13 @@
 // Kurze Änderungsnotizen pro Version. Neueste zuerst. Wird unter Mehr > Was ist neu angezeigt.
 export const CHANGES = [
   {
+    version: '1.4.1',
+    date: '9.12.2026',
+    items: [
+      "Behoben: Änderungen in „Dein Tag“ (Lernen, Lesen) wurden an anderen Stellen nicht übernommen, wenn du den Block vorher über „Ändern“ bearbeitet hattest. Ursache: Der Dialog speicherte den vorausgefüllten Namen dauerhaft mit, danach überdeckte er jede neue Auswahl von Fach, Thema oder Buch. Jetzt wird nur ein wirklich geänderter Name festgehalten, und eine neue Auswahl ersetzt den alten Namen, die alte Zeit und die alte Dauer.",
+    ],
+  },
+  {
     version: '1.4.0',
     date: '9.12.2026',
     items: [

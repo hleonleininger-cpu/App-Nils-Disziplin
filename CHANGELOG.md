@@ -2,6 +2,10 @@
 
 Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu (Datei `src/data/changelog.js`).
 
+## 1.4.1 (9.12.2026)
+
+- Behoben: Änderungen in „Dein Tag“ (Lernen, Lesen) wurden an anderen Stellen nicht übernommen, wenn du den Block vorher über „Ändern“ bearbeitet hattest. Ursache: Der Dialog speicherte den vorausgefüllten Namen dauerhaft mit, danach überdeckte er jede neue Auswahl von Fach, Thema oder Buch. Jetzt wird nur ein wirklich geänderter Name festgehalten, und eine neue Auswahl ersetzt den alten Namen, die alte Zeit und die alte Dauer.
+
 ## 1.4.0 (9.12.2026)
 
 - Neu: „Aus Versehen gestartet“. Läuft ein Block, den du gar nicht begonnen hast (zum Beispiel Lesen), nimmt dieser Knopf unter „Fertig“ den Start zurück. Der Block ist danach wieder offen, nichts wird als erledigt gezählt.
