@@ -813,3 +813,23 @@ describe('Aus Versehen gestartet und Freizeit wählen', () => {
     expect(A.planFor(D).blocks.find((b) => b.id === 'free-1').status).toBe('running');
   });
 });
+
+describe('Lernen und Lesen nach der Abendcheck-Richtzeit', () => {
+  const D = '2026-12-09';
+  it('Lesen fällt abends nicht aus dem Plan, der Abendcheck folgt dahinter', () => {
+    boot(D, '08:00');
+    store.updateSettings((s) => (s.autoSportTimes = false));
+    setSimulated(D, '21:50');
+    const p = A.planFor(D);
+    const r = p.blocks.find((b) => b.kind === 'read');
+    expect(r).toBeTruthy();
+    expect(p.overflow.some((o) => o.kind === 'read' || o.kind === 'learn')).toBe(false);
+    const ev = p.blocks.find((b) => b.id === 'evening');
+    expect(ev.start).toBeGreaterThanOrEqual(r.end);
+  });
+  it('für spätere Tage und kurz vor Mitternacht bleibt die alte Regel', () => {
+    boot(D, '08:00');
+    setSimulated(D, '23:58');
+    expect(A.planFor(D).overflow.some((o) => o.kind === 'read')).toBe(true);
+  });
+});

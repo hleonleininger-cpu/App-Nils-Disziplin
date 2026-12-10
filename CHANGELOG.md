@@ -2,6 +2,10 @@
 
 Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu (Datei `src/data/changelog.js`).
 
+## 1.4.2 (10.12.2026)
+
+- Geändert: Lernen und Lesen fallen heute nicht mehr aus dem Plan, nur weil die Abendcheck-Richtzeit vorbei ist. Sind sie noch offen, rutschen sie dahinter (bis 23:55), und der Abendcheck verschiebt sich nach hinten. Für spätere Tage und kurz vor Mitternacht gilt weiter die alte Regel („Passt heute nicht mehr“, Verteilung auf die nächsten Tage).
+
 ## 1.4.1 (9.12.2026)
 
 - Behoben: Änderungen in „Dein Tag“ (Lernen, Lesen) wurden an anderen Stellen nicht übernommen, wenn du den Block vorher über „Ändern“ bearbeitet hattest. Ursache: Der Dialog speicherte den vorausgefüllten Namen dauerhaft mit, danach überdeckte er jede neue Auswahl von Fach, Thema oder Buch. Jetzt wird nur ein wirklich geänderter Name festgehalten, und eine neue Auswahl ersetzt den alten Namen, die alte Zeit und die alte Dauer.
