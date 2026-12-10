@@ -481,7 +481,9 @@ export function buildDay(ctx) {
   pendingDefs = pendingDefs.filter((x) => x.at == null);
   for (const f of pendingDefs) {
     const from = Math.max(base, f === chosenDef ? 0 : f.earliest || 0); // bewusste Wahl hebt "frühestens" auf
-    const spot = placeTask(occ, from, limitEnd, f.dur, f.min, now == null ? null : now);
+    let spot = placeTask(occ, from, limitEnd, f.dur, f.min, now == null ? null : now);
+    // Heute fallen Lernen und Lesen nicht aus dem Plan, nur weil die Abendcheck-Richtzeit vorbei ist: Sie rutschen dahinter (bis 23:55), der Abendcheck folgt danach.
+    if (!spot && now != null && ['learn', 'read'].includes(f.kind) && !f.optional) spot = placeTask(occ, Math.max(from, limitEnd), 24 * 60 - 5, f.dur, f.min, now);
     if (!spot) {
       if (!f.optional) overflow.push({ id: f.id, kind: f.kind, min: f.dur, title: f.title, carryable: f.carryable, carried: f.carried });
       continue;

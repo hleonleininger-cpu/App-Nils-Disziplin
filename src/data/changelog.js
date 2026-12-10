@@ -1,6 +1,13 @@
 // Kurze Änderungsnotizen pro Version. Neueste zuerst. Wird unter Mehr > Was ist neu angezeigt.
 export const CHANGES = [
   {
+    version: '1.4.2',
+    date: '10.12.2026',
+    items: [
+      "Geändert: Lernen und Lesen fallen heute nicht mehr aus dem Plan, nur weil die Abendcheck-Richtzeit vorbei ist. Sind sie noch offen, rutschen sie dahinter (bis 23:55), und der Abendcheck verschiebt sich nach hinten. Für spätere Tage und kurz vor Mitternacht gilt weiter die alte Regel („Passt heute nicht mehr“, Verteilung auf die nächsten Tage).",
+    ],
+  },
+  {
     version: '1.4.1',
     date: '9.12.2026',
     items: [

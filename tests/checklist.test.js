@@ -75,10 +75,12 @@ describe('Große Erinnerungen', () => {
     expect(alarms({ picks }, m(17, 10), new Set(), { [a.key]: m(17, 10) }).some((x) => x.key === a.key)).toBe(true);
   });
   it('Abendcheck ab der Richtzeit, solange er offen ist', () => {
-    const ev = day({}, m(21, 40)).plan.blocks.find((b) => b.id === 'evening');
-    expect(alarms({}, ev.start - 1).some((x) => x.type === 'evening')).toBe(false);
-    expect(alarms({}, ev.start + 1).some((x) => x.type === 'evening')).toBe(true);
-    expect(alarms({ evening: { done: true } }, ev.start + 1).some((x) => x.type === 'evening')).toBe(false);
+    // Lernen und Lesen sind erledigt: dann ist der Abendcheck ab der Richtzeit dran
+    const fin = { learnSec: 7200, done: { learn: { start: m(16), end: m(16, 45), min: 45 }, 'learn-2': { start: m(18), end: m(18, 45), min: 45 }, read: { start: m(17), end: m(17, 20), min: 20 } } };
+    const ev = day(fin, m(21, 40)).plan.blocks.find((b) => b.id === 'evening');
+    expect(alarms(fin, ev.start - 1).some((x) => x.type === 'evening')).toBe(false);
+    expect(alarms(fin, ev.start + 1).some((x) => x.type === 'evening')).toBe(true);
+    expect(alarms({ ...fin, evening: { done: true } }, ev.start + 1).some((x) => x.type === 'evening')).toBe(false);
   });
   it('höchstens ein Alarm zurzeit, wichtigster zuerst', () => {
     const a = alarms({ picks: { ...picks, learn: { mode: 'school', subject: 'Mathe', time: { start: '18:05', dur: 45 } } } }, m(18, 10));

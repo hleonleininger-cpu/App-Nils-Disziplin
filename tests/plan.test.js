@@ -231,9 +231,16 @@ describe('Aktuell', () => {
     expect(d.current.kind).toBe('learn');
     expect(d.current.start).toBe(m(13, 45));
   });
-  it('ab 21:30 ist der Abendcheck dran', () => {
-    const d = buildDay({ date: '2026-11-24', S, TT, D: { wake: m(7) }, now: m(21, 40) });
+  it('ab 21:30 ist der Abendcheck dran, wenn Lernen und Lesen erledigt sind', () => {
+    const D = { wake: m(7), learnSec: 7200, done: { learn: { start: m(16), end: m(16, 45), min: 45 }, 'learn-2': { start: m(18), end: m(18, 45), min: 45 }, read: { start: m(17), end: m(17, 20), min: 20 } } };
+    const d = buildDay({ date: '2026-11-24', S, TT, D, now: m(21, 40) });
     expect(d.current.id).toBe('evening');
+  });
+  it('ab 21:30 kommen offenes Lernen und Lesen vor den Abendcheck, er rückt dahinter', () => {
+    const d = buildDay({ date: '2026-11-24', S, TT, D: { wake: m(7) }, now: m(21, 40) });
+    expect(d.overflow.some((o) => o.kind === 'learn' || o.kind === 'read')).toBe(false);
+    const lastTask = Math.max(...d.blocks.filter((b) => ['learn', 'read'].includes(b.kind)).map((b) => b.end));
+    expect(d.blocks.find((b) => b.id === 'evening').start).toBeGreaterThanOrEqual(lastTask);
   });
   it('Aufgaben, die nicht mehr passen, landen im Overflow', () => {
     const d = buildDay({ date: '2026-11-24', S, TT, D: { wake: m(7), choice: { kind: 'free' } }, now: m(21, 0) });
