@@ -190,3 +190,6 @@ Der Fokus der App heißt „Disziplin“, der iPhone-Kurzbefehl „Fokus Diszipl
 
 ## JARVIS-Zugang (lesend)
 Die Edge Function `jarvis-heute` liefert dem lokalen Assistenten JARVIS das Tageslog von heute, Serie/Punkte und offene Hausaufgaben (nur Lesen, GET mit Header `x-jarvis-secret`). Einspielen: Migration `0004_jarvis_heute.sql` im SQL Editor ausführen und die Funktion deployen (`supabase functions deploy jarvis-heute --no-verify-jwt`). Das Geheimnis steht danach in `public.push_config` unter `jarvis_secret` (Table Editor) und kommt auf dem PC in den Schlüsselbund von JARVIS.
+
+### JARVIS-Zugang schreibend
+`jarvis-schreiben` (gleiches Geheimnis `jarvis_secret`) kann nur zwei Dinge: eine Hausaufgabe anlegen und Wasser für heute eintragen. Deployen: `supabase functions deploy jarvis-schreiben --no-verify-jwt`. Punkte und Ziele rechnet die App beim nächsten Abgleich selbst; JARVIS holt vor jeder Änderung eine Bestätigung von Nils ein.
