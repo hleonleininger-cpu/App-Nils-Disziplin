@@ -7,3 +7,6 @@ verify_jwt = false
 
 [functions.jarvis-heute]
 verify_jwt = false
+
+[functions.jarvis-schreiben]
+verify_jwt = false
