@@ -188,7 +188,8 @@ async function waitServer() {
     await at('2026-11-23', '21:35');
     t = await text();
     ok(/Abendcheck/.test(t), 'Um 21:35 ist Abendcheck dran');
-    await click('Abendcheck starten');
+    // Lesen ist noch offen: Es rutscht hinter die Richtzeit, der Abendcheck-Knopf erscheint erst, wenn alles erledigt ist. Der Abendcheck bleibt über die Adresse erreichbar.
+    await page.goto(URL + '#/abend');
     await page.waitForURL(/#\/abend/);
     await shot('abend-rueckblick');
     await page.locator('[data-act="e-next"]').first().click();
