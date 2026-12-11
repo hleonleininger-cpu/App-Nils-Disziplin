@@ -4,3 +4,9 @@ project_id = "hjlkaclimldsofvsevzd"
 # Die Funktion prüft selbst ein geteiltes Geheimnis (x-cron-secret), deshalb kein JWT nötig.
 [functions.send-reminders]
 verify_jwt = false
+
+[functions.jarvis-heute]
+verify_jwt = false
+
+[functions.jarvis-schreiben]
+verify_jwt = false
