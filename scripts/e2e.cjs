@@ -216,7 +216,7 @@ async function waitServer() {
       if (tx.includes('Wie viele Seiten hast du heute gelesen')) { await page.locator('#pg-n').fill('12'); await page.locator('[data-act="e-pages"]').click(); continue; }
       if (tx.includes('Nachrichten des Tages')) {
         await page.waitForSelector('#news-body .list-item', { timeout: 3000 }).catch(() => {});
-        ok((await page.locator('#news-body').innerText()).includes('Testmeldung Eins') && (await page.locator('#news-body b').count()) === 0, 'Nachrichtenkarte zeigt die Meldung, ohne fremdes HTML');
+        ok((await page.locator('#news-body').innerText()).includes('Testmeldung Eins') && (await page.locator('#news-body').innerText()).includes('Teaser <b>eins</b>'), 'Nachrichtenkarte zeigt die Meldung, ohne fremdes HTML');
         await shot('abend-nachrichten');
         await page.locator('[data-act="e-next"]').click();
         continue;
