@@ -10,3 +10,7 @@ verify_jwt = false
 
 [functions.jarvis-schreiben]
 verify_jwt = false
+
+# Öffentlicher Nachrichten-Feed ohne Nutzerdaten, die App ruft ihn nur mit dem öffentlichen apikey auf.
+[functions.tagesschau-heute]
+verify_jwt = false

@@ -12,6 +12,7 @@ import { ring } from './components.js';
 import { ACT, go, hashParams } from './nav.js';
 import { toast } from './fx.js';
 import { promptFor } from './lernen.js';
+import { loadNews } from '../core/news.js';
 
 let E = null;
 
@@ -34,6 +35,7 @@ export default {
     if (A.currentBook(date)) steps.push('seiten');
     if (needExcuse) steps.push('excuse');
     if (items.length) steps.push('quiz');
+    if (store.getSettings().newsCard) steps.push('news');
     steps.push('gebet', 'worte', 'schluss');
     E = { date, steps, i: D.evening?.done ? steps.length - 1 : 0, items, topic, rating: D.evening?.rating ?? null, words: D.evening?.words || '', root: root.querySelector('#eve'), saved: Boolean(D.evening?.done), cat: null };
     show();
@@ -93,6 +95,22 @@ function show() {
         root.querySelector('#run').innerHTML = `<div class="big-msg"><h2>${Math.round(sc * 100)}%</h2><p class="muted">${sc >= 0.8 ? 'Sitzt.' : sc >= 0.5 ? 'Geht noch besser.' : 'Hier ist noch Arbeit nötig. Morgen weiter.'}</p></div><div class="btns"><button class="btn primary big" data-act="e-next">Weiter</button></div>`;
       },
     });
+  } else if (step === 'news') {
+    root.innerHTML = `${progress()}<div class="card"><h2>Nachrichten des Tages</h2><div id="news-body"><p class="muted" style="margin:8px 0">Lade Schlagzeilen ...</p></div><small class="muted">Quelle: tagesschau.de</small></div><div class="btns"><button class="btn primary big" data-act="e-next">Weiter</button></div>`;
+    const wanted = E;
+    loadNews()
+      .then((n) => {
+        if (E !== wanted || E.steps[E.i] !== 'news') return;
+        const body = root.querySelector('#news-body');
+        if (!body) return;
+        body.innerHTML = n.items.length
+          ? n.items.map((it) => `<div class="list-item" style="align-items:flex-start"><div class="grow"><b>${esc(it.title)}</b><br><small class="muted">${esc(it.time)} Uhr${it.text ? ' · ' + esc(it.text) : ''}</small>${it.link ? `<br><a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer"><small>Zur Meldung</small></a>` : ''}</div></div>`).join('') + (n.old ? '<p class="muted" style="margin-top:8px"><small>Stand von vorhin, neu laden ging gerade nicht.</small></p>' : '')
+          : '<p class="muted" style="margin:8px 0">Heute gibt es noch keine Meldungen.</p>';
+      })
+      .catch((e) => {
+        const body = E === wanted && root.querySelector('#news-body');
+        if (body) body.innerHTML = `<p class="muted" style="margin:8px 0">${esc(e.message)} Du kannst einfach weitermachen.</p>`;
+      });
   } else if (step === 'gebet') {
     root.innerHTML = `${progress()}<div class="card"><h2 style="text-align:center">Vaterunser</h2><div class="vp" style="margin-top:12px">${VATERUNSER.map((l) => esc(l)).join('<br>')}</div></div><div class="btns"><button class="btn primary big" data-act="e-next">Amen</button></div>`;
   } else if (step === 'worte') {

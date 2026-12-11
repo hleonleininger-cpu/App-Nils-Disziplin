@@ -189,6 +189,12 @@ async function waitServer() {
     t = await text();
     ok(/Abendcheck/.test(t), 'Um 21:35 ist Abendcheck dran');
     // Lesen ist noch offen: Es rutscht hinter die Richtzeit, der Abendcheck-Knopf erscheint erst, wenn alles erledigt ist. Der Abendcheck bleibt über die Adresse erreichbar.
+    // Nachrichtenkarte: Schalter ist standardmäßig aus; hier an, mit vorbereitetem Zwischenspeicher (der Test läuft ohne Cloud)
+    await page.goto(URL + '#/settings');
+    await settle();
+    ok(!(await page.locator('input[data-path="newsCard"]').isChecked()), 'Nachrichten im Abendcheck sind standardmäßig aus');
+    await page.locator('input[data-path="newsCard"]').check({ force: true });
+    await page.evaluate(() => localStorage.setItem('disziplin.news', JSON.stringify({ day: '2026-11-23', at: Date.now(), items: [{ title: 'Testmeldung Eins', text: 'Teaser <b>eins</b>', link: 'https://www.tagesschau.de/a.html', time: '15:08' }] })));
     await page.goto(URL + '#/abend');
     await page.waitForURL(/#\/abend/);
     await shot('abend-rueckblick');
@@ -208,6 +214,13 @@ async function waitServer() {
         continue;
       }
       if (tx.includes('Wie viele Seiten hast du heute gelesen')) { await page.locator('#pg-n').fill('12'); await page.locator('[data-act="e-pages"]').click(); continue; }
+      if (tx.includes('Nachrichten des Tages')) {
+        await page.waitForSelector('#news-body .list-item', { timeout: 3000 }).catch(() => {});
+        ok((await page.locator('#news-body').innerText()).includes('Testmeldung Eins') && (await page.locator('#news-body b').count()) === 0, 'Nachrichtenkarte zeigt die Meldung, ohne fremdes HTML');
+        await shot('abend-nachrichten');
+        await page.locator('[data-act="e-next"]').click();
+        continue;
+      }
       if (tx.includes('Vaterunser')) { await shot('abend-vaterunser'); await page.locator('[data-act="e-next"]').click(); continue; }
       if (tx.includes('Eigene Worte')) { await page.locator('#wo').fill('Heute war ein guter Tag. Morgen mehr.'); await page.locator('[data-act="e-finish"]').click(); continue; }
       if (await page.locator('[data-act="e-next"]').count()) await page.locator('[data-act="e-next"]').click();

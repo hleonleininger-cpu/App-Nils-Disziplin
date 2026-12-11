@@ -1,6 +1,13 @@
 // Kurze Änderungsnotizen pro Version. Neueste zuerst. Wird unter Mehr > Was ist neu angezeigt.
 export const CHANGES = [
   {
+    version: '1.5.0',
+    date: '11.12.2026',
+    items: [
+      "Neu (Schalter, standardmäßig aus): „Nachrichten des Tages“ im Abendcheck. Unter Mehr > Ton und Name einschalten. Dann zeigt der Abendcheck vor dem Gebet bis zu fünf Schlagzeilen von tagesschau.de mit Uhrzeit, dem Teaser-Text der Tagesschau und einem Link zur Meldung. Es ist keine eigene Zusammenfassung, sondern der Text, den die Tagesschau selbst liefert. Ohne Internet oder bei einem Fehler siehst du einen Hinweis und machst normal weiter. Der Abendcheck bleibt unverändert, solange der Schalter aus ist.",
+    ],
+  },
+  {
     version: '1.4.2',
     date: '10.12.2026',
     items: [

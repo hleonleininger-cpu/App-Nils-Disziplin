@@ -2,6 +2,10 @@
 
 Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu (Datei `src/data/changelog.js`).
 
+## 1.5.0 (11.12.2026)
+
+- Neu (Schalter, standardmäßig aus): „Nachrichten des Tages“ im Abendcheck. Unter Mehr > Ton und Name einschalten. Dann zeigt der Abendcheck vor dem Gebet bis zu fünf Schlagzeilen von tagesschau.de mit Uhrzeit, dem Teaser-Text der Tagesschau und einem Link zur Meldung. Es ist keine eigene Zusammenfassung, sondern der Text, den die Tagesschau selbst liefert. Ohne Internet oder bei einem Fehler siehst du einen Hinweis und machst normal weiter. Der Abendcheck bleibt unverändert, solange der Schalter aus ist.
+
 ## 1.4.2 (10.12.2026)
 
 - Geändert: Lernen und Lesen fallen heute nicht mehr aus dem Plan, nur weil die Abendcheck-Richtzeit vorbei ist. Sind sie noch offen, rutschen sie dahinter (bis 23:55), und der Abendcheck verschiebt sich nach hinten. Für spätere Tage und kurz vor Mitternacht gilt weiter die alte Regel („Passt heute nicht mehr“, Verteilung auf die nächsten Tage).
