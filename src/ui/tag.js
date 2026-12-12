@@ -4,7 +4,7 @@ import * as A from '../core/actions.js';
 import { todayStr } from '../lib/clock.js';
 import { esc } from '../lib/util.js';
 import { fmt, fmtDur } from '../lib/dates.js';
-import { sportTitle } from '../engine/plan.js';
+import { sportTitle, isGame } from '../engine/plan.js';
 import { ACT } from './nav.js';
 import { modal, toast } from './fx.js';
 import { icon } from './icons.js';
@@ -72,7 +72,7 @@ export function todoItems(plan) {
 export function todoHtml(plan, date = plan.date) {
   const items = todoItems(plan);
   const miss = A.picksMissing(date);
-  const sportLine = plan.sportNeedsPick ? `<div class="todo-i todo-open" data-act="t-pick" data-k="sport" data-d="${date}" role="button" tabindex="0"><span class="todo-t">–</span><div class="grow"><b>Training</b><small>Noch keine Zeit eingetragen</small></div><span class="sl-go">Eintragen</span></div>` : '';
+  const sportLine = plan.sportNeedsPick ? `<div class="todo-i todo-open" data-act="t-pick" data-k="sport" data-d="${date}" role="button" tabindex="0"><span class="todo-t">–</span><div class="grow"><b>${isGame(sportTitle(plan.sport)) ? 'Spiel' : 'Training'}</b><small>Noch keine Zeit eingetragen</small></div><span class="sl-go">Eintragen</span></div>` : '';
   return `<div class="card todo"><div class="row sp"><h2>Heute steht an</h2><small>${items.length + (plan.sportNeedsPick ? 1 : 0)} Dinge</small></div>
     ${sportLine}${items.map((b) => `<div class="todo-i ${b.status === 'missed' ? 'todo-miss' : ''}"><span class="todo-t">${fmt(b.start)}${b.scheduled ? '' : '<br><small>ca.</small>'}</span><div class="grow"><b>${esc(b.title)}</b><small>${fmtDur(b.dur)}${b.sub ? ' · ' + esc(b.sub) : ''}</small></div>${lateButton(b, date)}</div>`).join('') || (sportLine ? '' : '<p class="muted">Nichts mehr offen.</p>')}
     ${miss.some((k) => k !== 'sport') ? `<div class="btns"><button class="btn sm" data-act="t-setup">Lernen und Lesen auswählen</button></div>` : ''}</div>`;
@@ -179,21 +179,33 @@ export function pickSport(date, after) {
   const mem = (n) => S.sportMem?.[String(n).toLowerCase()];
   const first = cur?.name || planned || names[0];
   const init = cur || mem(first) || { start: sp.type === 'handball' && sp.start ? sp.start : S.gymEarliest || '18:00', dur: 90, travel: 40 };
-  modal(`<h2>Training heute</h2><p class="muted">Du legst die Zeiten fest, die App plant alles andere darum herum.</p>
-    <label class="f">Was trainierst du?</label>
+  const g0 = isGame(first);
+  modal(`<h2 id="sp-h">${g0 ? 'Spiel heute' : 'Training heute'}</h2><p class="muted">Du legst die Zeiten fest, die App plant alles andere darum herum.</p>
+    <label class="f" id="sp-q">${g0 ? 'Was spielst du?' : 'Was trainierst du?'}</label>
     <div class="chips-row">${names.map((n) => `<button class="chip btn-chip sp-n ${n === first ? 'sel' : ''}" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>
     <input type="text" id="sp-n" maxlength="30" placeholder="Etwas anderes" aria-label="Training" value="${names.includes(first) ? '' : esc(first)}" style="margin-top:8px">
-    <label class="f" for="sp-s">Beginn des Trainings</label><input type="time" id="sp-s" value="${esc(init.start || '18:00')}">
-    <label class="f" for="sp-d">Dauer des Trainings (Min)</label><input type="number" id="sp-d" min="15" max="300" inputmode="numeric" value="${init.dur || 90}">
+    <label class="f" for="sp-s" id="sp-ls">${g0 ? 'Beginn des Spiels' : 'Beginn des Trainings'}</label><input type="time" id="sp-s" value="${esc(init.start || '18:00')}">
+    <label class="f" for="sp-d" id="sp-ld">${g0 ? 'Dauer des Spiels (Min)' : 'Dauer des Trainings (Min)'}</label><input type="number" id="sp-d" min="15" max="300" inputmode="numeric" value="${init.dur || 90}">
     <div class="chips-row" style="margin-top:6px">${[60, 75, 90, 120].map((m) => `<button class="chip btn-chip" data-pre="sp" data-m="${m}">${m}</button>`).join('')}</div>
     <label class="f" for="sp-w">Hin- und Rückweg zusammen (Min)</label><input type="number" id="sp-w" min="0" max="240" inputmode="numeric" value="${init.travel ?? 40}">
     <div class="chips-row" style="margin-top:6px">${[0, 20, 30, 40, 60].map((m) => `<button class="chip btn-chip" data-pre="spw" data-m="${m}">${m}</button>`).join('')}</div>
     <p class="muted" id="sp-sum" style="margin-top:10px"></p>
-    <div class="btns"><button class="btn primary" id="sp-ok">Eintragen</button><button class="btn" id="sp-none">Heute kein Training</button><button class="btn ghost" data-close>Abbrechen</button></div>`, {
+    <div class="btns"><button class="btn primary" id="sp-ok">Eintragen</button><button class="btn" id="sp-none">${g0 ? 'Heute kein Spiel' : 'Heute kein Training'}</button><button class="btn ghost" data-close>Abbrechen</button></div>`, {
     onMount: (el, close) => {
       const val = (id) => el.querySelector(id).value;
       const name = () => val('#sp-n').trim() || el.querySelector('.sp-n.sel')?.dataset.n || '';
+      const words = () => {
+        const g = isGame(name());
+        const set = (id, t) => { const e = el.querySelector(id); if (e) e.textContent = t; };
+        set('#sp-h', g ? 'Spiel heute' : 'Training heute');
+        set('#sp-q', g ? 'Was spielst du?' : 'Was trainierst du?');
+        set('#sp-ls', g ? 'Beginn des Spiels' : 'Beginn des Trainings');
+        set('#sp-ld', g ? 'Dauer des Spiels (Min)' : 'Dauer des Trainings (Min)');
+        set('#sp-none', g ? 'Heute kein Spiel' : 'Heute kein Training');
+        return g;
+      };
       const sum = () => {
+        const g = words();
         const st = val('#sp-s');
         const d = Number(val('#sp-d'));
         const w = Number(val('#sp-w')) || 0;
@@ -201,7 +213,7 @@ export function pickSport(date, after) {
         if (!/^\d\d:\d\d$/.test(st) || !d) return (box.textContent = '');
         const a = hmToMin(st);
         const hin = Math.ceil(w / 2);
-        box.textContent = `Du bist von ${fmt(a - hin)} bis ${fmt(a + d + (w - hin))} unterwegs: Hinweg ${hin} Min, Training ${fmt(a)}–${fmt(a + d)}, Rückweg ${w - hin} Min.`;
+        box.textContent = `Du bist von ${fmt(a - hin)} bis ${fmt(a + d + (w - hin))} unterwegs: Hinweg ${hin} Min, ${g ? 'Spiel' : 'Training'} ${fmt(a)}–${fmt(a + d)}, Rückweg ${w - hin} Min.`;
       };
       el.querySelectorAll('.sp-n').forEach((b) => b.addEventListener('click', () => {
         el.querySelectorAll('.sp-n').forEach((x) => x.classList.toggle('sel', x === b));

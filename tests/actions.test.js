@@ -833,3 +833,29 @@ describe('Lernen und Lesen nach der Abendcheck-Richtzeit', () => {
     expect(A.planFor(D).overflow.some((o) => o.kind === 'read')).toBe(true);
   });
 });
+
+describe('Spiel statt Training', () => {
+  it('erkennt Spiele am Namen', async () => {
+    const { isGame } = await import('../src/engine/plan.js');
+    expect(isGame('Handball Spiele')).toBe(true);
+    expect(isGame('Handballspiel')).toBe(true);
+    expect(isGame('Turnier')).toBe(true);
+    expect(isGame('Handball')).toBe(false);
+    expect(isGame('Gym')).toBe(false);
+    expect(isGame('')).toBe(false);
+  });
+  it('Fehlermeldungen und Plan-Block sagen Spiel, nicht Training', () => {
+    boot('2026-11-25', '15:00');
+    store.updateSettings((s) => (s.autoSportTimes = false));
+    expect(A.setSportPick('2026-11-25', { name: 'Handball Spiele', start: '99:99', dur: 75, travel: 40 }).msg).toMatch(/das Spiel/);
+    expect(A.setSportPick('2026-11-25', { name: 'Handball Spiele', start: '18:45', dur: 5, travel: 40 }).msg).toMatch(/des Spiels/);
+    expect(A.setSportPick('2026-11-25', { name: 'Boxen', start: '18:45', dur: 5, travel: 40 }).msg).toMatch(/des Trainings/);
+    expect(A.setSportPick('2026-11-25', { name: 'Handball Spiele', start: '18:45', dur: 75, travel: 40 }).ok).toBe(true);
+    const b = A.planFor('2026-11-25').blocks.find((x) => x.id === 'sport');
+    expect(b.title).toBe('Handball Spiele');
+    expect(b.sub).toMatch(/^75 Min Spiel/);
+    expect(b.sub).not.toMatch(/Training/);
+    expect(A.setSportPick('2026-11-25', { name: 'Boxen', start: '18:45', dur: 75, travel: 40 }).ok).toBe(true);
+    expect(A.planFor('2026-11-25').blocks.find((x) => x.id === 'sport').sub).toMatch(/Training/);
+  });
+});

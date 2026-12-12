@@ -2,6 +2,10 @@
 
 Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu (Datei `src/data/changelog.js`).
 
+## 1.5.1 (12.12.2026)
+
+- Geändert: Ein Spiel ist kein Training. Heißt der Eintrag zum Beispiel „Handball Spiele“ (auch „Spiel“, „Turnier“, „Wettkampf“), spricht die App von Spiel: Der Dialog heißt „Spiel heute“ mit „Beginn des Spiels“, „Dauer des Spiels“ und „Heute kein Spiel“, der Plan-Block zeigt „75 Min Spiel“, und der Startknopf heißt „Spiel starten“. Die Beschriftungen wechseln schon beim Auswählen oder Tippen des Namens. Für alle anderen Einträge bleibt alles wie bisher.
+
 ## 1.5.0 (11.12.2026)
 
 - Neu (Schalter, standardmäßig aus): „Nachrichten des Tages“ im Abendcheck. Unter Mehr > Ton und Name einschalten. Dann zeigt der Abendcheck vor dem Gebet bis zu fünf Schlagzeilen von tagesschau.de mit Uhrzeit, dem Teaser-Text der Tagesschau und einem Link zur Meldung. Es ist keine eigene Zusammenfassung, sondern der Text, den die Tagesschau selbst liefert. Ohne Internet oder bei einem Fehler siehst du einen Hinweis und machst normal weiter. Der Abendcheck bleibt unverändert, solange der Schalter aus ist.

@@ -2,7 +2,7 @@ import * as store from './store.js';
 import { nowMin, nowTs, todayStr } from '../lib/clock.js';
 import { addDays, diffDays, weekdayIdx } from '../lib/dates.js';
 import { rng, uid } from '../lib/util.js';
-import { buildDay, sportOf } from '../engine/plan.js';
+import { buildDay, sportOf, isGame } from '../engine/plan.js';
 import * as disc from '../engine/discipline.js';
 import * as learning from '../engine/learning.js';
 import { DEFAULT_TOPICS } from '../data/topics.js';
@@ -220,9 +220,10 @@ export function setReadPick(date, bookId, page, rawTime) {
 export function setSportPick(date, { name, start, dur, travel }) {
   const n = String(name || '').trim().slice(0, 30);
   if (!n) return { ok: false, msg: 'Was trainierst du? Zum Beispiel Handball, Gym, Boxen, MMA.' };
-  if (!TIME_RE.test(String(start || ''))) return { ok: false, msg: 'Wann beginnt das Training? Bitte eine Uhrzeit eintragen.' };
+  const game = isGame(n);
+  if (!TIME_RE.test(String(start || ''))) return { ok: false, msg: `Wann beginnt ${game ? 'das Spiel' : 'das Training'}? Bitte eine Uhrzeit eintragen.` };
   const d = Math.round(Number(dur));
-  if (!Number.isFinite(d) || d < 15 || d > 300) return { ok: false, msg: 'Die Dauer des Trainings liegt zwischen 15 und 300 Minuten.' };
+  if (!Number.isFinite(d) || d < 15 || d > 300) return { ok: false, msg: `Die Dauer ${game ? 'des Spiels' : 'des Trainings'} liegt zwischen 15 und 300 Minuten.` };
   const t = Math.round(Number(travel) || 0);
   if (t < 0 || t > 240) return { ok: false, msg: 'Hin- und Rückweg zusammen: 0 bis 240 Minuten.' };
   store.updateDay(date, (x) => {

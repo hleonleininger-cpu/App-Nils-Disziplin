@@ -1,6 +1,13 @@
 // Kurze Änderungsnotizen pro Version. Neueste zuerst. Wird unter Mehr > Was ist neu angezeigt.
 export const CHANGES = [
   {
+    version: '1.5.1',
+    date: '12.12.2026',
+    items: [
+      "Geändert: Ein Spiel ist kein Training. Heißt der Eintrag zum Beispiel „Handball Spiele“ (auch „Spiel“, „Turnier“, „Wettkampf“), spricht die App von Spiel: Der Dialog heißt „Spiel heute“ mit „Beginn des Spiels“, „Dauer des Spiels“ und „Heute kein Spiel“, der Plan-Block zeigt „75 Min Spiel“, und der Startknopf heißt „Spiel starten“. Die Beschriftungen wechseln schon beim Auswählen oder Tippen des Namens. Für alle anderen Einträge bleibt alles wie bisher.",
+    ],
+  },
+  {
     version: '1.5.0',
     date: '11.12.2026',
     items: [

@@ -6,7 +6,7 @@ import * as sync from '../core/sync.js';
 import { fmt, fmtDur, hm, niceDate } from '../lib/dates.js';
 import { esc, pick, nameOf, addressed } from '../lib/util.js';
 import { MOTTOS, DAILY_TEASERS } from '../data/texts.js';
-import { COLORS } from '../engine/plan.js';
+import { COLORS, isGame } from '../engine/plan.js';
 import { ring, bar } from './components.js';
 import { openFocus } from './fokus.js';
 import { icon } from './icons.js';
@@ -155,7 +155,7 @@ function heroHtml(plan, today, S) {
         extra = `<div class="timer" data-since="${started.ts}" ${limit ? `data-limit="${limit}"` : ''}>00:00</div>`;
         actions = `<button class="btn big" data-act="h-done" data-id="${idq}">${b.kind === 'free' ? 'Freizeit beenden' : 'Fertig'}</button>${A.canBackdate(b) ? `<button class="btn" data-act="a-back" data-id="${idq}" data-d="${today}">${icon('clock', 16)} Beginn korrigieren</button>` : ''}<button class="btn ghost" data-act="h-unstart" data-id="${idq}">Aus Versehen gestartet</button>`;
       } else {
-        const label = b.kind === 'free' ? 'Freizeit starten' : b.kind === 'sport' ? 'Los geht\'s' : 'Starten';
+        const label = b.kind === 'free' ? 'Freizeit starten' : b.kind === 'sport' ? (isGame(b.title) ? 'Spiel starten' : 'Los geht\'s') : 'Starten';
         actions = `<button class="btn big" data-act="h-start" data-id="${idq}">${label}</button>${b.punish ? '' : `<div class="two">${swap}${b.kind === 'free' ? '' : `<button class="btn" data-act="h-skip" data-id="${idq}">Später</button>`}</div>`}${A.canBackdate(b) ? `<button class="btn ghost" data-act="a-back" data-id="${idq}" data-d="${today}">${icon('clock', 16)} Schon angefangen?</button>` : ''}`;
       }
     }

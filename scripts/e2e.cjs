@@ -630,7 +630,13 @@ async function waitServer() {
     ok((await page.locator('.slots .slot[data-k="sport"].empty').count()) === 1, 'Plan: Training ist ein leeres Feld "Wähle aus", keine automatische Zeit');
     ok(!(await page.locator('.tl').innerText()).includes('Gym'), 'Plan: ohne Eintrag keine automatische Trainingszeit');
     await page.locator('.slots .slot[data-k="sport"]').click();
+    // Ein Spiel ist kein Training: Beschriftungen wechseln mit dem Namen
+    await page.locator('#sp-n').fill('Handball Spiele');
+    const dlg = await page.locator('.modal').innerText();
+    ok(/Spiel heute/.test(dlg) && /Beginn des Spiels/.test(dlg) && /Heute kein Spiel/.test(dlg) && !/Training/.test(dlg.replace(/Training heute/g, '')), 'Spiel: Dialog spricht von Spiel, nicht von Training');
+    await page.locator('#sp-n').fill('');
     await page.locator('.sp-n:has-text("Boxen")').click();
+    ok(/Training heute/.test(await page.locator('.modal').innerText()), 'Training: Dialog spricht wieder von Training');
     await page.locator('#sp-s').fill('18:30');
     await page.locator('#sp-d').fill('90');
     await page.locator('#sp-w').fill('40');
