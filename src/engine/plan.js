@@ -27,6 +27,8 @@ export const SPORT_INFO = {
   handball: { title: 'Handball', icon: 'ball' },
 };
 export const sportTitle = (sp) => (sp?.type === 'custom' ? String(sp.name || '').trim() || 'Sport' : SPORT_INFO[sp?.type]?.title || 'Sport');
+/** Ein Spiel (Turnier, Wettkampf) ist kein Training: Texte sagen dann „Spiel“. */
+export const isGame = (name) => /spiel|turnier|wettkampf/i.test(String(name || ''));
 export const sportIcon = (sp) => (sp?.type === 'custom' ? 'run' : SPORT_INFO[sp?.type]?.icon || 'run');
 /** Dauer des Sports in Minuten (eigener Sport hat seine eigene Dauer). */
 export const sportDurOf = (S, sp) => (sp.type === 'custom' ? Math.max(10, Number(sp.dur) || 60) : S.sportDur?.[sp.type] || (sp.type === 'gym' ? 75 : 45));
@@ -411,7 +413,7 @@ export function buildDay(ctx) {
     const hin = Math.ceil(way / 2);
     const back = way - hin;
     const name = ps.name || sportTitle(sp);
-    flexDefs.push({ id: 'sport', kind: 'sport', title: name, sub: way ? `${dur} Min Training · Weg ${way} Min (hin und zurück)` : `${dur} Min Training`, dur, min: dur, at: st, color: COLORS.sport, icon: sp.type === 'handball' || /handball/i.test(name) ? 'ball' : sportIcon(sp), carryable: false });
+    flexDefs.push({ id: 'sport', kind: 'sport', title: name, sub: way ? `${dur} Min ${isGame(name) ? 'Spiel' : 'Training'} · Weg ${way} Min (hin und zurück)` : `${dur} Min ${isGame(name) ? 'Spiel' : 'Training'}`, dur, min: dur, at: st, color: COLORS.sport, icon: sp.type === 'handball' || /handball/i.test(name) ? 'ball' : sportIcon(sp), carryable: false });
     if (hin && !skipped.sport) add({ id: 'sport-hin', kind: 'travel', title: `Hinweg: ${name}`, sub: `${hin} Min`, start: st - hin, dur: hin, color: COLORS.travel, icon: 'run', fixed: true, status: timeStatus(st - hin, st) });
     if (back && !skipped.sport) add({ id: 'sport-rueck', kind: 'travel', title: `Rückweg: ${name}`, sub: `${back} Min`, start: st + dur, dur: back, color: COLORS.travel, icon: 'run', fixed: true, status: timeStatus(st + dur, st + dur + back) });
   } else if (autoSport && !sportInWindow && (sp.type === 'gym' || flexSport(sp.type))) {

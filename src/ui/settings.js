@@ -52,7 +52,8 @@ export default {
     <div class="card"><h2>Ton und Name</h2>
       ${row('Name', inp('name', S.name, 'text', 'maxlength="30" autocomplete="given-name"'))}
       ${row('Harter Ton', sw('hardTone', S.hardTone), 'Zweite, härtere Erinnerung und "Du Versager" bei einem verpassten Tag. Mit Vornamen.')}
-      ${row('Töne', sw('sound', S.sound), 'Kleine Töne beim Abhaken')}</div>
+      ${row('Töne', sw('sound', S.sound), 'Kleine Töne beim Abhaken')}
+      ${row('Nachrichten im Abendcheck', sw('newsCard', S.newsCard), 'Zeigt vor dem Gebet bis zu fünf Schlagzeilen des Tages von tagesschau.de. Braucht Internet.')}</div>
     <div class="card"><h2>Zeiten</h2>
       ${row('Aufstehen Mo–Fr', inp('wake.wk', S.wake.wk, 'time'))}${row('Aufstehen Wochenende', inp('wake.we', S.wake.we, 'time'))}
       ${row('Abendcheck-Richtzeit Mo–Fr', inp('evening.wk', S.evening.wk, 'time'), 'Bis dahin plant die App deine Aufgaben. Gestartet wird der Abendcheck per Knopf, sobald du zu Hause bist.')}${row('Abendcheck-Richtzeit Wochenende', inp('evening.we', S.evening.we, 'time'))}
