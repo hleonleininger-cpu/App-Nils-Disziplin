@@ -4,6 +4,7 @@
 //   { "aktion": "wasser", "ml": 500 }   (zum heutigen Tag, 1 bis 2000 ml)
 // Die Zeilen entsprechen dem Format der App (src/core/actions.js: addHomework, addWater); der Sync-Trigger
 // setzt server_at, die Geräte holen die Änderung beim nächsten Abgleich. Punkte und Ziele rechnet die App selbst.
+// Die App speichert jede Zeile als data = { v: Wert } (src/core/sync.js), nur dann sieht sie den Eintrag.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
@@ -45,8 +46,8 @@ Deno.serve(async (req) => {
     if (!fach) return json({ error: 'fach fehlt' }, 400);
     if (faellig && !/^\d{4}-\d{2}-\d{2}$/.test(faellig)) return json({ error: 'faellig als JJJJ-MM-TT' }, 400);
     const id = crypto.randomUUID().replace(/-/g, '').slice(0, 10);
-    const data = { id, subject: fach, title: titel, due: faellig, effort: minuten, remaining: minuten, done: false, created: today };
-    const { error } = await db.from('homework').insert({ user_id: uid, id, data, updated_at: now.toISOString() });
+    const value = { id, subject: fach, title: titel, due: faellig, effort: minuten, remaining: minuten, done: false, created: today };
+    const { error } = await db.from('homework').insert({ user_id: uid, id, data: { v: value }, updated_at: now.toISOString() });
     if (error) return json({ error: 'speichern fehlgeschlagen' }, 500);
     return json({ ok: true, id });
   }
@@ -55,10 +56,10 @@ Deno.serve(async (req) => {
     const ml = Math.round(Number(body.ml));
     if (!Number.isFinite(ml) || ml < 1 || ml > 2000) return json({ error: 'ml von 1 bis 2000' }, 400);
     const { data: row } = await db.from('day_log').select('data').eq('user_id', uid).eq('day', today).maybeSingle();
-    const day = (row?.data ?? {}) as Record<string, unknown>;
+    const day = ((row?.data as { v?: Record<string, unknown> } | null)?.v ?? {}) as Record<string, unknown>;
     day.water = (Number(day.water) || 0) + ml;
     day.waterLog = [...(Array.isArray(day.waterLog) ? day.waterLog : []), { t: berlinMinutes, ml }];
-    const { error } = await db.from('day_log').upsert({ user_id: uid, day: today, data: day, updated_at: now.toISOString() }, { onConflict: 'user_id,day' });
+    const { error } = await db.from('day_log').upsert({ user_id: uid, day: today, data: { v: day }, updated_at: now.toISOString() }, { onConflict: 'user_id,day' });
     if (error) return json({ error: 'speichern fehlgeschlagen' }, 500);
     return json({ ok: true, wasser_ml: day.water });
   }

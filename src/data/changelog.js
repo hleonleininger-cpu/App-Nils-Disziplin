@@ -1,6 +1,13 @@
 // Kurze Änderungsnotizen pro Version. Neueste zuerst. Wird unter Mehr > Was ist neu angezeigt.
 export const CHANGES = [
   {
+    version: '1.5.2',
+    date: '15.12.2026',
+    items: [
+      "Neu: Über dem Tag steht jetzt, wann zuletzt mit der Cloud abgeglichen wurde, und ein Knopf „Aktualisieren“. Er holt sofort alles, was auf einem anderen Gerät oder durch JARVIS (zum Beispiel eine Hausaufgabe oder Wasser) eingetragen wurde, und zeichnet die Ansicht neu. Das automatische Nachladen beim Zurückkehren in die App und jede Minute gab es schon. Der Knopf erscheint nur, wenn du angemeldet bist.",
+    ],
+  },
+  {
     version: '1.5.1',
     date: '12.12.2026',
     items: [

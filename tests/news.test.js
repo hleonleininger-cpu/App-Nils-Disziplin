@@ -35,6 +35,10 @@ describe('Tagesschau-Feed lesen', () => {
     const r = parseFeed(feed(item('X', 'y', 'Fri, 11 Dec 2026 10:00:00 +0100', 'https://evil.example/x')), { day: '2026-12-11' });
     expect(r[0].link).toBe('');
   });
+  it('überspringt Sendungs-Videos, deren Teaser nur den Titel wiederholt', () => {
+    const r = parseFeed(feed(item('tagesschau', 'tagesschau', 'Fri, 11 Dec 2026 16:25:00 +0100'), item('Echte Meldung', 'Mit Text.', 'Fri, 11 Dec 2026 16:00:00 +0100')), { day: '2026-12-11' });
+    expect(r.map((x) => x.title)).toEqual(['Echte Meldung']);
+  });
   it('übergeht kaputte Einträge und liefert bei leerem Feed eine leere Liste', () => {
     expect(parseFeed(feed(item('', 'y', 'Fri, 11 Dec 2026 10:00:00 +0100'), item('Z', 'y', 'kein Datum')), { day: '2026-12-11' })).toEqual([]);
     expect(parseFeed('', { day: '2026-12-11' })).toEqual([]);

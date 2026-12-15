@@ -36,10 +36,13 @@ export function parseFeed(xml, { day, max = 5, textMax = 220 } = {}) {
     const title = tag(b, 'title');
     const when = new Date(tag(b, 'pubDate'));
     if (!title || Number.isNaN(when.getTime())) continue;
+    // Sendungs-Videos („tagesschau“, „tagesthemen“ ...) haben keinen eigenen Meldungstext, der Teaser wiederholt nur den Titel
+    const desc = tag(b, 'description');
+    if (!desc || desc.toLowerCase() === title.toLowerCase()) continue;
     const link = tag(b, 'link');
     items.push({
       title,
-      text: cut(tag(b, 'description'), textMax),
+      text: cut(desc, textMax),
       link: /^https:\/\/(www\.)?tagesschau\.de\//.test(link) ? link : '',
       day: berlinDay(when),
       time: berlinTime(when),
