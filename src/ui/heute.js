@@ -17,6 +17,15 @@ import { trackSeen } from './track.js';
 import { slotsHtml, lateButton } from './tag.js';
 import { editButton } from './aendern.js';
 
+/** Kleine Zeile über dem Hero: wann zuletzt abgeglichen wurde, plus Knopf zum sofortigen Aktualisieren (nur mit Anmeldung). */
+function syncLine(st) {
+  if (!sync.cloudConfigured || !sync.isLoggedIn()) return '';
+  const busy = st.state === 'syncing';
+  const ago = st.last ? Math.max(0, Math.round((Date.now() - st.last) / 60000)) : null;
+  const when = busy ? 'Gleiche ab ...' : ago == null ? 'Noch nicht abgeglichen' : ago < 1 ? 'Gerade abgeglichen' : `Abgeglichen vor ${ago} Min`;
+  return `<div class="row sp" style="margin:8px 0 0"><small class="muted">${when}</small><button class="btn sm ghost" data-act="h-refresh" ${busy ? 'disabled' : ''} aria-label="Aktualisieren">${icon('repeat', 14)} Aktualisieren</button></div>`;
+}
+
 export function greeting() {
   const h = nowDate().getHours();
   return h < 5 ? 'Noch wach' : h < 11 ? 'Guten Morgen' : h < 17 ? 'Hallo' : h < 22 ? 'Guten Abend' : 'Späte Stunde';
@@ -215,7 +224,7 @@ export default {
     <div class="hwrap">
     <div class="top"><div><div class="date">${nameOf(S) ? `<span class="nm">${esc(nameOf(S))}</span> · ` : ''}${niceDate(today)}</div><div class="motto">${esc(mottoFor(today))}</div></div>
       ${S.mechanics.points ? `<div class="pts" data-act="h-points"><b>${meta.points}</b><span class="lvl">${S.mechanics.titles ? disc.titleFor(lvl.level) + ' · ' : ''}Level ${lvl.level}</span></div>` : ''}</div>
-    ${warn}${recBanner}
+    ${syncLine(st0)}${warn}${recBanner}
     <div id="a-jetzt">${heroHtml(plan, today, S)}</div>
     ${miss.length ? slotsHtml(today) : ''}
     <div class="card planbox" id="a-plan"><div class="row sp"><h2>Dein Plan heute</h2><div class="row" style="gap:6px"><button class="btn sm" data-act="a-custom" data-d="${today}">+ Punkt</button><a class="btn sm" href="#/plan">Plan</a></div></div>
@@ -350,6 +359,13 @@ ACT['h-deed-x'] = (el) => {
 };
 ACT['h-bock'] = () => go('#/bock');
 ACT['h-evening'] = () => go('#/abend');
+ACT['h-refresh'] = async () => {
+  if (!sync.cloudConfigured || !sync.isLoggedIn()) return;
+  await sync.syncNow();
+  document.dispatchEvent(new Event('app-refresh'));
+  const st = sync.syncStatus();
+  toast(st.state === 'error' ? 'Abgleich hat nicht geklappt. Versuch es gleich noch einmal.' : 'Aktualisiert.', { kind: st.state === 'error' ? 'warn' : 'good' });
+};
 ACT['h-plan'] = () => go('#/plan');
 ACT['h-learn'] = (el) => {
   const b = blockById(el.dataset.id);

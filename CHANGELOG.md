@@ -2,6 +2,10 @@
 
 Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu (Datei `src/data/changelog.js`).
 
+## 1.5.2 (15.12.2026)
+
+- Neu: Über dem Tag steht jetzt, wann zuletzt mit der Cloud abgeglichen wurde, und ein Knopf „Aktualisieren“. Er holt sofort alles, was auf einem anderen Gerät oder durch JARVIS (zum Beispiel eine Hausaufgabe oder Wasser) eingetragen wurde, und zeichnet die Ansicht neu. Das automatische Nachladen beim Zurückkehren in die App und jede Minute gab es schon. Der Knopf erscheint nur, wenn du angemeldet bist.
+
 ## 1.5.1 (12.12.2026)
 
 - Geändert: Ein Spiel ist kein Training. Heißt der Eintrag zum Beispiel „Handball Spiele“ (auch „Spiel“, „Turnier“, „Wettkampf“), spricht die App von Spiel: Der Dialog heißt „Spiel heute“ mit „Beginn des Spiels“, „Dauer des Spiels“ und „Heute kein Spiel“, der Plan-Block zeigt „75 Min Spiel“, und der Startknopf heißt „Spiel starten“. Die Beschriftungen wechseln schon beim Auswählen oder Tippen des Namens. Für alle anderen Einträge bleibt alles wie bisher.
