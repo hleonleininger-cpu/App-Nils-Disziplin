@@ -1,8 +1,10 @@
-// Schreibender Zugang für JARVIS (lokaler Assistent), bewusst klein: nur zwei additive Aktionen.
+// Schreibender Zugang für JARVIS (lokaler Assistent), bewusst klein: vier Aktionen.
 // POST mit Header x-jarvis-secret (Wert aus public.push_config, Schlüssel 'jarvis_secret') und JSON:
 //   { "aktion": "hausaufgabe", "fach": "Mathe", "titel": "Blatt 3", "faellig": "2026-12-15", "minuten": 45 }
 //   { "aktion": "wasser", "ml": 500 }   (zum heutigen Tag, 1 bis 2000 ml)
-// Die Zeilen entsprechen dem Format der App (src/core/actions.js: addHomework, addWater); der Sync-Trigger
+//   { "aktion": "hausaufgabe_erledigt", "id": "..." }   (setzt done=true, remaining=0)
+//   { "aktion": "hausaufgabe_loeschen", "id": "..." }   (wie der Löschen-Knopf der App: Zeile bleibt als Grabstein { v: null })
+// Die Zeilen entsprechen dem Format der App (src/core/actions.js: addHomework, addWater, removeHomework); der Sync-Trigger
 // setzt server_at, die Geräte holen die Änderung beim nächsten Abgleich. Punkte und Ziele rechnet die App selbst.
 // Die App speichert jede Zeile als data = { v: Wert } (src/core/sync.js), nur dann sieht sie den Eintrag.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -50,6 +52,18 @@ Deno.serve(async (req) => {
     const { error } = await db.from('homework').insert({ user_id: uid, id, data: { v: value }, updated_at: now.toISOString() });
     if (error) return json({ error: 'speichern fehlgeschlagen' }, 500);
     return json({ ok: true, id });
+  }
+
+  if (body.aktion === 'hausaufgabe_erledigt' || body.aktion === 'hausaufgabe_loeschen') {
+    const id = text(body.id, 64);
+    if (!/^[A-Za-z0-9_-]+$/.test(id)) return json({ error: 'id fehlt oder ungültig' }, 400);
+    const { data: row } = await db.from('homework').select('data').eq('user_id', uid).eq('id', id).maybeSingle();
+    const old = (row?.data as { v?: Record<string, unknown> | null } | null)?.v;
+    if (!row || !old) return json({ error: 'nicht gefunden' }, 404);
+    const data = body.aktion === 'hausaufgabe_loeschen' ? { v: null } : { v: { ...old, done: true, remaining: 0 } };
+    const { error } = await db.from('homework').update({ data, updated_at: now.toISOString() }).eq('user_id', uid).eq('id', id);
+    if (error) return json({ error: 'speichern fehlgeschlagen' }, 500);
+    return json({ ok: true, id, titel: String(old.title ?? '') });
   }
 
   if (body.aktion === 'wasser') {
