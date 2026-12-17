@@ -764,6 +764,26 @@ async function waitServer() {
     await page.waitForSelector('#snaps [data-id="vor-aktion"]');
     ok((await page.locator('#snaps [data-id="vor-aktion"]').count()) === 1, 'Der Stand vor der Wiederherstellung liegt als Rückweg bereit');
     await shot('sicherung-wiederhergestellt');
+    // Routinen: anlegen, im Plan sehen, löschen
+    await page.goto(URL + '#/routinen');
+    await page.waitForSelector('#ro-t');
+    await page.fill('#ro-t', 'E2E Dehnen');
+    await page.fill('#ro-s', '22:10');
+    await page.fill('#ro-d', '15');
+    for (let i = 0; i < 7; i++) await page.locator(`#ro-days [data-i="${i}"]`).evaluate((el) => el.click());
+    await page.locator('[data-act="r-save"]').evaluate((el) => el.click());
+    await page.waitForSelector('.list-item:has-text("E2E Dehnen")');
+    ok(true, 'Routine ist angelegt und steht in der Liste');
+    await shot('routinen');
+    await page.goto(URL + '#/heute');
+    await page.waitForTimeout(600);
+    ok((await page.locator('body').innerText()).includes('E2E Dehnen'), 'Routine steht im Plan von heute');
+    await page.goto(URL + '#/routinen');
+    await page.waitForSelector('[data-act="r-del"]');
+    page.once('dialog', (dlg) => dlg.accept());
+    await page.locator('[data-act="r-del"]').first().evaluate((el) => el.click());
+    await page.waitForTimeout(400);
+    ok((await page.locator('body').innerText()).includes('Noch keine Routine'), 'Routine gelöscht');
     ok(errors.length === 0, `Keine Konsolenfehler (${errors.length})`);
     errors.slice(0, 10).forEach((e) => console.log('   ', e));
     await browser.close();

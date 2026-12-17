@@ -1,6 +1,13 @@
 // Kurze Änderungsnotizen pro Version. Neueste zuerst. Wird unter Mehr > Was ist neu angezeigt.
 export const CHANGES = [
   {
+    version: '1.6.0',
+    date: '17.12.2026',
+    items: [
+      "Neu: Seite „Routinen“ (Mehr > Routinen verwalten). Du trägst eigene Routinen ein, mit Name, Uhrzeit, Dauer, Wochentagen und einem Startdatum, optional auch einem Enddatum. Wählst du keinen Wochentag, gilt die Routine nur an dem einen Datum. Jede Routine steht dann im Plan zur eingetragenen Uhrzeit. Einen einzelnen Tag lässt du im Plan über „Streichen“ aus, die Routine selbst bleibt bestehen. Routinen geben keine Punkte und ändern nichts an Serie und Tageszielen. Sie werden mit deinen Einstellungen in die Cloud gesichert.",
+    ],
+  },
+  {
     version: '1.5.2',
     date: '15.12.2026',
     items: [
