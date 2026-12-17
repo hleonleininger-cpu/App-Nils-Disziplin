@@ -29,6 +29,15 @@ export const SPORT_INFO = {
 export const sportTitle = (sp) => (sp?.type === 'custom' ? String(sp.name || '').trim() || 'Sport' : SPORT_INFO[sp?.type]?.title || 'Sport');
 /** Ein Spiel (Turnier, Wettkampf) ist kein Training: Texte sagen dann „Spiel“. */
 export const isGame = (name) => /spiel|turnier|wettkampf/i.test(String(name || ''));
+/** Routinen, die an einem Tag dran sind. Ohne Wochentage: nur am Datum der Routine. Mit Wochentagen: ab dem Datum, bis zum Enddatum (falls gesetzt). */
+export function routinesOn(list, date) {
+  const wd = weekdayIdx(date);
+  return (Array.isArray(list) ? list : []).filter((r) => {
+    if (!r || !r.start || !r.date || date < r.date) return false;
+    if (r.until && date > r.until) return false;
+    return Array.isArray(r.days) && r.days.length ? r.days.includes(wd) : date === r.date;
+  });
+}
 export const sportIcon = (sp) => (sp?.type === 'custom' ? 'run' : SPORT_INFO[sp?.type]?.icon || 'run');
 /** Dauer des Sports in Minuten (eigener Sport hat seine eigene Dauer). */
 export const sportDurOf = (S, sp) => (sp.type === 'custom' ? Math.max(10, Number(sp.dur) || 60) : S.sportDur?.[sp.type] || (sp.type === 'gym' ? 75 : 45));
@@ -398,6 +407,10 @@ export function buildDay(ctx) {
   // Eigene Punkte für diesen Tag (Nils legt sie selbst an)
   for (const cu of D.custom || []) {
     flexDefs.push({ id: `custom-${cu.id}`, kind: 'custom', customId: cu.id, title: cu.title, sub: cu.start ? '' : 'Eigener Punkt', dur: Math.max(5, cu.dur || 30), min: Math.min(15, cu.dur || 30), color: COLORS.custom, icon: 'star', carryable: false, ...(cu.start ? { at: hm(cu.start) } : {}) });
+  }
+  // Eigene Routinen (Seite „Routinen“): feste Uhrzeit, kein Punktesammler, zählt nicht für Serie und Ziele
+  for (const r of routinesOn(S.routines, date)) {
+    flexDefs.push({ id: `routine-${r.id}`, kind: 'custom', routine: true, routineId: r.id, title: r.title, sub: 'Routine', dur: Math.max(5, r.dur || 30), min: Math.max(5, r.dur || 30), color: COLORS.custom, icon: 'repeat', carryable: false, at: hm(r.start) });
   }
   // 5) Selbstverteidigung: jeden Tag, vor Sport und Lesen eingeplant, damit sie nie aus dem Plan fällt
   if (!wantedKinds.sd && sdMinutes(S) > 0) {

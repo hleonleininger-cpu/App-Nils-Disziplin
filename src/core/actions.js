@@ -421,9 +421,9 @@ export function finishBlock(date, block, info = {}) {
   if (block.kind === 'hw') pts = disc.POINTS.task + Math.floor(minutes / 30) * 10;
   if (block.kind === 'read') pts += Math.min(20, info.pages || 0);
   if (block.kind === 'learn' && !info.fromSession) pts = disc.POINTS.learnBase + Math.floor(minutes / 15) * disc.POINTS.learnPer15;
-  if (block.punish) pts = 0; // für die Strafe gibt es keine Punkte
+  if (block.punish || block.routine) pts = 0; // für die Strafe und für eigene Routinen gibt es keine Punkte
   if (pts) award(date, pts, block.title);
-  const surprise = block.kind === 'free' ? null : maybeSurprise(date, block.id);
+  const surprise = block.kind === 'free' || block.routine ? null : maybeSurprise(date, block.id);
   const bonus = checkAllGoals(date);
   emit('celebrate', { points: pts + (bonus || 0), title: block.title, surprise, bonus });
   return { points: pts, surprise };
@@ -596,6 +596,48 @@ export function addCustom(date, { title, start, dur }) {
     x.custom.push({ id, title: t, start: start || '', dur: d });
   });
   return id ? { ok: true, id } : { ok: false, msg: 'Für diesen Tag gibt es schon viele eigene Punkte.' };
+}
+// ---------- Routinen: Seite „Routinen“, erscheinen im Plan ----------
+export const ROUTINES_MAX = 30;
+const DATE_OK = /^\d{4}-\d{2}-\d{2}$/;
+function cleanRoutine(inp) {
+  const title = String(inp.title || '').trim().slice(0, 60);
+  if (!title) return { msg: 'Wie heißt die Routine?' };
+  if (!TIME_OK.test(String(inp.start || ''))) return { msg: 'Bitte eine Uhrzeit eintragen.' };
+  const dur = Math.round(Number(inp.dur) || 30);
+  if (dur < 5 || dur > 300) return { msg: 'Die Dauer liegt zwischen 5 und 300 Minuten.' };
+  const days = [...new Set((Array.isArray(inp.days) ? inp.days : []).map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b);
+  const date = String(inp.date || todayStr());
+  if (!DATE_OK.test(date)) return { msg: 'Bitte ein Datum eintragen.' };
+  const until = String(inp.until || '');
+  if (until && !DATE_OK.test(until)) return { msg: 'Das Enddatum ist ungültig.' };
+  if (until && until < date) return { msg: 'Das Ende liegt vor dem Beginn.' };
+  return { r: { title, start: String(inp.start), dur, days, date, until: days.length ? until : '' } };
+}
+export const getRoutines = () => store.getSettings().routines || [];
+export function addRoutine(inp) {
+  const c = cleanRoutine(inp);
+  if (!c.r) return { ok: false, msg: c.msg };
+  if (getRoutines().length >= ROUTINES_MAX) return { ok: false, msg: 'Das sind schon viele Routinen. Lösche zuerst eine.' };
+  const id = uid();
+  store.updateSettings((s) => {
+    s.routines = [...(s.routines || []), { id, ...c.r }];
+  });
+  return { ok: true, id };
+}
+export function updateRoutine(id, inp) {
+  const c = cleanRoutine(inp);
+  if (!c.r) return { ok: false, msg: c.msg };
+  if (!getRoutines().some((r) => r.id === id)) return { ok: false, msg: 'Diese Routine gibt es nicht mehr.' };
+  store.updateSettings((s) => {
+    s.routines = (s.routines || []).map((r) => (r.id === id ? { id, ...c.r } : r));
+  });
+  return { ok: true };
+}
+export function removeRoutine(id) {
+  store.updateSettings((s) => {
+    s.routines = (s.routines || []).filter((r) => r.id !== id);
+  });
 }
 /** Block für heute streichen (er wird nicht nachgeholt). Eigene Punkte werden ganz gelöscht. */
 export function removeBlock(date, blockId) {

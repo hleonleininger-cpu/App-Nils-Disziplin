@@ -11,6 +11,7 @@ export const DEFAULT_SETTINGS = {
   hardTone: true,
   sound: false,
   waterGoal: 3000,
+  routines: [], // eigene Routinen: { id, title, start, dur, days: [0..6] (Mo=0), date (erster Tag oder einziger Tag), until (optional) }
   newsCard: false, // Karte „Nachrichten des Tages“ (Tagesschau-Schlagzeilen) im Abendcheck, standardmäßig aus
   dayEnd: 0, // Minuten nach Mitternacht, bis zu denen der Tag noch weitergeht (0 = Mitternacht, 180 = 03:00)
   learnTarget: { wk: 45, we: 60 },
