@@ -2,6 +2,10 @@
 
 Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu (Datei `src/data/changelog.js`).
 
+## 1.6.1 (18.12.2026)
+
+- Neu: Eigenes Layout für das iPad (und andere Geräte ab etwa 744 Pixel Breite). Die Navigation steht als Seitenleiste links, die Spalte ist breiter, Überschriften, Karten und Knöpfe sind größer. Auf dem iPhone ändert sich nichts.
+
 ## 1.6.0 (17.12.2026)
 
 - Neu: Seite „Routinen“ (Mehr > Routinen verwalten). Du trägst eigene Routinen ein, mit Name, Uhrzeit, Dauer, Wochentagen und einem Startdatum, optional auch einem Enddatum. Wählst du keinen Wochentag, gilt die Routine nur an dem einen Datum. Jede Routine steht dann im Plan zur eingetragenen Uhrzeit. Einen einzelnen Tag lässt du im Plan über „Streichen“ aus, die Routine selbst bleibt bestehen. Routinen geben keine Punkte und ändern nichts an Serie und Tageszielen. Sie werden mit deinen Einstellungen in die Cloud gesichert.
