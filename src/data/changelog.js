@@ -1,6 +1,13 @@
 // Kurze Änderungsnotizen pro Version. Neueste zuerst. Wird unter Mehr > Was ist neu angezeigt.
 export const CHANGES = [
   {
+    version: '1.6.1',
+    date: '18.12.2026',
+    items: [
+      "Neu: Eigenes Layout für das iPad (und andere Geräte ab etwa 744 Pixel Breite). Die Navigation steht als Seitenleiste links, die Spalte ist breiter, Überschriften, Karten und Knöpfe sind größer. Auf dem iPhone ändert sich nichts.",
+    ],
+  },
+  {
     version: '1.6.0',
     date: '17.12.2026',
     items: [
