@@ -11,6 +11,11 @@ import { toast } from './fx.js';
 
 let S = null;
 let timer = null;
+let leaves = 0; // wie oft die App während der Sitzung verlassen wurde
+
+function onVis() {
+  if (S && document.visibilityState === 'hidden') leaves++;
+}
 
 function flush() {
   if (!S || !S.pending) return;
@@ -37,6 +42,8 @@ export default {
     const built = L.buildSession({ topic, packs, progress, date: today, mini: params.mini === '1' });
     const speed = getLearnSpeed();
     S = { today, topic, progress, built, i: 0, results: [], blockId: params.block || null, mini: params.mini === '1', pending: 0, total: 0, speed, teachPassed: false, root: root.querySelector('#sess') };
+    leaves = 0;
+    document.addEventListener('visibilitychange', onVis);
     clearInterval(timer);
     timer = setInterval(() => {
       if (document.visibilityState !== 'visible' || !S) return;
@@ -51,6 +58,7 @@ export default {
     show();
   },
   unmount() {
+    document.removeEventListener('visibilitychange', onVis);
     clearInterval(timer);
     flush();
     S = null;
@@ -192,10 +200,17 @@ function finish() {
   const pct = Math.round(res.score * 100);
   const rec = res.recovery;
   const min = Math.max(1, Math.round(S.total / 60));
+  if (!S.focusSaved) {
+    S.focusSaved = true;
+    store.updateDay(S.today, (d) => {
+      d.focus = { sessions: (d.focus?.sessions || 0) + 1, breaks: (d.focus?.breaks || 0) + leaves };
+    });
+  }
   root.innerHTML = `<div class="big-msg"><div class="big-ic">${icon('check', 30)}</div><h2>${pct >= 80 ? 'Stark.' : pct >= 50 ? 'Solide.' : 'Lücken gefunden.'}</h2>
     <p class="muted">${steps.length ? `Ergebnis ${pct}%` : 'Fertig'} · ${min} Min · +${res.points} Punkte</p></div>
     <div class="card"><div class="row sp"><b>${esc(S.topic.name)}</b><span class="chip" style="--c:${S.topic.color}">${L.STATUS_TEXT[st]}</span></div>
       <div style="margin-top:10px">${bar(p.k / 100, S.topic.color)}</div><small>Wissensstand ${before}% → ${p.k}%</small>
+      <p class="muted" style="margin-top:6px">${leaves ? `Du hast die App ${leaves}× verlassen.` : 'Volle Konzentration: kein einziges Mal weggewechselt.'}</p>
       ${p.gaps.length ? `<p class="warn">${p.gaps.length} offene Lücke${p.gaps.length > 1 ? 'n' : ''}. Die kommen morgen wieder dran.</p>` : '<p class="ok">Keine offenen Lücken.</p>'}
       ${rec ? `<p class="ok" style="margin-top:8px">Wiedereinstieg: ${rec.finished ? `geschafft. Du bist wieder bei ${rec.target}.` : `Noch ${rec.remaining} ${rec.remaining === 1 ? 'Mini-Lektion' : 'Mini-Lektionen'}, dann bist du bei ${rec.target}.`}</p>` : ''}</div>
     <div class="btns"><a class="btn primary big" href="#/heute">Weiter zum Tag</a></div>

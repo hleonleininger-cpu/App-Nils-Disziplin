@@ -13,6 +13,7 @@ import { ACT, go, hashParams } from './nav.js';
 import { toast } from './fx.js';
 import { promptFor } from './lernen.js';
 import { loadNews } from '../core/news.js';
+import * as WS from '../core/werkstatt.js';
 
 let E = null;
 
@@ -124,11 +125,18 @@ function show() {
     const book = A.currentBook();
     root.innerHTML = `<div class="big-msg" style="margin-top:20px"><div class="big-ic">${icon('moon', 30)}</div><h2>Feierabend${nameOf(S) ? `, ${esc(nameOf(S))}` : ''}.</h2><p>Handy aus. <b>Jetzt lesen.</b></p>${book ? `<p class="muted">${esc(book.title)} · Seite ${book.page || 0}</p>` : ''}</div>
     <div class="card"><b>Morgen: ${tomorrow ? esc(tomorrow.name) : ''}</b><p class="muted" style="margin:6px 0">Willst du, dass Claude das Thema vorab recherchiert? Auftrag kopieren und in Claude Code einfügen.</p><div class="btns"><button class="btn" data-act="l-copy" data-topic="${esc(tomorrow?.id || '')}">${icon('clip', 16)} Auftrag kopieren</button><a class="btn" href="#/import">${icon('download', 16)} Importieren</a></div></div>
+    ${date === todayStr() ? `<div class="card tight"><div class="row sp"><div><b>${icon('moon', 16)} Schlaf</b><div class="muted" style="font-size:13px">${store.getDay(date).sleep?.bed != null ? `Eingetragen: ${fmt(store.getDay(date).sleep.bed)} Uhr.` : 'Drück, wenn du ins Bett gehst. Morgens rechnet die App die Dauer aus.'}</div></div><button class="btn sm" data-act="e-bed">Ich gehe jetzt schlafen</button></div></div>` : ''}
     <div class="btns"><a class="btn" href="#/heute">Zurück zu Heute</a></div>
     <p class="muted" style="text-align:center;margin-top:10px;font-size:12px">Das Lesen ist nur eine Erinnerung, kein Pflichtfeld.</p>`;
   }
   root.querySelectorAll('[data-act="e-next"]').forEach((b) => (b.disabled = false));
 }
+
+ACT['e-bed'] = () => {
+  const m = WS.goToBed(E.date || todayStr());
+  toast(`Eingetragen: ${fmt(m)} Uhr. Gute Nacht.`, { kind: 'good' });
+  show();
+};
 
 ACT['e-rate'] = (el) => {
   E.rating = Number(el.dataset.n);

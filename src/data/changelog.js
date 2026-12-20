@@ -1,6 +1,29 @@
 // Kurze Änderungsnotizen pro Version. Neueste zuerst. Wird unter Mehr > Was ist neu angezeigt.
 export const CHANGES = [
   {
+    version: '1.8.0',
+    date: '20.12.2026',
+    items: [
+      "Neu: Werkstatt unter Mehr. Sie bündelt alle neuen Werkzeuge an einer Stelle.",
+      "Neu: Karteikarten. Jede Karte aus deinen Paketen kommt wieder, bis sie sitzt (Abstände 1, 3, 7, 16 und 35 Tage). Die Zeit zählt als Lernzeit und für den Streak.",
+      "Neu: Klausuren. Datum und Lernaufwand eintragen, die App rechnet aus, wie viele Minuten du pro Tag brauchst. Die nächste Klausur steht im Briefing.",
+      "Neu: Projekte mit Meilensteinen, zum Beispiel für die Facharbeit. Fünf Schritte werden gleichmäßig bis zur Abgabe verteilt.",
+      "Neu: Trainingslog. Eine Zeile pro Übung (Bankdrücken 60x8 60x8 50x10), dazu Volumen und ein Vorschlag fürs nächste Mal.",
+      "Neu: Schlaf. „Ich gehe jetzt schlafen“ am Abend, am Morgen rechnet die App die Dauer aus. Dazu Schlafziel und Schlafschuld der letzten sieben Nächte. Der Knopf steht auch am Ende des Abendchecks.",
+      "Neu: Skill-Baum. Jedes Thema bekommt ein Level von Prototyp bis Mark X, aus Sitzungen, Wissensstand und „Erklär es einem Freund“.",
+      "Neu: Review. Wochenrückblick mit Vergleich zur Vorwoche und eine Auswertung, wie Sport, Schlaf, Lernziel und Wasser mit deiner Abendbewertung zusammenhängen. Das ist ein Vergleich von Durchschnittswerten, kein Beweis.",
+      "Neu: Zinseszins-Labor. Startbetrag, Sparrate, Zins und Laufzeit verändern, Diagramm und Endwert ändern sich sofort.",
+      "Neu: Morgenbriefing oben auf Heute (Serie, Nächstes, Klausur, Projekt, Karteikarten, Hausaufgaben, Schlafschuld). Lässt sich für den Tag wegklicken.",
+      "Neu: Sprachbefehle (Mehr > Werkstatt): „Was ist als Nächstes dran?“, „Status“, „250 ml Wasser getrunken“, „Fertig“, „Lernen“. Wo der Browser nicht zuhören kann, tippst du den Befehl.",
+      "Neu: Fokus-Zähler. Am Ende einer Lernsitzung steht, wie oft du die App währenddessen verlassen hast.",
+      "Neu: Der Tagesziel-Ring auf Heute pulsiert wie ein Reaktor, solange ein Block läuft, und wird warnrot, wenn es abends noch kein Lernen gab.",
+      "Neu: Diagnose-Seite mit Version, Sync, Benachrichtigungen, Speicher und Fehlerprotokoll.",
+      "Neu: Sparringspartner. Gespräche üben (Taschengeld, Schülerjob, Referat, Widerspruch) gegen eine KI. Braucht einen Server-Schlüssel und läuft erst nach Einrichtung.",
+      "Neu: Live-Abgleich zwischen Geräten, sobald der Server dafür freigeschaltet ist. Bis dahin bleibt es beim Abgleich jede Minute.",
+      "Neu: Der Tagesbericht für JARVIS enthält jetzt eine Liste „erfolge“ mit dem, was am Tag gut lief.",
+    ],
+  },
+  {
     version: '1.7.0',
     date: '20.12.2026',
     items: [

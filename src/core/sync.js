@@ -94,6 +94,7 @@ export async function verifyCode(email, token) {
   return data;
 }
 export async function signOut() {
+  stopRealtime();
   await getClient()?.auth.signOut();
   session = null;
   setStatus({ state: 'offline' });
@@ -189,6 +190,7 @@ export async function syncNow() {
     // Wurde etwas vom Server verworfen, beim nächsten Mal alles neu abgleichen (sicher, nichts geht verloren)
     store.setLastPull(skipped ? 0 : maxS);
     setStatus({ state: 'idle', last: Date.now() });
+    startRealtime(); // nach der ersten Anmeldung nachholen, sonst läuft es schon
     if (changed) store.notifyAll();
   } catch (e) {
     reportError('Sync-Fehler', e);
@@ -204,8 +206,37 @@ export function schedulePush() {
   pushTimer = setTimeout(syncNow, 1500);
 }
 
+// Live-Abgleich: ändert ein anderes Gerät etwas, kommt ein Signal und wir holen die Änderung sofort.
+// Läuft nur, wenn der Server die Tabellen für Realtime freigegeben hat (Migration 0005). Sonst greift der Minutentakt.
+let rt = null;
+let rtTimer = null;
+export const realtimeOn = () => Boolean(rt);
+export function startRealtime() {
+  const c = getClient();
+  if (!c || !session || rt || typeof c.channel !== 'function') return;
+  try {
+    rt = c.channel('disziplin-sync');
+    for (const tb of TABLES) {
+      rt.on('postgres_changes', { event: '*', schema: 'public', table: tb.t, filter: `user_id=eq.${session.user.id}` }, () => {
+        clearTimeout(rtTimer);
+        rtTimer = setTimeout(syncNow, 800);
+      });
+    }
+    rt.subscribe();
+  } catch (e) {
+    reportError('Live-Abgleich', e);
+    rt = null;
+  }
+}
+export function stopRealtime() {
+  const c = getClient();
+  if (rt && c) c.removeChannel?.(rt);
+  rt = null;
+}
+
 export function startAutoSync() {
   if (!cloudConfigured) return;
+  startRealtime();
   store.onChange(() => schedulePush());
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') syncNow();

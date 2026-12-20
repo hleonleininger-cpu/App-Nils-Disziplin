@@ -66,6 +66,28 @@ Die Adresse der App mit einem Zusatz am Ende führt eine Aktion aus und springt 
 
 In der iOS-Kurzbefehle-App: Aktion **URL öffnen** mit `https://app-nils-disziplin.vercel.app/#/aktion/wasser250`, dann zum Homescreen oder Sperrbildschirm hinzufügen. Die Adresse öffnet die App im Browser; ob die installierte Homescreen-App sie übernimmt, habe ich nicht auf einem iPhone geprüft. Die Prüfung der Adresse steht in `src/core/aktion.js` (getestet in `tests/aktion_raster.test.js`).
 
+## Werkstatt
+
+Unter Mehr > Werkstatt liegen die Zusatzwerkzeuge. Alle Daten bleiben im normalen Speicher und werden mit dem Konto abgeglichen.
+
+| Seite | Was sie tut | Wo die Logik steht |
+|---|---|---|
+| Karteikarten (`#/karten`) | Wiederholung mit fünf Fächern (1, 3, 7, 16, 35 Tage), Zeit zählt als Lernzeit | `src/engine/werkstatt.js`, `src/core/werkstatt.js` |
+| Klausuren, Projekte | Lernplan rückwärts vom Termin, Meilensteine bis zur Abgabe | dieselben Dateien |
+| Trainingslog | Text wie `Bankdrücken 60x8 60x8 50x10`, Vorschlag +2,5 kg, wenn alle Sätze die Zielwiederholungen schaffen | `parseTrainingText`, `trainingSuggest` |
+| Schlaf | Einschlafzeit abends, Dauer am Morgen aus der Aufstehzeit | `sleepNight`, `sleepDebt` |
+| Skill-Baum, Review, Zinseszins-Labor, Diagnose | Auswertung und Rechner | `src/ui/werkstatt.js` |
+| Sprachbefehle | Web Speech `de-DE`, mit Tippfeld als Ersatz | `src/ui/sprache.js` |
+| Sparringspartner | Gesprächsübung gegen eine KI | `supabase/functions/sparring` |
+
+Tests: `tests/werkstatt.test.js`.
+
+### Was der Server dafür braucht (nicht automatisch eingerichtet)
+
+- **Live-Abgleich:** `supabase/migrations/0005_realtime.sql` einspielen. Ohne sie gleicht die App wie bisher jede Minute ab.
+- **Sparringspartner:** Funktion `sparring` bereitstellen und das Secret `ANTHROPIC_API_KEY` setzen. Ohne beides zeigt die Seite „noch nicht eingerichtet“. Der Schlüssel gehört nie in den Code oder in die App.
+- **Tagesbericht für JARVIS:** `jarvis-tagesbericht` neu bereitstellen, damit die Liste `erfolge` im Bericht erscheint.
+
 ## Fokus-Kurzbefehl (iPhone)
 
 Der Button **Fokus starten** auf der Lern-Karte ruft den Kurzbefehl `shortcuts://run-shortcut?name=Fokus%20Lernen` auf. Anlegen:
