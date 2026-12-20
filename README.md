@@ -2,7 +2,7 @@
 
 Persönliche Lern- und Alltags-App für Nils. Sie kennt den ganzen Tag (Stundenplan, feste Termine, flexible Aufgaben) und zeigt jederzeit genau eine Sache: **Das ist jetzt dran.** Motto: Disziplin schlägt Motivation.
 
-Version 1 mit Überarbeitung. Sie läuft und ist getestet (Unit-Tests, ein End-to-End-Lauf mit simulierten Tagen in 375 px Breite). Bekannte Lücken stehen unten. **Noch nicht deployt.**
+Die App läuft und ist getestet (Unit-Tests, ein End-to-End-Lauf mit simulierten Tagen in 375 px Breite). Sie ist live auf Vercel, siehe Deployment. Bekannte Lücken stehen unten.
 
 ## Start
 
@@ -43,7 +43,7 @@ Anmeldung am iPhone: Passwort funktioniert in der Homescreen-App am zuverlässig
 
 Live: **https://app-nils-disziplin.vercel.app** (Projekt `app-nils-disziplin`, Team JARVIS). Die Umgebungsvariablen `VITE_SUPABASE_URL` und `VITE_SUPABASE_PUBLISHABLE_KEY` sind gesetzt, der Vercel-Anmeldeschutz ist aus (die App hat ein eigenes Login).
 
-Der Standard-Branch `main` enthält bisher nur den ersten Commit. Die Produktion wurde deshalb von Hand vom Branch `claude/festive-edison-q7qml9` bereitgestellt. Sobald der Branch nach `main` gemergt ist, geht jeder Merge automatisch in Produktion.
+Jeder Merge nach `main` geht automatisch in Produktion.
 
 ## Auf den iPhone-Homescreen
 
@@ -96,9 +96,9 @@ src/
              importer.js (JSON/Markdown-Import mit Prüfung)
   data/      timetable.js (Stundenplan A/B), topics.js, texts.js, packs/index.js und packs/real/*.json (die 16 fertigen Pakete)
   ui/        app.js (Router), heute.js, bock.js, lernen.js, session.js, itemrunner.js, plan.js, abend.js,
-             woche.js, settings.js, stundenplan.js, buecher.js, import.js, auth.js, mascot.js, fx.js
+             woche.js, settings.js, stundenplan.js, buecher.js, import.js, auth.js, routinen.js, fx.js
 public/      manifest, Service Worker, Icons
-supabase/    schema.sql, functions/send-reminders
+supabase/    migrations/, functions/ (send-reminders, jarvis-heute, jarvis-schreiben, jarvis-tagesbericht, tagesschau-heute)
 tests/       Unit-Tests (vitest)
 scripts/     e2e.cjs (Playwright), make-icons.cjs
 ```
@@ -193,3 +193,6 @@ Die Edge Function `jarvis-heute` liefert dem lokalen Assistenten JARVIS das Tage
 
 ### JARVIS-Zugang schreibend
 `jarvis-schreiben` (gleiches Geheimnis `jarvis_secret`) kann nur zwei Dinge: eine Hausaufgabe anlegen und Wasser für heute eintragen. Deployen: `supabase functions deploy jarvis-schreiben --no-verify-jwt`. Punkte und Ziele rechnet die App beim nächsten Abgleich selbst; JARVIS holt vor jeder Änderung eine Bestätigung von Nils ein.
+
+### JARVIS-Tagesbericht
+`jarvis-tagesbericht` (gleiches Geheimnis `jarvis_secret`, nur lesend) liefert per GET den Bericht eines abgeschlossenen Tages, optional mit `?tag=JJJJ-MM-TT` (Standard: heute). Es gibt ihn erst, wenn der Abendcheck dieses Tages erledigt ist, sonst antwortet die Funktion mit 404. Der Bericht enthält Lernminuten, Serie und Punkte, Wasser, Seiten, gute Taten, erledigte Blöcke und die Zahl offener Hausaufgaben. Freitexte (eigene Worte, Begründungstext) sind bewusst nicht enthalten. XP und Echo schreibt JARVIS selbst nach TB-016. Deployen: `supabase functions deploy jarvis-tagesbericht --no-verify-jwt`. Die Berechnung liegt in `supabase/functions/jarvis-tagesbericht/bericht.js`, getestet in `tests/tagesbericht.test.js` (inklusive Abgleich der Serie mit der App).
