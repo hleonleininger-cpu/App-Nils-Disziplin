@@ -58,6 +58,29 @@ export function streakSeries(days, today, meta, n = 28) {
   return out;
 }
 
+/**
+ * Lern-Raster: die letzten `weeks` Wochen als Spalten (Mo bis So), älteste zuerst.
+ * level: 0 = kein Lerntag, 1 bis 4 nach Lernminuten (5, 20, 45, 60). status wie dayStatus.
+ */
+export function heatmap(days, today, meta, weeks = 26) {
+  const start = addDays(mondayOf(today), -(weeks - 1) * 7);
+  const cols = [];
+  for (let w = 0; w < weeks; w++) {
+    const col = [];
+    for (let i = 0; i < 7; i++) {
+      const date = addDays(start, w * 7 + i);
+      const future = date > today;
+      const D = days[date] || {};
+      const min = future ? 0 : learnMinutes(D);
+      const status = future ? 'none' : dayStatus(D, date, today, meta);
+      const level = status !== 'done' ? 0 : min >= 60 ? 4 : min >= 45 ? 3 : min >= 20 ? 2 : 1;
+      col.push({ date, status, level, min: Math.round(min), future });
+    }
+    cols.push(col);
+  }
+  return cols;
+}
+
 // --- Begründungen ---
 export const EXCUSE_CATS = [
   { id: 'krank', label: 'Krank' },

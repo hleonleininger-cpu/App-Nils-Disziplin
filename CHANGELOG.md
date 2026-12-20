@@ -2,6 +2,12 @@
 
 Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu (Datei `src/data/changelog.js`).
 
+## 1.7.0 (20.12.2026)
+
+- Neu: Lern-Raster unter Woche. Die letzten 26 Wochen als Raster, jeder Tag ein Feld. Je heller, desto mehr Lernzeit (ab 5, 20, 45 und 60 Minuten). Rot sind verlorene Tage, Blau Tage mit angenommener Begründung.
+- Neu: Kurzbefehl-Adressen. Die Adresse deiner App mit #/aktion/wasser250 am Ende trägt 250 ml Wasser ein und springt zu Heute, mit #/aktion/wasser?ml=300 eine andere Menge (1 bis 1000), mit #/aktion/mini startet sie eine Mini-Lektion. Damit lässt sich in der iOS-Kurzbefehle-App ein Knopf bauen.
+- Geändert: Die Erinnerung „Dein Streak hängt“ hat jetzt einen Knopf, der direkt eine Mini-Lektion startet.
+
 ## 1.6.1 (18.12.2026)
 
 - Neu: Eigenes Layout für das iPad (und andere Geräte ab etwa 744 Pixel Breite). Die Navigation steht als Seitenleiste links, die Spalte ist breiter, Überschriften, Karten und Knöpfe sind größer. Auf dem iPhone ändert sich nichts.

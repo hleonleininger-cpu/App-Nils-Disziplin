@@ -784,6 +784,19 @@ async function waitServer() {
     await page.locator('[data-act="r-del"]').first().evaluate((el) => el.click());
     await page.waitForTimeout(400);
     ok((await page.locator('body').innerText()).includes('Noch keine Routine'), 'Routine gelöscht');
+    // Kurzbefehl-Adresse und Lern-Raster
+    await page.goto(URL + '#/woche');
+    await page.waitForSelector('.heat .h');
+    ok((await page.locator('.heat .h').count()) === 182, 'Lern-Raster zeigt 26 Wochen mal 7 Tage');
+    await page.goto(URL + '#/heute');
+    await page.waitForSelector('#view > *');
+    await page.evaluate(() => { location.hash = '#/aktion/wasser250'; });
+    await page.waitForTimeout(600);
+    ok(page.url().endsWith('#/heute'), 'Kurzbefehl-Adresse springt zu Heute');
+    ok((await page.locator('#toasts').innerText()).includes('250 ml eingetragen'), 'Kurzbefehl trägt 250 ml Wasser ein');
+    await page.evaluate(() => { location.hash = '#/aktion/wasser99999'; });
+    await page.waitForTimeout(600);
+    ok((await page.locator('#toasts').innerText()).includes('1 bis 1000 ml'), 'Ungültige Menge wird abgelehnt');
     ok(errors.length === 0, `Keine Konsolenfehler (${errors.length})`);
     errors.slice(0, 10).forEach((e) => console.log('   ', e));
     await browser.close();

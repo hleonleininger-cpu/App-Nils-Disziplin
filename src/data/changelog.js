@@ -1,6 +1,15 @@
 // Kurze Änderungsnotizen pro Version. Neueste zuerst. Wird unter Mehr > Was ist neu angezeigt.
 export const CHANGES = [
   {
+    version: '1.7.0',
+    date: '20.12.2026',
+    items: [
+      "Neu: Lern-Raster unter Woche. Die letzten 26 Wochen als Raster, jeder Tag ein Feld. Je heller, desto mehr Lernzeit (ab 5, 20, 45 und 60 Minuten). Rot sind verlorene Tage, Blau Tage mit angenommener Begründung.",
+      "Neu: Kurzbefehl-Adressen. Die Adresse deiner App mit #/aktion/wasser250 am Ende trägt 250 ml Wasser ein und springt zu Heute, mit #/aktion/wasser?ml=300 eine andere Menge (1 bis 1000), mit #/aktion/mini startet sie eine Mini-Lektion. Damit lässt sich in der iOS-Kurzbefehle-App ein Knopf bauen.",
+      "Geändert: Die Erinnerung „Dein Streak hängt“ hat jetzt einen Knopf, der direkt eine Mini-Lektion startet.",
+    ],
+  },
+  {
     version: '1.6.1',
     date: '18.12.2026',
     items: [

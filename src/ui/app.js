@@ -35,6 +35,7 @@ import { showSimCleanup } from './settings.js';
 import { shouldAsk, openDaySetup } from './tag.js';
 import { checkAlarms } from './alarm.js';
 import { dayChecklist, openCount } from '../engine/checklist.js';
+import { parseAktion } from '../core/aktion.js';
 
 const SCREENS = Object.fromEntries([heute, bock, lernen, session, plan, abend, woche, settings, stundenplan, buecher, importScreen, hausaufgaben, nachholen, gestern, routinen].map((s) => [s.route, s]));
 const TABS = [
@@ -101,6 +102,18 @@ function paintStrip() {
   } catch {
     // Badge nicht verfügbar (nur Homescreen-App auf iPhone und Chrome)
   }
+}
+
+/** Kurzbefehl-Adresse (#/aktion/...) ausführen und danach die Adresse durch Heute ersetzen, damit ein Neuladen nichts doppelt tut. */
+function runAktionHash() {
+  const a = parseAktion(location.hash);
+  if (!a) return false;
+  history.replaceState(null, '', location.pathname + location.search + (a.type === 'mini' ? '#/session?mini=1' : '#/heute'));
+  if (a.type === 'wasser') {
+    A.addWater(todayStr(), a.ml);
+    toast(`${a.ml} ml eingetragen. Heute: ${((store.getDay(todayStr()).water || 0) / 1000).toFixed(2).replace('.', ',')} von ${store.getSettings().waterGoal / 1000} Litern.`, { title: 'Wasser', ms: 4000 });
+  } else if (a.type === 'ungueltig') toast(a.grund, { kind: 'warn', title: 'Kurzbefehl', ms: 8000 });
+  return true;
 }
 
 function render(keepScroll = false) {
@@ -255,6 +268,7 @@ export async function start() {
   setDayEnd(store.getSettings().dayEnd);
   A.rollover();
   lastDate = todayStr();
+  if (store.getMeta().onboarded) runAktionHash();
   render();
   if (!store.getMeta().onboarded) showOnboarding(() => { render(); });
   else {
@@ -278,7 +292,7 @@ export async function start() {
     }
   });
   sync.onSyncStatus(() => { if (current?.live) { clearTimeout(start._s); start._s = setTimeout(() => render(true), 60); } });
-  window.addEventListener('hashchange', () => render());
+  window.addEventListener('hashchange', () => { runAktionHash(); render(); });
   document.addEventListener('app-refresh', () => render(true));
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') tick20s();

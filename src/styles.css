@@ -254,6 +254,15 @@ pre.code { background: var(--bg); padding: 12px; border-radius: 10px; overflow-x
 .bars .b i { width: 100%; border-radius: 6px 6px 3px 3px; background: var(--accent); min-height: 4px; }
 .bars .b.miss i { background: var(--bad); } .bars .b.exc i { background: #6b7cff; } .bars .b.open i { background: var(--s3); }
 .spark { width: 100%; height: 70px; }
+.heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); grid-template-columns: repeat(26, 1fr); gap: 3px; margin: 10px 0 8px; }
+.heat .h { aspect-ratio: 1; border-radius: 3px; background: var(--s3); border: 1px solid var(--line); min-width: 0; }
+.heat .h.fut { background: transparent; border-color: transparent; }
+.heat .h.l1 { background: color-mix(in srgb, var(--accent) 28%, var(--s3)); border-color: transparent; }
+.heat .h.l2 { background: color-mix(in srgb, var(--accent) 52%, var(--s3)); border-color: transparent; }
+.heat .h.l3 { background: color-mix(in srgb, var(--accent) 78%, var(--s3)); border-color: transparent; }
+.heat .h.l4 { background: var(--accent); border-color: transparent; }
+.heat .h.miss { background: var(--bad); border-color: transparent; }
+.heat .h.exc { background: #6b7cff; border-color: transparent; }
 .verdict { padding: 11px 13px; border-radius: 10px; background: var(--s1); margin-top: 8px; font-weight: 600; font-size: 14px; border-left: 4px solid var(--c, var(--line)); line-height: 1.4; }
 .verdict.good { --c: var(--good); } .verdict.bad { --c: var(--bad); } .verdict.mid { --c: #e8b04a; }
 .badge { display: inline-block; padding: 2px 9px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-weight: 850; font-size: 12px; }

@@ -54,6 +54,18 @@ Jeder Merge nach `main` geht automatisch in Produktion.
 
 Auf Mac/PC reicht der Browser. In Chrome und Edge gibt es oben rechts ein Installieren-Symbol.
 
+## Kurzbefehl-Adressen
+
+Die Adresse der App mit einem Zusatz am Ende führt eine Aktion aus und springt danach zu Heute (ein Neuladen wiederholt sie nicht):
+
+| Adresse | Wirkung |
+|---|---|
+| `#/aktion/wasser250`, `#/aktion/wasser500` | trägt die Menge ein |
+| `#/aktion/wasser?ml=300` | beliebige Menge von 1 bis 1000 ml |
+| `#/aktion/mini` | startet eine Mini-Lektion |
+
+In der iOS-Kurzbefehle-App: Aktion **URL öffnen** mit `https://app-nils-disziplin.vercel.app/#/aktion/wasser250`, dann zum Homescreen oder Sperrbildschirm hinzufügen. Die Adresse öffnet die App im Browser; ob die installierte Homescreen-App sie übernimmt, habe ich nicht auf einem iPhone geprüft. Die Prüfung der Adresse steht in `src/core/aktion.js` (getestet in `tests/aktion_raster.test.js`).
+
 ## Fokus-Kurzbefehl (iPhone)
 
 Der Button **Fokus starten** auf der Lern-Karte ruft den Kurzbefehl `shortcuts://run-shortcut?name=Fokus%20Lernen` auf. Anlegen:
