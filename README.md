@@ -2,7 +2,7 @@
 
 Persönliche Lern- und Alltags-App für Nils. Sie kennt den ganzen Tag (Stundenplan, feste Termine, flexible Aufgaben) und zeigt jederzeit genau eine Sache: **Das ist jetzt dran.** Motto: Disziplin schlägt Motivation.
 
-Version 1 mit Überarbeitung. Sie läuft und ist getestet (Unit-Tests, ein End-to-End-Lauf mit simulierten Tagen in 375 px Breite). Bekannte Lücken stehen unten. **Noch nicht deployt.**
+Die App läuft und ist getestet (Unit-Tests, ein End-to-End-Lauf mit simulierten Tagen in 375 px Breite). Sie ist live auf Vercel, siehe Deployment. Bekannte Lücken stehen unten.
 
 ## Start
 
@@ -43,7 +43,7 @@ Anmeldung am iPhone: Passwort funktioniert in der Homescreen-App am zuverlässig
 
 Live: **https://app-nils-disziplin.vercel.app** (Projekt `app-nils-disziplin`, Team JARVIS). Die Umgebungsvariablen `VITE_SUPABASE_URL` und `VITE_SUPABASE_PUBLISHABLE_KEY` sind gesetzt, der Vercel-Anmeldeschutz ist aus (die App hat ein eigenes Login).
 
-Der Standard-Branch `main` enthält bisher nur den ersten Commit. Die Produktion wurde deshalb von Hand vom Branch `claude/festive-edison-q7qml9` bereitgestellt. Sobald der Branch nach `main` gemergt ist, geht jeder Merge automatisch in Produktion.
+Jeder Merge nach `main` geht automatisch in Produktion.
 
 ## Auf den iPhone-Homescreen
 
@@ -96,9 +96,9 @@ src/
              importer.js (JSON/Markdown-Import mit Prüfung)
   data/      timetable.js (Stundenplan A/B), topics.js, texts.js, packs/index.js und packs/real/*.json (die 16 fertigen Pakete)
   ui/        app.js (Router), heute.js, bock.js, lernen.js, session.js, itemrunner.js, plan.js, abend.js,
-             woche.js, settings.js, stundenplan.js, buecher.js, import.js, auth.js, mascot.js, fx.js
+             woche.js, settings.js, stundenplan.js, buecher.js, import.js, auth.js, routinen.js, fx.js
 public/      manifest, Service Worker, Icons
-supabase/    schema.sql, functions/send-reminders
+supabase/    migrations/, functions/ (send-reminders, jarvis-heute, jarvis-schreiben, jarvis-tagesbericht, tagesschau-heute)
 tests/       Unit-Tests (vitest)
 scripts/     e2e.cjs (Playwright), make-icons.cjs
 ```

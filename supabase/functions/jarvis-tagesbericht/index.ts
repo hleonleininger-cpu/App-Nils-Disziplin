@@ -1,5 +1,5 @@
 // Nur lesend, für JARVIS (lokaler Assistent). GET mit Header x-jarvis-secret (Wert aus public.push_config,
-// Schlüssel 'jarvis_secret'), optional ?tag=JJJJ-MM-TT (Standard: heute, Berliner Zeit).
+// Schlüssel 'jarvis_secret'), optional ?tag=JJJJ-MM-TT (Standard: der aktuelle App-Tag, also mit Tagesende aus den Einstellungen).
 // Liefert den Tagesbericht erst, wenn der Abendcheck dieses Tages erledigt ist (sonst 404 mit hinweis).
 // Es gibt nur einen Nutzer: die Funktion nimmt das Konto mit den zuletzt geänderten Einstellungen.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -7,6 +7,21 @@ import { baueBericht } from './bericht.js';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
+
+// Der App-Tag endet nach Mitternacht erst zum Tagesende aus den Einstellungen (settings.dayEnd in Minuten, 0 = Mitternacht,
+// siehe src/lib/clock.js). Wer um 00:30 noch wach ist, steht noch im alten Tag. Berliner Zeit.
+function appHeute(now: Date, dayEnd: number) {
+  const tz = { timeZone: 'Europe/Berlin' };
+  const day = new Intl.DateTimeFormat('sv-SE', tz).format(now);
+  const mins = Number(new Intl.DateTimeFormat('en-GB', { ...tz, hour: '2-digit', hour12: false }).format(now)) % 24 * 60
+    + Number(new Intl.DateTimeFormat('en-GB', { ...tz, minute: '2-digit' }).format(now));
+  if (!(dayEnd > 0 && dayEnd <= 360) || mins >= dayEnd) return day;
+  return new Date(new Date(day + 'T12:00:00Z').getTime() - 86400000).toISOString().slice(0, 10);
+}
+async function leseDayEnd(uid: string) {
+  const { data } = await db.from('settings').select('data').eq('user_id', uid).eq('key', 'settings').maybeSingle();
+  return Number((data?.data as { v?: { dayEnd?: number } } | null)?.v?.dayEnd) || 0;
+}
 
 function same(a: string, b: string) {
   if (a.length !== b.length) return false;
@@ -24,8 +39,9 @@ Deno.serve(async (req) => {
   if (!owner) return json({ error: 'kein Konto' }, 404);
   const uid = owner.user_id;
 
-  const berlinToday = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());
-  const tag = new URL(req.url).searchParams.get('tag') ?? berlinToday;
+  const berlinToday = appHeute(new Date(), await leseDayEnd(uid));
+  const gegeben = new URL(req.url).searchParams.get('tag');
+  const tag = gegeben ?? berlinToday;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tag) || tag > berlinToday) return json({ error: 'tag als JJJJ-MM-TT, nicht in der Zukunft' }, 400);
 
   // 400 Tage Verlauf reichen für die Serie; Grabsteine ({ v: null }) fallen weg.
