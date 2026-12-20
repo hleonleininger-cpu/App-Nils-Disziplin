@@ -16,6 +16,9 @@ import { isIOS } from '../core/notify.js';
 import { trackSeen } from './track.js';
 import { slotsHtml, lateButton } from './tag.js';
 import { editButton } from './aendern.js';
+import * as WS from '../core/werkstatt.js';
+import * as W from '../engine/werkstatt.js';
+import { weekdayIdx } from '../lib/dates.js';
 
 /** Kleine Zeile über dem Hero: wann zuletzt abgeglichen wurde, plus Knopf zum sofortigen Aktualisieren (nur mit Anmeldung). */
 function syncLine(st) {
@@ -178,6 +181,25 @@ ${b.dur > 0 && b.start <= now && now < b.end && !['bock', 'evening', 'morning'].
     <div class="actions">${actions}</div></div>`;
 }
 
+/** Morgenbriefing: eine Karte mit dem, was heute wichtig ist. Lässt sich für den Tag wegklicken. */
+function briefing(today, D, streak, plan) {
+  if (D.briefingOff) return '';
+  const projects = WS.getProjects().map((p) => ({ title: p.title, next: W.projectProgress(p).next }));
+  const proj = projects.filter((p) => p.next).sort((a, b) => a.next.date.localeCompare(b.next.date))[0] || null;
+  const open = store.allHomework().filter((h) => !h.done).length;
+  const nowB = plan.current;
+  const lines = W.briefingLines({
+    today, streak, exam: W.nextExam(WS.getExams(), today), project: proj, cardsDue: WS.srsOverview(today).due, homeworkOpen: open,
+    debt: W.sleepDebt(store.allDays(), today, WS.sleepGoal()).debt, weekday: weekdayIdx(today), next: nowB ? `${nowB.title} (${fmt(nowB.start)})` : null,
+  });
+  return `<div class="card tight brief"><div class="row sp"><b>${icon('bolt', 16)} Briefing</b><button class="btn sm ghost" data-act="h-brief-x" aria-label="Ausblenden">${icon('x', 14)}</button></div>
+    ${lines.map((l) => `<p style="margin-top:6px">${esc(l)}</p>`).join('')}<div class="btns" style="margin-top:8px"><a class="btn sm" href="#/werkstatt">Werkstatt</a></div></div>`;
+}
+ACT['h-brief-x'] = () => {
+  store.updateDay(todayStr(), (d) => { d.briefingOff = true; });
+  document.dispatchEvent(new Event('app-refresh'));
+};
+
 let foldOpen = false;
 function timeline(plan) {
   const all = plan.blocks.filter((b) => b.kind !== 'bock' && b.status !== 'skipped' && b.dur > 0);
@@ -225,13 +247,14 @@ export default {
     <div class="top"><div><div class="date">${nameOf(S) ? `<span class="nm">${esc(nameOf(S))}</span> · ` : ''}${niceDate(today)}</div><div class="motto">${esc(mottoFor(today))}</div></div>
       ${S.mechanics.points ? `<div class="pts" data-act="h-points"><b>${meta.points}</b><span class="lvl">${S.mechanics.titles ? disc.titleFor(lvl.level) + ' · ' : ''}Level ${lvl.level}</span></div>` : ''}</div>
     ${syncLine(st0)}${warn}${recBanner}
+    ${briefing(today, D, streak, plan)}
     <div id="a-jetzt">${heroHtml(plan, today, S)}</div>
     ${miss.length ? slotsHtml(today) : ''}
     <div class="card planbox" id="a-plan"><div class="row sp"><h2>Dein Plan heute</h2><div class="row" style="gap:6px"><button class="btn sm" data-act="a-custom" data-d="${today}">+ Punkt</button><a class="btn sm" href="#/plan">Plan</a></div></div>
       ${timeline(plan)}</div>
     <div class="stats">
       <div class="stat flame ${S.mechanics.streak ? '' : 'off'}" data-act="h-streak">${icon('flame', 22)}<span class="big">${S.mechanics.streak ? streak : '–'}</span><span class="lab2">${plural(streak, 'Tag', 'Tage')} Streak${doneToday && S.mechanics.streak ? ' · heute gesichert' : ''}</span></div>
-      <div class="stat" data-act="h-goals">${ring(frac, { size: 56, stroke: 6, color: frac >= 1 ? '#34c98b' : '#ff6b2c', label: Math.round(frac * 100) + '%' })}<span class="lab2">Tagesziele</span></div>
+      <div class="stat reactor ${plan.current?.status === 'running' ? 'run' : ''} ${!doneToday && now > 20 * 60 ? 'warn' : ''}" data-act="h-goals">${ring(frac, { size: 56, stroke: 6, color: frac >= 1 ? '#34c98b' : '#ff6b2c', label: Math.round(frac * 100) + '%' })}<span class="lab2">Tagesziele</span></div>
       <div class="stat" data-act="h-plan">${icon('clock', 22)}<span class="big num" style="font-size:22px" data-clock>${fmt(now)}</span><span class="lab2">${nf ? `${esc(nf.title)} ${fmt(nf.start)}, in ${until(nf.start, now)}` : 'Kein fester Termin mehr'}</span></div>
     </div>
     <details class="more" ${moreOpen() ? 'open' : ''}><summary>Weiteres für heute <small>Wasser ${((D.water || 0) / 1000).toFixed(1).replace('.', ',')} L · Gute Taten ${(D.deeds || []).length} · Nachholen ${A.carryList().length}</small></summary>

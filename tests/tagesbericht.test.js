@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { baueBericht, streakAt } from '../supabase/functions/jarvis-tagesbericht/bericht.js';
+import { baueBericht, streakAt, erfolge } from '../supabase/functions/jarvis-tagesbericht/bericht.js';
 import { computeStreak } from '../src/engine/discipline.js';
 
 const lern = (min, extra = {}) => ({ learnSec: min * 60, ...extra });
@@ -45,5 +45,14 @@ describe('Tagesbericht für JARVIS', () => {
     const heute = '2026-12-18';
     expect(streakAt(days, heute, meta)).toBe(computeStreak(days, heute, meta));
     expect(streakAt(days, heute, meta)).toBe(9); // 15.-17. (3) + 11.-13. (3) + Wiedereinstieg (3); der 14. hält nur die Kette
+  });
+
+  it('listet Erfolge des Tages und Serien-Meilensteine', () => {
+    const day = lern(47, { pages: 12, water: 3100, deeds: [{}], done: { sport: { min: 60 } }, evening: { done: true } });
+    expect(erfolge(day, 7)).toEqual(['Gelernt: 47 Minuten', 'Sport erledigt', '12 Seiten gelesen', 'Wasserziel erreicht', '1 gute Tat', 'Serie von 7 Tagen erreicht']);
+    expect(erfolge({ evening: { done: true } }, 8)).toEqual([]);
+    const b = baueBericht({ date: '2026-12-18', day });
+    expect(b.erfolge).toContain('Sport erledigt');
+    expect(JSON.stringify(b)).not.toContain('Privater');
   });
 });

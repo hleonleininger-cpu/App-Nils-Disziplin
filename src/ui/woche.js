@@ -62,12 +62,18 @@ export default {
     const ch = A.weekChallengeState(sel);
     const series = disc.streakSeries(store.allDays(), today, meta, 28);
     const usage = meta.usage;
+    const raster = disc.heatmap(store.allDays(), today, meta, 26);
+    const rasterDays = raster.flat().filter((c) => !c.future && c.date >= (meta.startDate || '0000'));
+    const rasterDone = rasterDays.filter((c) => c.status === 'done').length;
     const wk = isoWeek(sel);
     return `${pageHead('Woche', `KW ${wk.week} · ${shortDate(sel)} – ${shortDate(addDays(sel, 6))} · Woche ${weekType(sel, S.weekFlip)}`)}
     <div class="row sp"><button class="btn sm" data-act="w-nav" data-d="-7">‹ zurück</button><button class="btn sm" data-act="w-nav" data-d="0">Diese Woche</button><button class="btn sm" data-act="w-nav" data-d="7">weiter ›</button></div>
     <div class="card"><b>Lernzeit pro Tag</b><div class="bars">${rows.map((r) => `<div class="b ${r.future ? 'open' : r.status === 'missed' ? 'miss' : r.status === 'excused' ? 'exc' : r.status === 'open' ? 'open' : ''}"><span>${Math.round(r.learn) || ''}</span><i style="height:${Math.max(4, (r.learn / maxL) * 90)}%"></i><span>${WD_SHORT[days.indexOf(r.d)]}</span></div>`).join('')}</div>
       <small>Rot = Tag verloren · Blau = Begründung angenommen · Streak zählt ab ${disc.STREAK_MIN} Min.</small></div>
     ${S.mechanics.streak ? `<div class="card"><div class="row sp"><b>Streak-Verlauf (28 Tage)</b><small>jetzt ${A.streakNow()} · Rekord ${disc.bestStreak(store.allDays(), today, meta)}</small></div>${spark(series)}</div>` : ''}
+    <div class="card"><div class="row sp"><b>Lern-Raster (26 Wochen)</b><small>${rasterDone} von ${rasterDays.length} Tagen</small></div>
+      <div class="heat" role="img" aria-label="Lerntage der letzten 26 Wochen: ${rasterDone} von ${rasterDays.length} Tagen geschafft">${raster.map((col) => col.map((c) => `<i class="h${c.future ? ' fut' : ` l${c.level}${c.status === 'missed' ? ' miss' : c.status === 'excused' ? ' exc' : ''}`}" title="${shortDate(c.date)}${c.future ? '' : ` · ${c.min} Min`}"></i>`).join('')).join('')}</div>
+      <small>Je heller, desto mehr Lernzeit (ab 5, 20, 45, 60 Min) · Rot = verloren · Blau = Begründung</small></div>
     ${S.mechanics.weekly ? `<div class="card"><div class="row sp"><b>Wochenherausforderung</b>${ch.claimed ? '<span class="chip" style="--c:#19c37d">Abgeholt</span>' : ''}</div><p style="margin:6px 0"><b>${ch.ch.title}</b>: ${ch.ch.desc}</p>${bar(ch.value / ch.ch.target, '#ffd54a')}<small>${ch.value} / ${ch.ch.target} ${ch.ch.unit}</small>${ch.done && !ch.claimed ? `<div class="btns"><button class="btn primary" data-act="w-claim" data-mon="${ch.mon}">+${disc.POINTS.weeklyChallenge} Punkte abholen</button></div>` : ''}</div>` : ''}
     <div class="sec-title"><h2>Ehrliche Zahlen</h2></div>
     ${verdicts.join('') || '<div class="empty">Diese Woche hat noch nicht begonnen.</div>'}

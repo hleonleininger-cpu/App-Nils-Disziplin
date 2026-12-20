@@ -39,6 +39,21 @@ export function streakAt(days, today, meta) {
   return n;
 }
 
+const MEILENSTEINE = [7, 14, 21, 30, 50, 75, 100, 150, 200, 365];
+const WASSER_ZIEL_ML = 3000; // App-Standard; wer ein anderes Ziel eingestellt hat, kann hier abweichen
+
+/** Dinge, die an diesem Tag gut gelaufen sind, als kurze Aussagen. Grundlage für den Echo-Eintrag (TB-016). */
+export function erfolge(day, serieAktuell) {
+  const out = [];
+  if (learnMin(day) >= STREAK_MIN) out.push(`Gelernt: ${round(learnMin(day))} Minuten`);
+  if (day.done?.sport || day.done?.handball) out.push('Sport erledigt');
+  if ((day.pages || 0) > 0) out.push(`${day.pages} Seiten gelesen`);
+  if ((day.water || 0) >= WASSER_ZIEL_ML) out.push('Wasserziel erreicht');
+  if ((day.deeds || []).length) out.push(`${day.deeds.length} gute Tat${day.deeds.length > 1 ? 'en' : ''}`);
+  if (MEILENSTEINE.includes(serieAktuell)) out.push(`Serie von ${serieAktuell} Tagen erreicht`);
+  return out;
+}
+
 const round = (x) => Math.round(x * 10) / 10;
 
 /**
@@ -51,11 +66,13 @@ export function baueBericht({ date, day, days = {}, meta = null, homework = [] }
     .filter(([id]) => id !== 'lunch')
     .map(([id, v]) => ({ id, minuten: Number((v && v.min) ?? 0) || 0 }));
   const hw = homework.filter(Boolean);
+  const serie = streakAt({ ...days, [date]: day }, date, meta);
   return {
     datum: date,
     abendcheck: { um_minute: day.evening.at ?? null, bewertung: day.evening.rating ?? null, gebet: Boolean(day.evening.prayer), eigene_worte: Boolean(day.evening.words) },
     lernen: { minuten: round(learnMin(day)), zukunftswissen_minuten: round((day.futureSec || 0) / 60), streak_zaehlt: learnMin(day) >= STREAK_MIN },
-    serie: { aktuell: streakAt({ ...days, [date]: day }, date, meta), punkte: meta?.points ?? null },
+    serie: { aktuell: serie, punkte: meta?.points ?? null },
+    erfolge: erfolge(day, serie),
     wasser_ml: day.water || 0,
     seiten_gelesen: day.pages || 0,
     gute_taten: (day.deeds || []).length,
