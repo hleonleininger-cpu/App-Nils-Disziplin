@@ -77,7 +77,7 @@ function paintStrip() {
   const list = dayChecklist(plan, stats.goals, nowMin());
   const hide = ['session', 'abend'].includes(r);
   strip.hidden = hide || store.getMeta().onboarded !== true;
-  strip.innerHTML = `<div class="strip-in">${list.items.map((i) => `<button class="sc st-${i.state}" data-act="${i.state === 'unplanned' ? 't-pick' : 'h-strip'}" data-k="${i.id}" data-d="${today}" aria-label="${esc(i.label)}: ${STATE_TXT[i.state]}">
+  strip.innerHTML = `<div class="strip-in">${list.items.map((i) => `<button class="sc st-${i.state}" data-act="${i.state === 'unplanned' ? 't-pick' : 'h-early'}" data-k="${i.id}" data-d="${today}" aria-label="${esc(i.label)}: ${STATE_TXT[i.state]}">
       <span class="sc-ic">${i.state === 'done' ? icon('check', 22) : icon(i.id === 'sport' ? 'dumbbell' : 'book', 22)}</span>
       <span class="sc-t"><b>${esc(i.short)}</b><small>${i.state === 'open' && i.time != null ? fmt(i.time) : STATE_TXT[i.state]}</small></span></button>`).join('')}</div>
     ${list.missed.length ? `<div class="strip-miss" data-act="h-strip-miss">${icon('warn', 18)} <b>Verpasst:</b> ${esc(list.missed.slice(0, 2).map((b) => b.title.replace(/^Lernen: /, '')).join(', '))}${list.missed.length > 2 ? ` und ${list.missed.length - 2} mehr` : ''} <u>Ansehen</u></div>` : ''}`;

@@ -859,3 +859,35 @@ describe('Spiel statt Training', () => {
     expect(A.planFor('2026-11-25').blocks.find((x) => x.id === 'sport').sub).toMatch(/Training/);
   });
 });
+
+describe('Schon erledigt (früher am Tag gemacht)', () => {
+  it('ein noch offenes Training lässt sich mit Dauer und Güte eintragen, einmal, mit Punkten', () => {
+    boot('2026-11-25', '15:00');
+    store.updateSettings((s) => (s.autoSportTimes = false));
+    A.setSportPick('2026-11-25', { name: 'MMA', start: '18:00', dur: 90, travel: 30 });
+    let sp = A.planFor('2026-11-25').blocks.find((b) => b.kind === 'sport');
+    expect(sp.status).toBe('pending');
+    expect(A.canFinishEarly(sp)).toBe(true);
+    const p0 = store.getMeta().points;
+    expect(A.finishEarly('2026-11-25', sp.id, { minutes: 60, quality: 3 }).ok).toBe(true);
+    sp = A.planFor('2026-11-25').blocks.find((b) => b.kind === 'sport');
+    expect(sp.status).toBe('done');
+    expect(A.statsFor('2026-11-25').sport).toBe(true);
+    expect(store.getMeta().points).toBeGreaterThan(p0);
+    const rec = store.getDay('2026-11-25').done[sp.id];
+    expect([rec.min, rec.quality, rec.early]).toEqual([60, 3, true]);
+    expect(A.finishEarly('2026-11-25', sp.id, { minutes: 60 }).ok).toBe(false); // nicht doppelt
+  });
+  it('lehnt falsche Dauer, andere Tage und unbekannte Blöcke ab; ungültige Güte wird "ok"', () => {
+    boot('2026-11-25', '15:00');
+    store.updateSettings((s) => (s.autoSportTimes = false));
+    A.setSportPick('2026-11-25', { name: 'MMA', start: '18:00', dur: 90, travel: 30 });
+    const sp = A.planFor('2026-11-25').blocks.find((b) => b.kind === 'sport');
+    expect(A.finishEarly('2026-11-25', sp.id, { minutes: 0 }).ok).toBe(false);
+    expect(A.finishEarly('2026-11-25', sp.id, { minutes: 999 }).ok).toBe(false);
+    expect(A.finishEarly('2026-11-24', sp.id, { minutes: 30 }).ok).toBe(false);
+    expect(A.finishEarly('2026-11-25', 'gibts-nicht', { minutes: 30 }).ok).toBe(false);
+    expect(A.finishEarly('2026-11-25', sp.id, { minutes: 30, quality: 9 }).ok).toBe(true);
+    expect(store.getDay('2026-11-25').done[sp.id].quality).toBe(2);
+  });
+});
