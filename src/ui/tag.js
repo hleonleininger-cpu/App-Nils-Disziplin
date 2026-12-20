@@ -312,4 +312,50 @@ ACT['h-late'] = (el) => {
     });
   }
 };
+/** "Schon erledigt": offene Dinge von heute auswählen, dann Dauer und Güte angeben. kind begrenzt die Auswahl (Tipp auf eine Leiste oben). */
+export function openEarly(kind = null) {
+  const date = todayStr();
+  const plan = A.planFor(date);
+  const all = plan.blocks.filter((b) => A.canFinishEarly(b) && (!kind || b.kind === kind)).sort((a, b) => a.start - b.start);
+  const done = kind ? plan.blocks.filter((b) => b.kind === kind && b.status === 'done' && b.dur > 0) : [];
+  const finish = (b, info) => {
+    const r = A.finishEarly(date, b.id, info);
+    toast(r.ok ? 'Eingetragen: erledigt.' : r.msg, { kind: r.ok ? 'good' : 'warn' });
+    refresh();
+  };
+  const form = (m, close, b) => {
+    let q = 2;
+    m.innerHTML = `<h2>Schon erledigt</h2><p>${esc(b.title)}</p>
+      <label class="f" for="ee-d">Wie lange? (Minuten)</label>
+      <input type="number" id="ee-d" min="1" max="300" inputmode="numeric" value="${b.dur}">
+      <div class="chips-row" style="margin-top:6px">${[15, 30, 45, 60, 90].map((n) => `<button class="chip btn-chip" data-m="${n}">${n} Min</button>`).join('')}</div>
+      ${b.kind === 'read' ? '<label class="f" for="ee-p">Gelesene Seiten</label><input type="number" id="ee-p" min="0" max="500" value="10" inputmode="numeric">' : ''}
+      <label class="f">Wie gut?</label>
+      <div class="btns" id="ee-q">${[1, 2, 3].map((n) => `<button class="btn ${n === 2 ? 'primary' : ''}" data-q="${n}">${A.QUALITY[n][0].toUpperCase() + A.QUALITY[n].slice(1)}</button>`).join('')}</div>
+      <div class="btns"><button class="btn primary" id="ee-ok">Eintragen</button><button class="btn" data-close>Abbrechen</button></div>`;
+    m.querySelectorAll('[data-m]').forEach((c) => (c.onclick = () => (m.querySelector('#ee-d').value = c.dataset.m)));
+    m.querySelectorAll('[data-q]').forEach((c) => {
+      c.onclick = () => {
+        q = Number(c.dataset.q);
+        m.querySelectorAll('[data-q]').forEach((o) => o.classList.toggle('primary', o === c));
+      };
+    });
+    m.querySelector('#ee-ok').onclick = () => {
+      const info = { minutes: Number(m.querySelector('#ee-d').value), quality: q, pages: Number(m.querySelector('#ee-p')?.value) || 0 };
+      if (!(info.minutes >= 1 && info.minutes <= 300)) return toast('Die Dauer liegt zwischen 1 und 300 Minuten.', { kind: 'warn' });
+      close();
+      finish(b, info);
+    };
+  };
+  const list = (m, close) => {
+    m.innerHTML = `<h2>Schon erledigt</h2>
+      ${all.length ? '<p class="muted">Was hast du heute schon gemacht? Tippe es an.</p>' : '<p class="muted">Hier ist nichts mehr offen, das du eintragen könntest.</p>'}
+      ${all.map((b) => `<button class="opt" data-id="${esc(b.id)}">${esc(b.title)} <small class="muted">${fmt(b.start)}, ${fmtDur(b.dur)}</small></button>`).join('')}
+      ${done.map((b) => `<div class="opt" aria-disabled="true" style="opacity:.6">${icon('check', 16)} ${esc(b.title)} <small class="muted">erledigt</small></div>`).join('')}
+      <div class="btns"><button class="btn" data-close>Schließen</button></div>`;
+    m.querySelectorAll('[data-id]').forEach((o) => (o.onclick = () => form(m, close, all.find((b) => b.id === o.dataset.id))));
+  };
+  modal('', { onMount: (m, close) => (all.length === 1 && kind ? form(m, close, all[0]) : list(m, close)) });
+}
+ACT['h-early'] = (el) => openEarly(el.dataset.k || null);
 ACT['t-setup'] = () => openDaySetup(todayStr());

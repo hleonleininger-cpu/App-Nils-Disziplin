@@ -304,6 +304,29 @@ export function finishLate(date, blockId, info = {}) {
   const res = finishBlock(date, b, { ...info, minutes: info.minutes ?? b.dur, late: true });
   return { ok: true, ...res };
 }
+/** "Schon erledigt": ein Block, der noch offen ist oder läuft, wurde früher am Tag schon gemacht. */
+export function canFinishEarly(b) {
+  return Boolean(b) && !b.fixed && !b.window && b.dur > 0 && ['pending', 'running'].includes(b.status) && LATE_KINDS.includes(b.kind);
+}
+export const QUALITY = { 1: 'schwach', 2: 'ok', 3: 'gut' };
+/** Trägt heute einen offenen Block als schon erledigt ein: mit echter Dauer und Güte (1 schwach, 2 ok, 3 gut), Ende ist jetzt. */
+export function finishEarly(date, blockId, { minutes, quality = 2, pages = 0 } = {}) {
+  if (date !== todayStr()) return { ok: false, msg: 'Das geht nur für heute.' };
+  const b = planFor(date).blocks.find((x) => x.id === blockId);
+  if (!canFinishEarly(b)) return { ok: false, msg: 'Das lässt sich nicht als erledigt eintragen.' };
+  const m = Math.round(Number(minutes));
+  if (!Number.isFinite(m) || m < 1 || m > 300) return { ok: false, msg: 'Die Dauer liegt zwischen 1 und 300 Minuten.' };
+  const q = [1, 2, 3].includes(Number(quality)) ? Number(quality) : 2;
+  const pg = b.kind === 'read' ? Math.max(0, Math.min(500, Math.round(Number(pages) || 0))) : 0;
+  const start = Math.max(0, Math.round(nowMin()) - m);
+  const res = finishBlock(date, b, { minutes: m, late: true, start, pages: pg });
+  store.updateDay(date, (d) => {
+    d.done[b.id] = { ...d.done[b.id], early: true, quality: q };
+  });
+  // Freies Lernen zählt zur Lernzeit (Schule, Hausaufgaben und Strafe buchen das in finishBlock selbst)
+  if (b.kind === 'learn' && !b.school && !b.punish) addLearnSeconds(date, m * 60, { silent: false, future: false });
+  return { ok: true, ...res };
+}
 // ---------- Zeiten korrigieren: zu spät gestartet oder abgehakt ----------
 /** Blöcke, deren Zeiten man nachträglich ändern darf. Lernen und Hausaufgaben nicht: Ihre Zeit kommt aus der Lernsitzung. */
 export const CORRECT_KINDS = ['sport', 'sd', 'read', 'project', 'comp', 'custom'];
