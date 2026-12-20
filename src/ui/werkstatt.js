@@ -401,7 +401,8 @@ async function spSend(text) {
   try {
     const { data, error } = await c.functions.invoke('sparring', { body: { szene: SP.szene, nachrichten: SP.msgs.filter((m) => m.rolle !== 'fehler') } });
     if (error || !data?.text) {
-      const nicht = data?.fehler === 'nicht_eingerichtet' || /503/.test(error?.message || '') || /not found|404/i.test(error?.message || '');
+      const code = error?.context?.status; // Bei Fehlerstatus liefert die Bibliothek die Antwort hier
+      const nicht = data?.fehler === 'nicht_eingerichtet' || code === 503 || code === 404;
       SP.msgs.push({ rolle: 'fehler', text: nicht ? 'Der Sparringspartner ist noch nicht eingerichtet. Dafür braucht der Server einen KI-Schlüssel.' : 'Das hat nicht geklappt. Versuch es gleich noch einmal.' });
     } else SP.msgs.push({ rolle: 'gegenueber', text: data.text });
   } catch {
