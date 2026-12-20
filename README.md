@@ -193,3 +193,6 @@ Die Edge Function `jarvis-heute` liefert dem lokalen Assistenten JARVIS das Tage
 
 ### JARVIS-Zugang schreibend
 `jarvis-schreiben` (gleiches Geheimnis `jarvis_secret`) kann nur zwei Dinge: eine Hausaufgabe anlegen und Wasser für heute eintragen. Deployen: `supabase functions deploy jarvis-schreiben --no-verify-jwt`. Punkte und Ziele rechnet die App beim nächsten Abgleich selbst; JARVIS holt vor jeder Änderung eine Bestätigung von Nils ein.
+
+### JARVIS-Tagesbericht
+`jarvis-tagesbericht` (gleiches Geheimnis `jarvis_secret`, nur lesend) liefert per GET den Bericht eines abgeschlossenen Tages, optional mit `?tag=JJJJ-MM-TT` (Standard: heute). Es gibt ihn erst, wenn der Abendcheck dieses Tages erledigt ist, sonst antwortet die Funktion mit 404. Der Bericht enthält Lernminuten, Serie und Punkte, Wasser, Seiten, gute Taten, erledigte Blöcke und die Zahl offener Hausaufgaben. Freitexte (eigene Worte, Begründungstext) sind bewusst nicht enthalten. XP und Echo schreibt JARVIS selbst nach TB-016. Deployen: `supabase functions deploy jarvis-tagesbericht --no-verify-jwt`. Die Berechnung liegt in `supabase/functions/jarvis-tagesbericht/bericht.js`, getestet in `tests/tagesbericht.test.js` (inklusive Abgleich der Serie mit der App).
