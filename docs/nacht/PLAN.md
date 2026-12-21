@@ -1,14 +1,29 @@
-# Nachtplan Disziplin-App (Stand 21.12.2026, von der JARVIS-Zentrale)
+# Nachtplan Disziplin-App (Stand 21.12.2026, geführt von der JARVIS-Zentrale)
 
-Die Zentrale führt diesen Plan. Fragen an sie stehen im Nachtbericht unter "Fragen"; Antworten landen hier.
+Fragen an die Zentrale bzw. Master stehen im Nachtbericht unter "Fragen"; Antworten landen hier.
 
-Stand: `jarvis-api` v1 ist auf main, deployt, Migration 0006 ausgeführt. Mit dem echten Geheimnis noch nicht getestet.
+## Regeln von Master
+Bestehendes Projekt weiterentwickeln, kein Neustart. Kostenlos, keine bezahlte KI-API als Voraussetzung (Cloud-KI höchstens optional). Vanilla JS + Vite, Supabase Free, Vercel Free, Ollama lokal. App bleibt eigenständig, keine zweite Datenhaltung. Qualität, Sicherheit, Stabilität zuerst.
 
-Reihenfolge, je Nacht ein Paket, mit Tests und Build:
-1. `jarvis-api` härten: Tests für jede Aktion samt Fehlerfällen, Trockenlauf, Wiederholungsschutz, Audit ohne Inhalte. Vertrag v1 nicht brechen.
-2. Gleichzeitige Bearbeitung auf zwei Geräten: Wasser darf sich nicht gegenseitig überschreiben (README "Bekannte Lücken"). Ohne neue Migration; braucht es eine, als Frage melden.
-3. Sync und Login gegen die simulierte Datenbank um Randfälle erweitern (offline, Konflikte, abgelaufene Sitzung).
-4. Fehleranzeige und Diagnose-Seite: verständliche Meldungen, wenn Server oder Funktion fehlt.
-5. Bedienung auf iPhone und iPad prüfen und kleine Mängel beheben, README "Bekannte Lücken" nachführen.
+## Stand
+M1 fertig (außer Diff aller deployten Functions). M2 bis M4 Serverseite fertig: `jarvis-api` v1 live (8 Lese-, 8 Schreibaktionen, `trocken`, `schluessel`), Migration 0006 ausgeführt. Mit echtem Geheimnis noch nicht getestet (macht die PC-Sitzung).
 
-Nur mit Masters eigenem Ja: Push oder Merge auf main, Deployment, Migration, neue Abhängigkeiten, Kosten (z. B. Sparringspartner mit API-Schlüssel).
+## Reihenfolge (je Nacht ein Paket, mit Tests und Build)
+1. Lese-Aktion `projekte` in `jarvis-api` ergänzen (`meilenstein_erledigt` braucht den Projekt-Titel). Vertrag v1 nicht brechen.
+2. Güte und Dauer aus "Schon erledigt" auswerten (z. B. Wochenreview).
+3. M5 Planung per JARVIS: `src/engine/plan.js` als geteiltes Modul, Abgleichtest gegen die App, Lese-Aktion mit Plan-Vorschlag.
+4. M6 Lokale Analyse: App/Function rechnet die Zahlen, Ollama formuliert nur.
+5. M8 Aufräumen: Bundle teilen (686 kB).
+M7 (iPhone-PWA, Push, zwei Geräte) braucht echte Geräte, nur vorbereiten.
+
+## Fallen
+- Immer zuerst `git fetch`; Stand ist GitHub main.
+- Tests: `npx vitest run` (385), `npm run build`, `npm run e2e` (playwright + chromium, dauert). E2E prüft horizontales Scrollen bei 375/320 px. Die QuotaExceededError-Meldung im Testlauf ist gewollt. ESLint hat keine Konfiguration.
+- Kein Deno: Function-Code nur per esbuild-Syntaxcheck; reine Logik in eigene .js-Dateien mit vitest.
+- Daten als data={v: wert}; Löschen = Grabstein {v:null}. exams, training, projects, srs liegen in Tabelle settings.
+- App-Tag endet zum dayEnd-Setting (Europe/Berlin), Zeiten nach Mitternacht > 1440.
+- jarvis-heute, -schreiben, -tagesbericht unverändert lassen. Functions nehmen ein einziges Konto an.
+- Merge auf main kann Vercel automatisch veröffentlichen.
+
+## Nur mit Masters eigenem Ja
+Push oder Merge auf main, Deployment, Migration, neue Abhängigkeiten, Kosten (API-Schlüssel), Registrierung abschalten, Sparring auf lokale KI umbauen oder Anthropic als Schalter behalten.
