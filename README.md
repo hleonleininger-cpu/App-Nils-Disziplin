@@ -230,3 +230,13 @@ Die Edge Function `jarvis-heute` liefert dem lokalen Assistenten JARVIS das Tage
 
 ### JARVIS-Tagesbericht
 `jarvis-tagesbericht` (gleiches Geheimnis `jarvis_secret`, nur lesend) liefert per GET den Bericht eines abgeschlossenen Tages, optional mit `?tag=JJJJ-MM-TT` (Standard: heute). Es gibt ihn erst, wenn der Abendcheck dieses Tages erledigt ist, sonst antwortet die Funktion mit 404. Der Bericht enthält Lernminuten, Serie und Punkte, Wasser, Seiten, gute Taten, erledigte Blöcke und die Zahl offener Hausaufgaben. Freitexte (eigene Worte, Begründungstext) sind bewusst nicht enthalten. XP und Echo schreibt JARVIS selbst nach TB-016. Deployen: `supabase functions deploy jarvis-tagesbericht --no-verify-jwt`. Die Berechnung liegt in `supabase/functions/jarvis-tagesbericht/bericht.js`, getestet in `tests/tagesbericht.test.js` (inklusive Abgleich der Serie mit der App).
+
+### jarvis-api (Version 1)
+
+Eine Function für alles, mit festem Vertrag; die älteren drei bleiben unverändert. Deployen: erst Migration `0006_jarvis_audit.sql` ausführen, dann `supabase functions deploy jarvis-api --no-verify-jwt`.
+
+- **Lesen:** `GET ?aktion=heute|tagesbericht|woche|ziele|klausuren|training|schlaf|karten` (`tagesbericht` optional mit `&tag=JJJJ-MM-TT`).
+- **Schreiben:** `POST {"v":1,"aktion":...}` mit `hausaufgabe` (fach, titel, faellig, minuten), `hausaufgabe_erledigt` / `hausaufgabe_loeschen` (id), `wasser` (ml), `training_eintragen` (text, datum), `schlaf_start`, `schlaf_ende`, `meilenstein_erledigt` (projekt, meilenstein).
+- **Optionen:** `"trocken": true` zeigt nur die Wirkung. `"schluessel"` (8 bis 64 Zeichen) führt dieselbe Anfrage innerhalb von 10 Minuten nicht doppelt aus.
+- **Antwort:** `{"ok":true,"v":1,"daten":{}}` oder `{"ok":false,"v":1,"fehler":{"code","hinweis"}}`.
+- **Geheimnis wechseln:** neuen Wert als `jarvis_secret_next` in `push_config` anlegen, JARVIS umstellen, dann `jarvis_secret` ersetzen.

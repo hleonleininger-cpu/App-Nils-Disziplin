@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as L from '../supabase/functions/jarvis-api/lesen.js';
+import * as S from '../supabase/functions/jarvis-api/schreiben.js';
+import { parseTrainingText } from '../src/engine/werkstatt.js';
 
 const TODAY = '2026-12-20'; // Sonntag
 const lern = (min, extra = {}) => ({ learnSec: min * 60, ...extra });
@@ -89,5 +91,55 @@ describe('jarvis-api v1: tagesbericht', () => {
     expect(b.datum).toBe(TODAY);
     expect(kb(b)).toBeLessThan(L.MAX_BYTES);
     expect(JSON.stringify(b)).not.toContain('privat');
+  });
+});
+
+describe('jarvis-api v1: schreiben', () => {
+  const ctx = (extra = {}) => ({ today: TODAY, minutes: 7 * 60, newId: () => 'abc123', ...extra });
+  const p = (body, extra) => S.plane(body, ctx(extra));
+  it('unbekannte Aktion und fehlende Angaben werden abgelehnt', () => {
+    expect(p({ aktion: 'alles_loeschen' }).fehler.status).toBe(400);
+    expect(p({ aktion: 'hausaufgabe' }).fehler.code).toBe('ungueltig');
+    expect(p({ aktion: 'wasser', ml: 5000 }).fehler.code).toBe('ungueltig');
+    expect(p({ aktion: 'hausaufgabe_erledigt', id: 'x1' }).fehler.code).toBe('nicht_gefunden');
+  });
+  it('hausaufgabe anlegen, abhaken, löschen (Grabstein)', () => {
+    const neu = p({ aktion: 'hausaufgabe', fach: 'Mathe', faellig: '2026-12-22', minuten: 45 });
+    expect(neu.speichern.wert).toMatchObject({ id: 'abc123', subject: 'Mathe', remaining: 45, done: false, created: TODAY });
+    const hw = neu.speichern.wert;
+    expect(p({ aktion: 'hausaufgabe_erledigt', id: 'abc123' }, { homework: hw }).speichern.wert).toMatchObject({ done: true, remaining: 0 });
+    expect(p({ aktion: 'hausaufgabe_loeschen', id: 'abc123' }, { homework: hw }).speichern.wert).toBeNull();
+  });
+  it('wasser zählt dazu und ändert den alten Stand nicht', () => {
+    const day = { water: 500, waterLog: [{ t: 1, ml: 500 }] };
+    const r = p({ aktion: 'wasser', ml: 250 }, { day });
+    expect(r.daten.wasser_ml).toBe(750);
+    expect(r.speichern.wert.waterLog).toHaveLength(2);
+    expect(day.water).toBe(500);
+  });
+  it('training: gleiche Zerlegung wie die App, Liste bleibt bei 200', () => {
+    const text = 'Bankdrücken 60x8 60x8 50x10\nKniebeuge: 80,5x5\nnur Text';
+    expect(S.parseTraining(text)).toEqual(parseTrainingText(text));
+    const r = p({ aktion: 'training_eintragen', text }, { training: Array.from({ length: 200 }, (_, i) => ({ id: 'o' + i })) });
+    expect(r.daten).toMatchObject({ uebungen: 2, saetze: 4 });
+    expect(r.speichern.wert).toHaveLength(200);
+    expect(r.wirkung).not.toContain('Bank');
+    expect(p({ aktion: 'training_eintragen', text: 'x', datum: '2027-01-01' }).fehler.code).toBe('ungueltig');
+  });
+  it('schlaf: Start einmal am Tag, Ende nur mit plausibler Dauer', () => {
+    expect(p({ aktion: 'schlaf_start' }, { minutes: 1380 }).speichern.wert.sleep).toEqual({ bed: 1380 });
+    expect(p({ aktion: 'schlaf_start' }, { day: { sleep: { bed: 1300 } } }).fehler.code).toBe('konflikt');
+    expect(p({ aktion: 'schlaf_ende' }, { vortag: { sleep: { bed: 1380 } } }).daten.dauer_min).toBe(480);
+    expect(p({ aktion: 'schlaf_ende' }).fehler.code).toBe('konflikt');
+    expect(p({ aktion: 'schlaf_ende' }, { vortag: { sleep: { bed: 1380 } }, day: { wake: 400 } }).fehler.code).toBe('konflikt');
+  });
+  it('meilenstein: nächster offener, mehrdeutig und fertig werden abgelehnt', () => {
+    const projects = [{ id: 'p1', title: 'Facharbeit', milestones: [{ id: 'm1', title: 'Thema', done: true }, { id: 'm2', title: 'Quellen', done: false }] }, { id: 'p2', title: 'Facharbeit Bio', milestones: [] }];
+    expect(p({ aktion: 'meilenstein_erledigt', projekt: 'Facharbeit' }, { projects }).fehler.code).toBe('konflikt');
+    const r = p({ aktion: 'meilenstein_erledigt', projekt: 'p1' }, { projects });
+    expect(r.daten).toEqual({ projekt: 'p1', meilenstein: 'm2' });
+    expect(r.speichern.wert[0].milestones[1].done).toBe(true);
+    expect(p({ aktion: 'meilenstein_erledigt', projekt: 'p1', meilenstein: 'm1' }, { projects }).fehler.code).toBe('konflikt');
+    expect(p({ aktion: 'meilenstein_erledigt', projekt: 'Chemie' }, { projects }).fehler.code).toBe('nicht_gefunden');
   });
 });
