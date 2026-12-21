@@ -5,7 +5,7 @@ import { baueBericht, streakAt } from '../jarvis-tagesbericht/bericht.js';
 
 export const VERSION = 1;
 export const MAX_BYTES = 2048;
-export const LESEN = ['heute', 'tagesbericht', 'woche', 'ziele', 'klausuren', 'training', 'schlaf', 'karten'];
+export const LESEN = ['heute', 'tagesbericht', 'woche', 'ziele', 'klausuren', 'training', 'schlaf', 'karten', 'projekte'];
 
 const STREAK_MIN = 5;
 const day1 = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -110,6 +110,34 @@ export function klausuren({ today, exams }) {
       return { id: kurz(e.id, 20), titel: kurz(e.title, 40), datum: e.date, in_tagen: p.left, aufwand_min: Number(e.minutes) || 300, pro_tag_min: p.perDay, knapp: p.tight };
     });
   return { anzahl: liste.length, klausuren: liste };
+}
+
+/** Projekte wie in der App (src/engine/werkstatt.js projectProgress): offene zuerst nach Abgabe, dann fertige. Titel gekürzt, Meilenstein-Id für meilenstein_erledigt. */
+export function projekte({ today, projects }) {
+  const alle = (Array.isArray(projects) ? projects : []).filter((p) => p && Array.isArray(p.milestones));
+  const zeile = (p) => {
+    const ms = p.milestones.filter((m) => m && typeof m === 'object');
+    const gesamt = ms.length;
+    const erledigt = ms.filter((m) => m.done).length;
+    const offen = ms.filter((m) => !m.done);
+    const next = offen[0] || null;
+    return {
+      id: kurz(p.id, 20),
+      titel: kurz(p.title, 40),
+      abgabe: isDate(p.due) ? p.due : null,
+      in_tagen: isDate(p.due) ? diffDays(today, p.due) : null,
+      erledigt,
+      gesamt,
+      anteil_prozent: Math.round((erledigt / (gesamt || 1)) * 100),
+      ueberfaellig: offen.filter((m) => isDate(m.date) && m.date < today).length,
+      naechster: next ? { id: kurz(next.id, 20), titel: kurz(next.title, 40), datum: isDate(next.date) ? next.date : null } : null,
+    };
+  };
+  const liste = alle
+    .map(zeile)
+    .sort((a, b) => Number(a.naechster === null) - Number(b.naechster === null) || String(a.abgabe || '9999').localeCompare(String(b.abgabe || '9999')))
+    .slice(0, 6);
+  return { anzahl: liste.length, projekte: liste };
 }
 
 export function training({ sessions }) {

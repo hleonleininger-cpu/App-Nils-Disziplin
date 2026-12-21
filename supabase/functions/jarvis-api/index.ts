@@ -1,4 +1,4 @@
-// jarvis-api v1, für JARVIS (lokaler Assistent). GET ?aktion=heute|tagesbericht|woche|ziele|klausuren|training|schlaf|karten.
+// jarvis-api v1, für JARVIS (lokaler Assistent). GET ?aktion=heute|tagesbericht|woche|ziele|klausuren|training|schlaf|karten|projekte.
 // POST {"v":1,"aktion":...} schreibt (siehe schreiben.js), optional "trocken": true (nur die Wirkung) und "schluessel" (gleicher
 // Schlüssel innerhalb von 10 Minuten wird nicht doppelt ausgeführt). Protokoll ohne Inhalte: Tabelle jarvis_audit (Migration 0006).
 // Header x-jarvis-secret: Wert aus public.push_config, Schlüssel 'jarvis_secret' (oder 'jarvis_secret_next' für die Umstellung).
@@ -133,7 +133,7 @@ Deno.serve(async (req) => {
   if (!owner) return fail(404, 'kein_konto', 'Es gibt noch kein Konto.');
   const uid = owner.user_id;
 
-  const { data: setRows } = await db.from('settings').select('key,data').eq('user_id', uid).in('key', ['settings', 'exams', 'training', 'srs']);
+  const { data: setRows } = await db.from('settings').select('key,data').eq('user_id', uid).in('key', ['settings', 'exams', 'training', 'srs', 'projects']);
   const dat = (k: string) => L.wert((setRows ?? []).find((r) => r.key === k));
   const settings = dat('settings') ?? {};
   const today = appHeute(new Date(), Number(settings.dayEnd) || 0);
@@ -168,6 +168,7 @@ Deno.serve(async (req) => {
     if (!b) return fail(404, 'noch_nicht_verfuegbar', 'Den Bericht gibt es erst nach dem Abendcheck dieses Tages.');
     daten = b;
   } else if (aktion === 'klausuren') daten = L.klausuren({ today, exams: dat('exams') ?? [] });
+  else if (aktion === 'projekte') daten = L.projekte({ today, projects: dat('projects') ?? [] });
   else if (aktion === 'training') daten = L.training({ sessions: dat('training') ?? [] });
   else daten = L.karten({ today, srs: dat('srs') ?? {} });
 

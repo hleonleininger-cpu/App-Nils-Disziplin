@@ -1,15 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import * as L from '../supabase/functions/jarvis-api/lesen.js';
 import * as S from '../supabase/functions/jarvis-api/schreiben.js';
-import { parseTrainingText } from '../src/engine/werkstatt.js';
+import { parseTrainingText, projectMilestones, projectProgress } from '../src/engine/werkstatt.js';
 
 const TODAY = '2026-12-20'; // Sonntag
 const lern = (min, extra = {}) => ({ learnSec: min * 60, ...extra });
 const kb = (o) => L.groesse(L.antwort(o));
 
 describe('jarvis-api v1: Hülle', () => {
-  it('kennt genau die acht lesenden Aktionen', () => {
-    expect(L.LESEN).toEqual(['heute', 'tagesbericht', 'woche', 'ziele', 'klausuren', 'training', 'schlaf', 'karten']);
+  it('kennt genau die neun lesenden Aktionen', () => {
+    expect(L.LESEN).toEqual(['heute', 'tagesbericht', 'woche', 'ziele', 'klausuren', 'training', 'schlaf', 'karten', 'projekte']);
     expect(L.gueltigeAktion('hausaufgabe')).toBe(false);
     expect(L.gueltigeAktion('')).toBe(false);
   });
@@ -43,6 +43,35 @@ describe('jarvis-api v1: heute und ziele', () => {
   });
 });
 
+describe('jarvis-api v1: projekte', () => {
+  const proj = (id, title, due, done = 0) => ({ id, title, due, milestones: projectMilestones(due, '2026-12-01').map((m, i) => ({ ...m, done: i < done })) });
+  it('projekte: Fortschritt wie die App, nächster Meilenstein mit Id, Überfälliges gezählt', () => {
+    const p = proj('p1', 'Facharbeit', '2027-01-31', 2);
+    const r = L.projekte({ today: TODAY, projects: [p] });
+    const app = projectProgress(p);
+    expect(r.projekte[0]).toMatchObject({ id: 'p1', titel: 'Facharbeit', abgabe: '2027-01-31', in_tagen: 42, erledigt: app.done, gesamt: app.total, anteil_prozent: 40 });
+    expect(r.projekte[0].naechster).toEqual({ id: app.next.id, titel: app.next.title, datum: app.next.date });
+    expect(r.projekte[0].ueberfaellig).toBe(p.milestones.filter((m) => !m.done && m.date < TODAY).length);
+  });
+  it('projekte: offene nach Abgabe, fertige zuletzt, Müll und Grabstein ergeben leere Liste', () => {
+    const r = L.projekte({ today: TODAY, projects: [proj('f', 'Fertig', '2026-12-25', 5), proj('b', 'Spät', '2027-03-01'), proj('a', 'Früh', '2027-01-10'), null, { id: 'x' }] });
+    expect(r.projekte.map((p) => p.id)).toEqual(['a', 'b', 'f']);
+    expect(r.projekte[2].naechster).toBeNull();
+    expect(r.projekte[2].anteil_prozent).toBe(100);
+    expect(L.projekte({ today: TODAY, projects: null })).toEqual({ anzahl: 0, projekte: [] });
+    expect(L.projekte({ today: TODAY, projects: [{ id: 'k', title: 'K', milestones: [] }] }).projekte[0].anteil_prozent).toBe(0);
+  });
+  it('projekte: Titel gekürzt, Antwort bleibt unter 2 KB, Id passt zu meilenstein_erledigt', () => {
+    const viele = Array.from({ length: 12 }, (_, i) => proj('p' + i + 'x'.repeat(30), 'T'.repeat(80), '2027-02-01'));
+    const r = L.projekte({ today: TODAY, projects: viele });
+    expect(r.projekte).toHaveLength(6);
+    expect(r.projekte[0].titel).toHaveLength(40);
+    expect(kb(r)).toBeLessThan(L.MAX_BYTES);
+    const p = proj('p1', 'Facharbeit', '2027-01-31');
+    const n = L.projekte({ today: TODAY, projects: [p] }).projekte[0];
+    expect(S.plane({ aktion: 'meilenstein_erledigt', projekt: n.id, meilenstein: n.naechster.id }, { projects: [p] }).daten).toEqual({ projekt: 'p1', meilenstein: n.naechster.id });
+  });
+});
 describe('jarvis-api v1: woche, klausuren, training, schlaf, karten', () => {
   it('woche zählt Montag bis heute', () => {
     const days = { '2026-12-14': lern(30, { done: { sport: {} }, pages: 5 }), '2026-12-15': lern(2), '2026-12-20': lern(50, { water: 3200, evening: { done: true } }) };
