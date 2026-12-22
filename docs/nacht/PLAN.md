@@ -1,4 +1,4 @@
-# Nachtplan Disziplin-App (Stand 21.12.2026, geführt von der JARVIS-Zentrale)
+# Nachtplan Disziplin-App (Stand 22.12.2026, geführt von der JARVIS-Zentrale)
 
 Fragen an die Zentrale bzw. Master stehen im Nachtbericht unter "Fragen"; Antworten landen hier.
 
@@ -8,7 +8,17 @@ Bestehendes Projekt weiterentwickeln, kein Neustart. Kostenlos, keine bezahlte K
 ## Stand
 M1 fertig (außer Diff aller deployten Functions). M2 bis M4 Serverseite fertig: `jarvis-api` v1 live (8 Lese-, 8 Schreibaktionen, `trocken`, `schluessel`), Migration 0006 ausgeführt. Mit echtem Geheimnis noch nicht getestet (macht die PC-Sitzung).
 
-## Reihenfolge (je Nacht ein Paket, mit Tests und Build)
+## Stand 22.12. abends
+Pakete 1 bis 5 unten sind erledigt (Zweig `claude/nacht-2026-12-22`, 399 Tests, nicht gemergt, nicht deployt).
+
+## Nachschub (mehrere Pakete je Nacht, mit Tests und Build)
+A. Deploy-Sicherheit: `lesen.js` importiert aus `../../../src/`. Eine Lösung bauen, die ohne Zweifel mit `supabase functions deploy` funktioniert (z. B. erzeugte Kopie unter `supabase/functions/_shared/` mit Abgleichtest gegen `src`).
+B. M5 Rest: in der Aktion `plan` Lernthema und Buch liefern (Logik von `topicFor`/`currentBook` rein machen, ohne Freitext aus Nutzereingaben) und einen Vorschlag für freie Lücken.
+C. Dialoge: Tab-Fokus bleibt im Dialog, mit E2E-Prüfung.
+D. Lernpakete wirklich erst bei Bedarf laden (nur wenn Offline-Betrieb und E2E grün bleiben).
+E. Testlücken: Sync-Konflikte, Tageswechsel nach Mitternacht, Zeitumstellung 28.03.2027.
+
+## Alte Reihenfolge
 1. Lese-Aktion `projekte` in `jarvis-api` ergänzen (`meilenstein_erledigt` braucht den Projekt-Titel). Vertrag v1 nicht brechen.
 2. Güte und Dauer aus "Schon erledigt" auswerten (z. B. Wochenreview).
 3. M5 Planung per JARVIS: `src/engine/plan.js` als geteiltes Modul, Abgleichtest gegen die App, Lese-Aktion mit Plan-Vorschlag.
