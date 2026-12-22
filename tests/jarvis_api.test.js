@@ -128,6 +128,33 @@ describe('jarvis-api v1: analyse', () => {
     expect(a.stimmung).toEqual({ bewertete_abende: 0, faktoren: [] });
   });
 });
+describe('jarvis-api v1: Müll in den Daten', () => {
+  const muell = [undefined, null, 0, 'x', [], {}, [null, 1, 'a'], { v: null }, { done: 'x', learnSec: 'abc', water: {}, evening: 5 }];
+  it('keine lesende Aktion stürzt bei kaputten Eingaben ab und jede Antwort bleibt unter 2 KB', () => {
+    for (const m of muell) {
+      const days = { '2026-12-20': m, '2026-12-19': { learnSec: m } };
+      const out = [
+        L.heute({ today: TODAY, day: m, meta: m, days, homework: Array.isArray(m) ? m : [] }),
+        L.ziele({ today: TODAY, day: m, settings: m }),
+        L.woche({ today: TODAY, days, meta: m && typeof m === 'object' ? m : {}, settings: m }),
+        L.analyse({ today: TODAY, days, meta: m && typeof m === 'object' ? m : {}, settings: m }),
+        L.klausuren({ today: TODAY, exams: m }),
+        L.projekte({ today: TODAY, projects: m }),
+        L.training({ sessions: m }),
+        L.schlaf({ today: TODAY, days, settings: m }),
+        L.karten({ today: TODAY, srs: m }),
+        L.plan({ today: TODAY, minuten: 600, day: m, settings: m && typeof m === 'object' ? m : {}, meta: m, homework: Array.isArray(m) ? m : [] }),
+      ];
+      for (const o of out) expect(kb(o)).toBeLessThan(L.MAX_BYTES);
+    }
+  });
+});
+describe('jarvis-api v1: plan bei kaputten Einstellungen', () => {
+  it('fällt auf den Standardplan zurück statt zu scheitern', () => {
+    const r = L.plan({ today: TODAY, minuten: 300, settings: { wake: 'kaputt', evening: null }, timetable: 'x' });
+    expect(r.bloecke_gesamt).toBe(L.plan({ today: TODAY, minuten: 300 }).bloecke_gesamt);
+  });
+});
 describe('jarvis-api v1: woche, klausuren, training, schlaf, karten', () => {
   it('woche zählt Montag bis heute', () => {
     const days = { '2026-12-14': lern(30, { done: { sport: {} }, pages: 5 }), '2026-12-15': lern(2), '2026-12-20': lern(50, { water: 3200, evening: { done: true } }) };

@@ -2,6 +2,11 @@
 
 Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu (Datei `src/data/changelog.js`).
 
+## 1.8.1 (22.12.2026)
+
+- Neu: Im Wochenreview steht, wie oft du Aufgaben als „Schon erledigt“ eingetragen hast, mit Minuten und durchschnittlicher Güte.
+- Geändert: Dialoge lassen sich mit Escape schließen und sind für Screenreader als Dialog ausgezeichnet. Die App lädt schneller nach Updates, weil sie in mehrere Dateien aufgeteilt ist.
+
 ## 1.8.0 (20.12.2026)
 
 - Neu: Werkstatt unter Mehr. Sie bündelt alle neuen Werkzeuge an einer Stelle.

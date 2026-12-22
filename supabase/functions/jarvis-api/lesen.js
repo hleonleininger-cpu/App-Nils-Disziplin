@@ -106,7 +106,7 @@ const examPlan = (e, today) => {
   return { left, perDay, tight: perDay > 60 };
 };
 export function klausuren({ today, exams }) {
-  const liste = (exams || [])
+  const liste = (Array.isArray(exams) ? exams : [])
     .filter((e) => e && isDate(e.date) && e.date >= today)
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 8)
@@ -160,20 +160,27 @@ const OFFEN = ['pending', 'running', 'missed'];
  * `minuten` = Uhrzeit im App-Tag (nach Mitternacht über 1440); ohne Wert gibt es nur die Zeitleiste ohne Status "läuft".
  */
 export function plan({ today, minuten = null, day, settings, timetable, meta, homework = [] }) {
-  const S = tief(DEFAULT_SETTINGS, settings || {});
-  const m = meta || {};
-  const d = buildDay({
-    date: today,
-    S,
-    TT: timetable || DEFAULT_TIMETABLE,
-    D: day || {},
-    now: Number.isFinite(minuten) ? minuten : null,
-    carry: Array.isArray(m.carry) ? m.carry : [],
-    comp: m.comps?.[today] || null,
-    topic: null,
-    book: null,
-    homework: (homework || []).filter((h) => h && !h.done),
-  });
+  const objekt = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+  const m = objekt(meta);
+  const bau = (S, TT) =>
+    buildDay({
+      date: today,
+      S,
+      TT,
+      D: objekt(day),
+      now: Number.isFinite(minuten) ? minuten : null,
+      carry: Array.isArray(m.carry) ? m.carry : [],
+      comp: objekt(m.comps)[today] || null,
+      topic: null,
+      book: null,
+      homework: (Array.isArray(homework) ? homework : []).filter((h) => h && !h.done),
+    });
+  let d;
+  try {
+    d = bau(tief(DEFAULT_SETTINGS, objekt(settings)), timetable && typeof timetable === 'object' ? timetable : DEFAULT_TIMETABLE);
+  } catch {
+    d = bau(DEFAULT_SETTINGS, DEFAULT_TIMETABLE); // kaputte Einstellungen oder Stundenplan: Standardplan statt Fehler
+  }
   const alle = d.blocks;
   const offen = alle.filter((b) => OFFEN.includes(b.status)).sort((a, b) => a.start - b.start);
   const frei = (b) => !['custom', 'hw', 'comp', 'project'].includes(b.kind);
@@ -210,7 +217,7 @@ export function analyse({ today, days, meta, settings }) {
 }
 
 export function training({ sessions }) {
-  const liste = (sessions || [])
+  const liste = (Array.isArray(sessions) ? sessions : [])
     .filter((s) => s && isDate(s.date))
     .slice(-20)
     .reverse()
