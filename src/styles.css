@@ -30,7 +30,7 @@
   --line: #dfe3ea;
   --text: #15181f;
   --muted: #5d6677;
-  --accent: #e8590c;
+  --accent: #c2410c;
   --accent-ink: #ffffff;
   --good: #1f9d6a;
   --bad: #d93f3c;
@@ -667,7 +667,7 @@ h1 { font-family: var(--font-zahl); font-size: 38px; font-weight: 400; letter-sp
 .bar > i { background: linear-gradient(90deg, #ff6a14, #ffb057) !important; box-shadow: 0 0 12px rgba(255, 122, 26, 0.7); border-radius: 99px; }
 
 /* Listenzeilen: dünne Trennlinien statt Kästchen */
-.list-item { background: transparent; border-radius: 14px; }
+.list-item { background: transparent; border-radius: 0; }
 
 /* Felder */
 input[type='text'], input[type='email'], input[type='password'], input[type='time'], input[type='number'], input[type='date'], textarea, select {

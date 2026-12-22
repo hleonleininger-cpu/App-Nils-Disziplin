@@ -31,7 +31,7 @@ Status:
 | L3 | Import eigener Pakete (JSON, Markdown), klare Fehlermeldungen | fertig | `tests/packs.test.js`, E2E |
 | L4 | Karteikarten mit fünf Fächern | fertig | `tests/werkstatt.test.js`, E2E |
 | L5 | Mündliche Abfrage per Spracherkennung im Homescreen-App | Gerät | Spracherkennung des Browsers, laut README dort unzuverlässig |
-| L6 | Lernpakete erst bei Bedarf laden (weniger beim ersten Start) | offen | bewusst zurückgestellt: Offline-Betrieb bräuchte Vorab-Zwischenspeicher, siehe Nachtbericht 22.12. |
+| L6 | Lernpakete erst bei Bedarf laden (weniger beim ersten Start) | offen | Offline ist inzwischen durch den Vorab-Zwischenspeicher möglich. Aber `getPacks()` ist synchron und wird schon auf Heute für den Themenvorschlag gebraucht; echtes Nachladen hieße async-Umbau an vielen Stellen. Startzeit gemessen: ca. 430 ms (4-fach gedrosselt), Gewinn klein. Nicht gebaut, bleibt offen |
 | L7 | Inhaltliche Tiefe der Pakete über die Einstiegslektionen hinaus | Ja | Inhalte bestimmt Master (Auftrag für weitere Pakete) |
 | W1 | Klausuren mit Lernplan rückwärts | fertig | `tests/werkstatt.test.js`, E2E |
 | W2 | Projekte mit Meilensteinen | fertig | `tests/werkstatt.test.js` |
@@ -63,6 +63,7 @@ Status:
 | P7 | Dialoge: aria-modal, Escape, Fokus, Tab-Falle | fertig | `tests/fokus.test.js`, E2E |
 | P8 | Echter Screenreader (VoiceOver) | Gerät | nicht in der Cloud prüfbar |
 | P9 | Tastaturbedienung und Beschriftung der Formulare | fertig | E2E: alle 24 Seiten und zwei Dialoge ohne Feld ohne Namen, alle Bedienflächen per Tab erreichbar, Enter und Leertaste lösen aus (`src/ui/tastatur.js`). Mit VoiceOver nicht geprüft (P8) |
+| P11 | Farbkontrast (WCAG AA) in hellem und dunklem Design | fertig | `tests/kontrast.test.js` (fand: weiße Schrift auf dem hellen Akzent nur 3,6:1, Akzent abgedunkelt) |
 | P10 | Startgeschwindigkeit gemessen und im Test begrenzt | fertig | E2E: frischer Kontext, Prozessor 4-fach gedrosselt, Median von 3 Läufen bis zur ersten Ansicht, Grenze 2500 ms (gemessen: ca. 430 ms). Echtes Handy im Mobilnetz nicht gemessen |
 | J1 | jarvis-api: 11 Lese-Aktionen mit festem Vertrag, unter 2 KB | fertig | `tests/jarvis_api.test.js` |
 | J2 | jarvis-api: 8 Schreib-Aktionen mit Trockenlauf, Schlüssel, Audit | fertig | `tests/jarvis_api.test.js` |
@@ -78,4 +79,4 @@ Status:
 
 ## Stand
 
-**46 von 63 Punkten fertig und getestet = 73 %.** Offen: 1. Braucht Masters Ja: 8. Braucht ein echtes Gerät oder das echte Konto: 8.
+**47 von 64 Punkten fertig und getestet = 73,4 %.** Offen: 1. Braucht Masters Ja: 8. Braucht ein echtes Gerät oder das echte Konto: 8.
