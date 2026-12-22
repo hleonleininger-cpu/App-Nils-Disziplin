@@ -63,7 +63,7 @@ Status:
 | P7 | Dialoge: aria-modal, Escape, Fokus, Tab-Falle | fertig | `tests/fokus.test.js`, E2E |
 | P8 | Echter Screenreader (VoiceOver) | Gerät | nicht in der Cloud prüfbar |
 | P9 | Tastaturbedienung und Beschriftung der Formulare | fertig | E2E: alle 24 Seiten und zwei Dialoge ohne Feld ohne Namen, alle Bedienflächen per Tab erreichbar, Enter und Leertaste lösen aus (`src/ui/tastatur.js`). Mit VoiceOver nicht geprüft (P8) |
-| P10 | Startgeschwindigkeit gemessen und im Test begrenzt | offen | bisher nur Bundle-Größe, keine Messung der Startzeit |
+| P10 | Startgeschwindigkeit gemessen und im Test begrenzt | fertig | E2E: frischer Kontext, Prozessor 4-fach gedrosselt, Median von 3 Läufen bis zur ersten Ansicht, Grenze 2500 ms (gemessen: ca. 430 ms). Echtes Handy im Mobilnetz nicht gemessen |
 | J1 | jarvis-api: 11 Lese-Aktionen mit festem Vertrag, unter 2 KB | fertig | `tests/jarvis_api.test.js` |
 | J2 | jarvis-api: 8 Schreib-Aktionen mit Trockenlauf, Schlüssel, Audit | fertig | `tests/jarvis_api.test.js` |
 | J3 | jarvis-api: Müll in den Daten stürzt nie ab | fertig | `tests/jarvis_api.test.js` (Fuzz) |
@@ -78,4 +78,4 @@ Status:
 
 ## Stand
 
-**45 von 63 Punkten fertig und getestet = 71,4 %.** Offen: 2. Braucht Masters Ja: 8. Braucht ein echtes Gerät oder das echte Konto: 8.
+**46 von 63 Punkten fertig und getestet = 73 %.** Offen: 1. Braucht Masters Ja: 8. Braucht ein echtes Gerät oder das echte Konto: 8.

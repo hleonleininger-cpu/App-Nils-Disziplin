@@ -1,13 +1,13 @@
-// Darstellung: hell (Standard), dunkel oder wie das Gerät. Gilt nur für dieses Gerät, nicht für die Cloud.
+// Darstellung: hell, dunkel (Standard) oder wie das Gerät. Gilt nur für dieses Gerät, nicht für die Cloud.
 const KEY = 'disziplin.theme';
 export const THEMES = [['hell', 'Hell'], ['dunkel', 'Dunkel'], ['auto', 'Wie das Gerät']];
 
 export function getTheme() {
   try {
     const v = localStorage.getItem(KEY);
-    return THEMES.some(([id]) => id === v) ? v : 'hell';
+    return THEMES.some(([id]) => id === v) ? v : 'dunkel';
   } catch {
-    return 'hell';
+    return 'dunkel';
   }
 }
 

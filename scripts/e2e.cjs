@@ -867,6 +867,33 @@ async function waitServer() {
     await page.locator('[data-act="h-brief-x"]').evaluate((el) => el.click());
     await page.waitForTimeout(400);
     ok((await page.locator('.brief').count()) === 0, 'Briefing lässt sich ausblenden');
+    // Startzeit: frischer Kontext, Prozessor 4-fach gedrosselt (Handy-Näherung), vom Seitenaufruf bis zur ersten Ansicht
+    {
+      const grenze = Number(process.env.E2E_START_MS || 2500);
+      const zeiten = [];
+      for (let i = 0; i < 3; i++) {
+        const c3 = await browser.newContext({ viewport: { width: 375, height: 812 }, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+        const p3 = await c3.newPage();
+        await p3.addInitScript(() => {
+          window.__ansichtMs = null;
+          const mo = new MutationObserver(() => {
+            const v = document.querySelector('#view');
+            if (v && v.children.length && window.__ansichtMs === null) { window.__ansichtMs = performance.now(); mo.disconnect(); }
+          });
+          document.addEventListener('DOMContentLoaded', () => mo.observe(document.documentElement, { childList: true, subtree: true }));
+        });
+        const cdp = await c3.newCDPSession(p3);
+        await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+        await p3.goto(URL);
+        await p3.waitForSelector('#view > *');
+        zeiten.push(Math.round(await p3.evaluate(() => window.__ansichtMs)));
+        await c3.close();
+      }
+      zeiten.sort((a, b) => a - b);
+      const median = zeiten[1];
+      console.log(`   Startzeit bis zur ersten Ansicht (4x gedrosselt): ${zeiten.join(', ')} ms, Median ${median} ms, Grenze ${grenze} ms`);
+      ok(median < grenze, `Startzeit unter ${grenze} ms (Median ${median} ms)`);
+    }
     // Tastatur und Beschriftung: jedes Feld hat einen Namen, jede Bedienfläche ist per Tab erreichbar und per Enter auslösbar
     {
       const seiten = ['heute', 'plan', 'woche', 'lernen', 'settings', 'stundenplan', 'buecher', 'import', 'hausaufgaben', 'nachholen', 'gestern', 'routinen', 'werkstatt', 'karten', 'klausuren', 'projekte', 'training', 'schlaf', 'skills', 'labor', 'review', 'diagnose', 'sparring', 'abend'];
