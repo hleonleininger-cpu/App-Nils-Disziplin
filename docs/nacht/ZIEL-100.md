@@ -62,7 +62,7 @@ Status:
 | P6 | Kurzbefehl-Adressen (Prüfung und Wirkung) | fertig | `tests/aktion_raster.test.js`, E2E |
 | P7 | Dialoge: aria-modal, Escape, Fokus, Tab-Falle | fertig | `tests/fokus.test.js`, E2E |
 | P8 | Echter Screenreader (VoiceOver) | Gerät | nicht in der Cloud prüfbar |
-| P9 | Tastaturbedienung und Beschriftung der Formulare | offen | nicht systematisch geprüft |
+| P9 | Tastaturbedienung und Beschriftung der Formulare | fertig | E2E: alle 24 Seiten und zwei Dialoge ohne Feld ohne Namen, alle Bedienflächen per Tab erreichbar, Enter und Leertaste lösen aus (`src/ui/tastatur.js`). Mit VoiceOver nicht geprüft (P8) |
 | P10 | Startgeschwindigkeit gemessen und im Test begrenzt | offen | bisher nur Bundle-Größe, keine Messung der Startzeit |
 | J1 | jarvis-api: 11 Lese-Aktionen mit festem Vertrag, unter 2 KB | fertig | `tests/jarvis_api.test.js` |
 | J2 | jarvis-api: 8 Schreib-Aktionen mit Trockenlauf, Schlüssel, Audit | fertig | `tests/jarvis_api.test.js` |
@@ -78,4 +78,4 @@ Status:
 
 ## Stand
 
-**44 von 63 Punkten fertig und getestet = 69,8 %.** Offen: 3. Braucht Masters Ja: 8. Braucht ein echtes Gerät oder das echte Konto: 8.
+**45 von 63 Punkten fertig und getestet = 71,4 %.** Offen: 2. Braucht Masters Ja: 8. Braucht ein echtes Gerät oder das echte Konto: 8.

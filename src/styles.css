@@ -585,3 +585,9 @@ label.f { font-size: 13px; margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .reactor.run svg circle:last-of-type { animation: none; } }
 
 .modal:focus { outline: none; }
+
+/* Sichtbarer Fokus bei Tastaturbedienung */
+:is(button, a, summary, [role='button'], .pill, .dtab):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:is(input, select, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.modal:focus-visible { outline: none; }
+.sw:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 999px; }

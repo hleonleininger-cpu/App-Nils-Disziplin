@@ -867,6 +867,51 @@ async function waitServer() {
     await page.locator('[data-act="h-brief-x"]').evaluate((el) => el.click());
     await page.waitForTimeout(400);
     ok((await page.locator('.brief').count()) === 0, 'Briefing lässt sich ausblenden');
+    // Tastatur und Beschriftung: jedes Feld hat einen Namen, jede Bedienfläche ist per Tab erreichbar und per Enter auslösbar
+    {
+      const seiten = ['heute', 'plan', 'woche', 'lernen', 'settings', 'stundenplan', 'buecher', 'import', 'hausaufgaben', 'nachholen', 'gestern', 'routinen', 'werkstatt', 'karten', 'klausuren', 'projekte', 'training', 'schlaf', 'skills', 'labor', 'review', 'diagnose', 'sparring', 'abend'];
+      let luecken = [];
+      let ohneTab = [];
+      for (const r of seiten) {
+        await page.goto(URL + '#/' + r);
+        await page.waitForSelector('#view > *');
+        await page.waitForTimeout(250);
+        const res = await page.evaluate(() => ({
+          namen: window.__ohneName ? window.__ohneName(document.querySelector('#view')) : ['kein Hook'],
+          tab: [...document.querySelectorAll('#view [data-act]')].filter((e) => !['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA', 'SUMMARY', 'LABEL'].includes(e.tagName) && (e.getAttribute('tabindex') !== '0' || e.getAttribute('role') !== 'button')).map((e) => e.className),
+        }));
+        res.namen.forEach((n) => luecken.push(`${r}: ${n}`));
+        res.tab.forEach((n) => ohneTab.push(`${r}: ${n}`));
+      }
+      ok(luecken.length === 0, `Alle Formularfelder haben einen Namen (${luecken.slice(0, 6).join('; ')})`);
+      ok(ohneTab.length === 0, `Alle Bedienflächen sind per Tab erreichbar (${ohneTab.slice(0, 6).join('; ')})`);
+      // Dialoge mit Feldern
+      const dialoge = [['#/buecher', '[data-act="b-add"]'], ['#/lernen', '[data-act="l-add"]']];
+      for (const [h, sel] of dialoge) {
+        await page.goto(URL + h);
+        await page.waitForSelector('#view > *');
+        const knopf = page.locator(sel).first();
+        if (!(await knopf.count())) continue;
+        await knopf.evaluate((el) => el.click());
+        await page.waitForSelector('.modal-bg .modal');
+        await page.waitForTimeout(200);
+        const l = await page.evaluate(() => window.__ohneName(document.querySelector('.modal')));
+        ok(l.length === 0, `Dialog ${h} ${sel}: alle Felder haben einen Namen (${l.join('; ')})`);
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(250);
+      }
+      // Enter löst eine Pille aus (Woche B im Stundenplan)
+      await page.goto(URL + '#/stundenplan');
+      await page.waitForSelector('[data-act="t-wt"][data-w="B"]');
+      await page.locator('[data-act="t-wt"][data-w="B"]').focus();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(250);
+      ok(await page.locator('[data-act="t-wt"][data-w="B"].on').count(), 'Enter auf einer Pille löst sie aus');
+      await page.locator('[data-act="t-wt"][data-w="A"]').focus();
+      await page.keyboard.press(' ');
+      await page.waitForTimeout(250);
+      ok(await page.locator('[data-act="t-wt"][data-w="A"].on').count(), 'Leertaste auf einer Pille löst sie aus');
+    }
     // iPad: Seitenleiste links, nichts überlappt, kein seitliches Scrollen
     for (const [w, h] of [[820, 1180], [1024, 768]]) {
       await page.setViewportSize({ width: w, height: h });

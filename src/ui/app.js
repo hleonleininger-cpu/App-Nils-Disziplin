@@ -9,6 +9,7 @@ import { setSoundEnabled } from '../lib/sound.js';
 import { esc, nameOf } from '../lib/util.js';
 import { ACT, setRefresh } from './nav.js';
 import { initFx, modal, toast } from './fx.js';
+import { startTastatur } from './tastatur.js';
 import { icon } from './icons.js';
 import { authHtml } from './auth.js';
 import { showOnboarding } from './onboarding.js';
@@ -239,6 +240,7 @@ export async function start() {
     toast(text, { kind: 'hard', title: msg, ms: 9000 });
   });
   initFx();
+  startTastatur();
   if (store.lastSaveFailed()) document.dispatchEvent(new CustomEvent('app-error', { detail: { msg: 'Speichern fehlgeschlagen' } }));
   setSoundEnabled(store.getSettings().sound);
   shell();
