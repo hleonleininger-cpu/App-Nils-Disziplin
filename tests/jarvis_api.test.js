@@ -155,6 +155,23 @@ describe('jarvis-api v1: plan bei kaputten Einstellungen', () => {
     expect(r.bloecke_gesamt).toBe(L.plan({ today: TODAY, minuten: 300 }).bloecke_gesamt);
   });
 });
+describe('jarvis-api v1: schreibende Aktionen mit Müll in den Daten', () => {
+  it('meilenstein_erledigt: kaputte Projektliste ergibt einen Fehlercode statt eines Absturzes', () => {
+    for (const projects of [0, 'x', {}, [null], [{ id: 'p', title: 'P', milestones: 'x' }], [null, { id: 'p', title: 'P', milestones: [null, { id: 'm1', title: 'M' }] }]]) {
+      const r = S.plane({ aktion: 'meilenstein_erledigt', projekt: 'p' }, { projects });
+      expect(r.fehler || r.speichern).toBeTruthy();
+    }
+    const ok = S.plane({ aktion: 'meilenstein_erledigt', projekt: 'p' }, { projects: [null, { id: 'p', title: 'P', milestones: [null, { id: 'm1', title: 'M' }] }] });
+    expect(ok.daten).toEqual({ projekt: 'p', meilenstein: 'm1' });
+  });
+  it('alle Aktionen: Müll in Zeilen und Eingaben stürzt nie ab', () => {
+    const junk = [undefined, null, 0, -5, 'x', '', [], {}, [null], { v: null }, NaN, 1e9, '2026-13-45'];
+    for (const a of S.SCHREIBEN) for (const j of junk) for (const k of junk) {
+      const ctx = { today: '2026-12-22', minutes: 600, newId: () => 'id12345678', homework: j, day: j, vortag: k, training: j, projects: k };
+      expect(() => S.plane({ aktion: a, id: k, fach: 'M', titel: j, minuten: k, ml: j, text: k, projekt: j, meilenstein: k, faellig: k }, ctx)).not.toThrow();
+    }
+  });
+});
 describe('jarvis-api v1: woche, klausuren, training, schlaf, karten', () => {
   it('woche zählt Montag bis heute', () => {
     const days = { '2026-12-14': lern(30, { done: { sport: {} }, pages: 5 }), '2026-12-15': lern(2), '2026-12-20': lern(50, { water: 3200, evening: { done: true } }) };

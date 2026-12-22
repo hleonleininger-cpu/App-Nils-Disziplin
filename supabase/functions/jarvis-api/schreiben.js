@@ -108,15 +108,16 @@ export function plane(body, ctx) {
   // meilenstein_erledigt: projekt = Id oder Titel, meilenstein = Id (sonst der nächste offene)
   const gesucht = text(body.projekt, 80).toLowerCase();
   if (!gesucht) return err(400, 'ungueltig', 'projekt fehlt.');
-  const projekte = ctx.projects || [];
+  const projekte = Array.isArray(ctx.projects) ? ctx.projects.filter((p) => p && typeof p === 'object') : [];
   const treffer = projekte.filter((p) => String(p.id).toLowerCase() === gesucht || String(p.title).toLowerCase().includes(gesucht));
   if (!treffer.length) return err(404, 'nicht_gefunden', 'Kein Projekt mit diesem Namen.');
   if (treffer.length > 1) return err(409, 'konflikt', 'Mehrere Projekte passen, bitte genauer.');
   const p = treffer[0];
   const mid = text(body.meilenstein, 20);
-  const ms = mid ? p.milestones?.find((m) => m.id === mid) : p.milestones?.find((m) => !m.done);
+  const liste = Array.isArray(p.milestones) ? p.milestones.filter((m) => m && typeof m === 'object') : [];
+  const ms = mid ? liste.find((m) => m.id === mid) : liste.find((m) => !m.done);
   if (!ms) return err(404, 'nicht_gefunden', 'Kein offener Meilenstein.');
   if (ms.done) return err(409, 'konflikt', 'Der Meilenstein ist schon erledigt.');
-  const neu = projekte.map((x) => (x.id === p.id ? { ...x, milestones: x.milestones.map((m) => (m.id === ms.id ? { ...m, done: true } : m)) } : x));
+  const neu = projekte.map((x) => (x.id === p.id ? { ...x, milestones: x.milestones.map((m) => (m && m.id === ms.id ? { ...m, done: true } : m)) } : x));
   return { speichern: { tabelle: 'settings', schluessel: 'projects', wert: neu }, wirkung: `Abhaken: ${text(p.title, 40)}, ${text(ms.title, 40)}.`, daten: { projekt: text(p.id, 20), meilenstein: ms.id } };
 }
