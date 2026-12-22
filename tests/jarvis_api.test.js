@@ -4,6 +4,7 @@ import * as S from '../supabase/functions/jarvis-api/schreiben.js';
 import { buildDay } from '../src/engine/plan.js';
 import { DEFAULT_SETTINGS } from '../src/core/defaults.js';
 import { DEFAULT_TIMETABLE } from '../src/data/timetable.js';
+import { weekReview, moodInsights } from '../src/engine/werkstatt.js';
 import { parseTrainingText, projectMilestones, projectProgress } from '../src/engine/werkstatt.js';
 
 const TODAY = '2026-12-20'; // Sonntag
@@ -11,8 +12,8 @@ const lern = (min, extra = {}) => ({ learnSec: min * 60, ...extra });
 const kb = (o) => L.groesse(L.antwort(o));
 
 describe('jarvis-api v1: Hülle', () => {
-  it('kennt genau die zehn lesenden Aktionen', () => {
-    expect(L.LESEN).toEqual(['heute', 'tagesbericht', 'woche', 'ziele', 'klausuren', 'training', 'schlaf', 'karten', 'projekte', 'plan']);
+  it('kennt genau die elf lesenden Aktionen', () => {
+    expect(L.LESEN).toEqual(['heute', 'tagesbericht', 'woche', 'ziele', 'klausuren', 'training', 'schlaf', 'karten', 'projekte', 'plan', 'analyse']);
     expect(L.gueltigeAktion('hausaufgabe')).toBe(false);
     expect(L.gueltigeAktion('')).toBe(false);
   });
@@ -98,6 +99,33 @@ describe('jarvis-api v1: plan', () => {
   it('plan: keine Freitext-Titel von Routinen, Hausaufgaben oder eigenen Blöcken', () => {
     const r = L.plan({ today: '2026-12-21', minuten: 480, settings: { routines: [{ id: 'r1', title: 'GEHEIM-ROUTINE', start: '09:00', dur: 20, days: [0], date: '2026-12-14' }] }, homework: [{ id: 'h1', subject: 'Mathe', title: 'GEHEIM-HA', remaining: 30, due: '2026-12-22' }] });
     expect(JSON.stringify(r)).not.toContain('GEHEIM');
+  });
+});
+describe('jarvis-api v1: analyse', () => {
+  const days = {};
+  for (let i = 0; i < 14; i++) {
+    const d = L.addDays('2026-12-07', i);
+    days[d] = lern(i % 2 ? 60 : 10, { done: i % 2 ? { sport: {}, a: { early: true, quality: 3, min: 20 } } : {}, evening: { done: true, rating: i % 2 ? 5 : 2 }, water: 3000 });
+  }
+  const meta = { startDate: '2026-12-01' };
+  it('analyse: Zahlen stimmen mit der Review-Seite der App überein', () => {
+    const a = L.analyse({ today: '2026-12-20', days, meta, settings: {} });
+    const r = weekReview(days, meta, '2026-12-20');
+    const m = moodInsights(days, '2026-12-20', { sleepGoal: 480, learnTarget: 60, waterGoal: 3000 });
+    expect(a.woche).toMatchObject({ tage: 7, lernen_min: r.cur.learnMin, sport_tage: r.cur.sport, schon_erledigt: { anzahl: 4, min: 80, gut: 4, schwach: 0, guete_schnitt: 3 } });
+    expect(a.vorwoche.lernen_min).toBe(r.prev.learnMin);
+    expect(a.lernen_diff_min).toBe(r.cur.learnMin - r.prev.learnMin);
+    expect(a.stimmung.bewertete_abende).toBe(m.rated);
+    expect(a.stimmung.faktoren.find((f) => f.faktor === 'Sport')).toMatchObject({ mit: 5, ohne: 2, diff: 3 });
+    expect(kb(a)).toBeLessThan(L.MAX_BYTES);
+  });
+  it('analyse ohne Daten: leer statt Absturz', () => {
+    const a = L.analyse({ today: '2026-12-20', days: undefined, meta: undefined, settings: undefined });
+    expect(a.woche.lernen_min).toBe(0);
+    expect(a.lernen_diff_min).toBe(0);
+    expect(L.analyse({ today: '2026-12-20', days: {}, meta: { startDate: '2026-12-20' }, settings: {} }).lernen_diff_min).toBeNull();
+    expect(a.bester_tag).toBeNull();
+    expect(a.stimmung).toEqual({ bewertete_abende: 0, faktoren: [] });
   });
 });
 describe('jarvis-api v1: woche, klausuren, training, schlaf, karten', () => {

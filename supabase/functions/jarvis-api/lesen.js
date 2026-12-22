@@ -3,13 +3,14 @@
 // Freitext des Nutzers (Abendcheck-Worte, Begründungstexte, Notizen, Kartentexte) verlässt die Datenbank nie.
 import { baueBericht, streakAt } from '../jarvis-tagesbericht/bericht.js';
 // Geteiltes Modul: derselbe Plan-Bau wie in der App (src/engine/plan.js), reine Funktion ohne Speicherzugriff.
+import { weekReview, moodInsights } from '../../../src/engine/werkstatt.js';
 import { buildDay } from '../../../src/engine/plan.js';
 import { DEFAULT_SETTINGS } from '../../../src/core/defaults.js';
 import { DEFAULT_TIMETABLE } from '../../../src/data/timetable.js';
 
 export const VERSION = 1;
 export const MAX_BYTES = 2048;
-export const LESEN = ['heute', 'tagesbericht', 'woche', 'ziele', 'klausuren', 'training', 'schlaf', 'karten', 'projekte', 'plan'];
+export const LESEN = ['heute', 'tagesbericht', 'woche', 'ziele', 'klausuren', 'training', 'schlaf', 'karten', 'projekte', 'plan', 'analyse'];
 
 const STREAK_MIN = 5;
 const day1 = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -182,6 +183,29 @@ export function plan({ today, minuten = null, day, settings, timetable, meta, ho
     erledigt: alle.filter((b) => b.status === 'done').length,
     offen: offen.length,
     naechste: offen.slice(0, 8).map((b) => ({ id: kurz(b.id, 24), art: kurz(b.kind, 12), titel: frei(b) ? kurz(b.title, 30) : null, start: hm(b.start), ende: hm(b.end), dauer_min: b.dur, status: b.status, fest: Boolean(b.fixed) })),
+  };
+}
+
+/**
+ * Zahlen für die lokale Analyse (JARVIS/Ollama formuliert nur): Woche gegen Vorwoche und Stimmungsvergleich,
+ * gerechnet mit denselben Funktionen wie die Review-Seite der App. Nur Zahlen und feste Namen, kein Freitext.
+ */
+export function analyse({ today, days, meta, settings }) {
+  const we = weekdayMon(today) >= 5;
+  const r = weekReview(days || {}, meta || {}, today);
+  const mood = moodInsights(days || {}, today, {
+    sleepGoal: Number(settings?.sleepGoal) || 480,
+    learnTarget: Number(settings?.learnTarget?.[we ? 'we' : 'wk']) || (we ? 60 : 45),
+    waterGoal: Number(settings?.waterGoal) || 3000,
+  });
+  const w = (x) => ({ tage: x.days, lernen_min: x.learnMin, lerntage: x.learnDays, ausgefallen: x.missed, sport_tage: x.sport, wasser_ziel_tage: x.waterDays, seiten: x.pages, punkte: x.points, abendchecks: x.evenings });
+  return {
+    datum: today,
+    woche: { ...w(r.cur), schon_erledigt: { anzahl: r.cur.early.n, min: r.cur.early.min, gut: r.cur.early.good, schwach: r.cur.early.weak, guete_schnitt: r.cur.early.avg } },
+    vorwoche: w(r.prev),
+    lernen_diff_min: r.prev.days ? r.cur.learnMin - r.prev.learnMin : null,
+    bester_tag: r.cur.best ? { datum: r.cur.best.date, lernen_min: r.cur.best.min } : null,
+    stimmung: { bewertete_abende: mood.rated, faktoren: mood.out.slice(0, 4).map((o) => ({ faktor: o.factor, mit: o.yes, ohne: o.no, tage_mit: o.nYes, tage_ohne: o.nNo, diff: o.diff })) },
   };
 }
 

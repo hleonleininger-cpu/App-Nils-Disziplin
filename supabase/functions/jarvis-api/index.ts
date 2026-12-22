@@ -1,4 +1,4 @@
-// jarvis-api v1, für JARVIS (lokaler Assistent). GET ?aktion=heute|tagesbericht|woche|ziele|klausuren|training|schlaf|karten|projekte|plan.
+// jarvis-api v1, für JARVIS (lokaler Assistent). GET ?aktion=heute|tagesbericht|woche|ziele|klausuren|training|schlaf|karten|projekte|plan|analyse.
 // POST {"v":1,"aktion":...} schreibt (siehe schreiben.js), optional "trocken": true (nur die Wirkung) und "schluessel" (gleicher
 // Schlüssel innerhalb von 10 Minuten wird nicht doppelt ausgeführt). Protokoll ohne Inhalte: Tabelle jarvis_audit (Migration 0006).
 // Header x-jarvis-secret: Wert aus public.push_config, Schlüssel 'jarvis_secret' (oder 'jarvis_secret_next' für die Umstellung).
@@ -152,11 +152,12 @@ Deno.serve(async (req) => {
   const hausaufgaben = async () => ((await db.from('homework').select('data').eq('user_id', uid)).data ?? []).map(L.wert).filter(Boolean);
 
   let daten: unknown;
-  if (aktion === 'heute' || aktion === 'ziele' || aktion === 'woche' || aktion === 'schlaf') {
+  if (aktion === 'heute' || aktion === 'ziele' || aktion === 'woche' || aktion === 'schlaf' || aktion === 'analyse') {
     const days = await lade(today);
     if (!days) return fail(500, 'lesen_fehlgeschlagen', 'Die Daten ließen sich nicht lesen.');
     if (aktion === 'heute') daten = L.heute({ today, day: days[today], meta: await meta(), days, homework: await hausaufgaben() });
     else if (aktion === 'ziele') daten = L.ziele({ today, day: days[today], settings });
+    else if (aktion === 'analyse') daten = L.analyse({ today, days, meta: await meta(), settings });
     else if (aktion === 'woche') daten = L.woche({ today, days, meta: await meta(), settings });
     else daten = L.schlaf({ today, days, settings });
   } else if (aktion === 'tagesbericht') {
