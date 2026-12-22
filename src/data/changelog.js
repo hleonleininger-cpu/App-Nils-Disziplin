@@ -9,6 +9,8 @@ export const CHANGES = [
       "Neu: Die installierte App startet schon nach dem ersten Besuch ohne Netz. Bisher ging das erst nach dem zweiten Besuch.",
       "Geändert: In Dialogen bleibt der Fokus mit Tab und Umschalt+Tab im Dialog.",
       "Behoben: An den Tagen der Zeitumstellung (28.03.2027 und 31.10.2027) kam die Erinnerung vom Server eine Stunde zu spät oder zu früh, und die Schlafdauer der Nacht war eine Stunde falsch.",
+      "Neu: Alles ist jetzt mit der Tastatur bedienbar (Tab, Enter, Leertaste), jedes Eingabefeld hat einen Namen für Screenreader, der Fokus ist sichtbar.",
+      "Geändert: Neues Design mit dunklen Glaskarten, orangem Leuchten und schwebender Navigation. Dunkel ist jetzt die Voreinstellung (unter Mehr > Design umstellbar). Die Schrift im hellen Design hat mehr Kontrast.",
     ],
   },
   {
