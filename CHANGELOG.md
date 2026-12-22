@@ -6,6 +6,9 @@ Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu
 
 - Neu: Im Wochenreview steht, wie oft du Aufgaben als „Schon erledigt“ eingetragen hast, mit Minuten und durchschnittlicher Güte.
 - Geändert: Dialoge lassen sich mit Escape schließen und sind für Screenreader als Dialog ausgezeichnet. Die App lädt schneller nach Updates, weil sie in mehrere Dateien aufgeteilt ist.
+- Neu: Die installierte App startet schon nach dem ersten Besuch ohne Netz. Bisher ging das erst nach dem zweiten Besuch.
+- Geändert: In Dialogen bleibt der Fokus mit Tab und Umschalt+Tab im Dialog.
+- Behoben: An den Tagen der Zeitumstellung (28.03.2027 und 31.10.2027) kam die Erinnerung vom Server eine Stunde zu spät oder zu früh, und die Schlafdauer der Nacht war eine Stunde falsch.
 
 ## 1.8.0 (20.12.2026)
 

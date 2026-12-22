@@ -867,6 +867,46 @@ async function waitServer() {
     await page.locator('[data-act="h-brief-x"]').evaluate((el) => el.click());
     await page.waitForTimeout(400);
     ok((await page.locator('.brief').count()) === 0, 'Briefing lässt sich ausblenden');
+    // iPad: Seitenleiste links, nichts überlappt, kein seitliches Scrollen
+    for (const [w, h] of [[820, 1180], [1024, 768]]) {
+      await page.setViewportSize({ width: w, height: h });
+      let sauber = true;
+      let grund = '';
+      for (const r of ['heute', 'plan', 'woche', 'lernen', 'werkstatt', 'karten', 'review']) {
+        await page.goto(URL + '#/' + r);
+        await page.waitForSelector('#view > *');
+        await page.waitForTimeout(150);
+        const m = await page.evaluate(() => {
+          const nav = document.querySelector('.nav').getBoundingClientRect();
+          const app = document.querySelector('#app').getBoundingClientRect();
+          return { scroll: document.documentElement.scrollWidth - window.innerWidth, navLeft: nav.left, navRight: nav.right, navTop: nav.top, appLeft: app.left, appRight: app.right, w: window.innerWidth };
+        });
+        if (m.scroll > 1 || m.navLeft !== 0 || m.navTop !== 0 || m.navRight > m.appLeft + 1 || m.appRight > m.w + 1) { sauber = false; grund += ` ${r}:${JSON.stringify(m)}`; }
+      }
+      ok(sauber, `iPad ${w}x${h}: Seitenleiste links, kein Überlappen, kein seitliches Scrollen${grund}`);
+    }
+    await page.setViewportSize({ width: 375, height: 812 });
+    // Offline: schon nach dem ersten Besuch startet die App ohne Netz (frischer Browser-Kontext, ein einziger Besuch)
+    {
+      const ctx2 = await browser.newContext({ viewport: { width: 375, height: 812 }, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+      const p2 = await ctx2.newPage();
+      const fehler2 = [];
+      p2.on('pageerror', (e) => fehler2.push(e.message));
+      await p2.goto(URL);
+      await p2.waitForSelector('#view > *');
+      await p2.evaluate(() => navigator.serviceWorker.ready);
+      await ctx2.setOffline(true);
+      let da = true;
+      try {
+        await p2.reload();
+        await p2.waitForSelector('#view > *', { timeout: 6000 });
+      } catch {
+        da = false;
+      }
+      ok(da, 'Offline: App startet nach dem ersten Besuch ohne Netz');
+      ok(fehler2.length === 0, `Offline-Start ohne Seitenfehler (${fehler2.join('; ')})`);
+      await ctx2.close();
+    }
     ok(errors.length === 0, `Keine Konsolenfehler (${errors.length})`);
     errors.slice(0, 10).forEach((e) => console.log('   ', e));
     await browser.close();

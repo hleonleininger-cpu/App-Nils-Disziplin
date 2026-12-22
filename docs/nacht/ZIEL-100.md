@@ -55,8 +55,8 @@ Status:
 | N3 | Push bei geschlossener App auf dem iPhone | Gerät | `docs/nacht/M7-geraetetest.md` B |
 | N4 | Server-Zeitplan und Zustellung auf die Minute | Gerät | iOS entscheidet über die Zustellung, nur am Gerät prüfbar |
 | P1 | Layout bei 375 und 320 px ohne seitliches Scrollen | fertig | E2E |
-| P2 | Offline-Start der installierten App | offen | Service Worker ist da, aber kein Test, der offline neu lädt |
-| P3 | Layout auf dem iPad (ab 744 px) | offen | kein Browser-Test bei großer Breite |
+| P2 | Offline-Start der installierten App, schon nach dem ersten Besuch | fertig | E2E (frischer Kontext, ein Besuch, dann offline neu laden). Der Test fand eine Lücke: vorher ging es erst nach dem zweiten Besuch, jetzt füllt der Build den Zwischenspeicher vorab |
+| P3 | Layout auf dem iPad (ab 744 px): Seitenleiste, kein Überlappen | fertig | E2E bei 820 und 1024 px (im Browser-Emulator, nicht auf einem iPad) |
 | P4 | Installation auf dem iPhone-Homescreen | Gerät | `docs/nacht/M7-geraetetest.md` A |
 | P5 | Fokus-Kurzbefehl und Kurzbefehl-Adressen auf dem iPhone | Gerät | `docs/nacht/M7-geraetetest.md` D |
 | P6 | Kurzbefehl-Adressen (Prüfung und Wirkung) | fertig | `tests/aktion_raster.test.js`, E2E |
@@ -78,4 +78,4 @@ Status:
 
 ## Stand
 
-**42 von 63 Punkten fertig und getestet = 66,7 %.** Offen: 5. Braucht Masters Ja: 8. Braucht ein echtes Gerät oder das echte Konto: 8.
+**44 von 63 Punkten fertig und getestet = 69,8 %.** Offen: 3. Braucht Masters Ja: 8. Braucht ein echtes Gerät oder das echte Konto: 8.
