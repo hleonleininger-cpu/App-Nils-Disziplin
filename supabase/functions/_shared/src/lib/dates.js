@@ -13,6 +13,17 @@ export function addDays(s, n) {
   d.setDate(d.getDate() + n);
   return ymd(d);
 }
+/** Zeitpunkt (ms) von `minutes` Minuten Wanduhrzeit nach Mitternacht des Tages `s`. An Tagen mit Zeitumstellung nicht Mitternacht + Minuten, sonst läge 08:00 am 28.03. bei 09:00. */
+export function wallTs(s, minutes) {
+  const d = parseYmd(s);
+  d.setMinutes(minutes); // Wanduhr-Arithmetik: überspringt die fehlende Stunde statt sie mitzuzählen
+  return d.getTime();
+}
+/** Minuten, um die die Nacht vor `s` länger (+) oder kürzer (−) war als die Uhr zeigt: Sommerzeit 28.03.2027 = −60, Winterzeit 31.10.2027 = +60. */
+export function dstShiftMin(s) {
+  const offs = (x) => new Date(parseYmd(x).getTime() + 12 * 3600000).getTimezoneOffset();
+  return offs(s) - offs(addDays(s, -1));
+}
 export function diffDays(a, b) {
   // b - a in Tagen
   const ua = Date.UTC(...a.split('-').map((x, i) => (i === 1 ? Number(x) - 1 : Number(x))));

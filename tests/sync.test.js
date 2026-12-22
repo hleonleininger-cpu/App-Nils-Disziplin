@@ -246,3 +246,101 @@ describe('Sync mit falsch gehender Uhr und vielen Daten', () => {
     expect(B.store.get('settings').name).toBe('Ohne Migration');
   });
 });
+
+describe('Sync-Konflikte', () => {
+  it('beide Geräte ändern denselben Tag offline: die jüngere Änderung gewinnt auf beiden', async () => {
+    const A = await device();
+    A.store.updateDay('2026-12-10', (d) => (d.water = 250));
+    await A.sync.syncNow();
+    const B = await device();
+    await B.sync.syncNow();
+    FAIL = true; // beide ohne Verbindung
+    A.store.updateDay('2026-12-10', (d) => (d.water = 1000));
+    await A.sync.syncNow();
+    await sleep(10);
+    B.store.updateDay('2026-12-10', (d) => (d.water = 2000)); // später geändert
+    await B.sync.syncNow();
+    FAIL = false;
+    await A.sync.syncNow(); // A kommt zuerst online, schickt den älteren Stand
+    await B.sync.syncNow();
+    await A.sync.syncNow();
+    expect(table('day_log').find((r) => r.day === '2026-12-10').data.v.water).toBe(2000);
+    expect(A.store.getDay('2026-12-10').water).toBe(2000);
+    expect(B.store.getDay('2026-12-10').water).toBe(2000);
+  });
+
+  it('verschiedene Tage auf zwei Geräten gehen beide nicht verloren', async () => {
+    const A = await device();
+    const B = await device();
+    await A.sync.syncNow();
+    await B.sync.syncNow();
+    A.store.updateDay('2026-12-11', (d) => (d.water = 300));
+    B.store.updateDay('2026-12-12', (d) => (d.water = 600));
+    await A.sync.syncNow();
+    await B.sync.syncNow();
+    await A.sync.syncNow();
+    for (const X of [A, B]) {
+      expect(X.store.getDay('2026-12-11').water).toBe(300);
+      expect(X.store.getDay('2026-12-12').water).toBe(600);
+    }
+  });
+
+  it('Löschen gegen spätere Änderung: die spätere Änderung bleibt, auch gegen den Grabstein', async () => {
+    const A = await device();
+    A.store.set('pack:y', { id: 'y', title: 'Y' });
+    await A.sync.syncNow();
+    const B = await device();
+    await B.sync.syncNow();
+    await sleep(10);
+    A.store.remove('pack:y');
+    await A.sync.syncNow();
+    await sleep(10);
+    B.store.set('pack:y', { id: 'y', title: 'Y neu' }); // B hat den Grabstein noch nicht gesehen und ändert später
+    await B.sync.syncNow();
+    await A.sync.syncNow();
+    expect(A.store.get('pack:y').title).toBe('Y neu');
+    expect(table('packs').find((r) => r.id === 'y').data.v.title).toBe('Y neu');
+  });
+
+  it('Löschen gegen frühere Änderung: der Grabstein gewinnt', async () => {
+    const A = await device();
+    A.store.set('pack:z', { id: 'z', title: 'Z' });
+    await A.sync.syncNow();
+    const B = await device();
+    await B.sync.syncNow();
+    await sleep(10);
+    B.store.set('pack:z', { id: 'z', title: 'Z geändert' });
+    await sleep(10);
+    A.store.remove('pack:z'); // später gelöscht
+    await B.sync.syncNow();
+    await A.sync.syncNow();
+    await B.sync.syncNow();
+    expect(A.store.get('pack:z')).toBeNull();
+    expect(B.store.get('pack:z')).toBeNull();
+  });
+
+  it('ein Absturz mitten im Hochladen verliert nichts: der nächste Lauf holt es nach', async () => {
+    const A = await device();
+    for (let i = 1; i <= 6; i++) A.store.updateDay(`2026-12-0${i}`, (d) => (d.pages = i));
+    FAIL = true;
+    await A.sync.syncNow();
+    expect(A.sync.syncStatus().state).toBe('error');
+    FAIL = false;
+    await A.sync.syncNow();
+    expect(table('day_log')).toHaveLength(6);
+    expect(A.sync.syncStatus().state).toBe('idle');
+    const B = await device();
+    await B.sync.syncNow();
+    expect(B.store.getDay('2026-12-06').pages).toBe(6);
+  });
+
+  it('zweimal hintereinander synchronisieren ändert nichts (idempotent)', async () => {
+    const A = await device();
+    A.store.updateDay('2026-12-13', (d) => (d.water = 111));
+    await A.sync.syncNow();
+    const vorher = JSON.stringify(table('day_log'));
+    await A.sync.syncNow();
+    await A.sync.syncNow();
+    expect(JSON.stringify(table('day_log'))).toBe(vorher);
+  });
+});

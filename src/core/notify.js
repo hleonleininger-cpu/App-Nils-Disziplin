@@ -2,7 +2,7 @@
 // nur dieses Modul ersetzen muss. Siehe README "Benachrichtigungen auf iOS".
 import * as store from './store.js';
 import { nowMin, todayStr, nowTs } from '../lib/clock.js';
-import { fmt, hm, addDays } from '../lib/dates.js';
+import { fmt, hm, addDays, wallTs } from '../lib/dates.js';
 import { planFor, statsFor, addWater, setAckHandler } from './actions.js';
 import { toast } from '../ui/fx.js';
 import { play } from '../lib/sound.js';
@@ -202,8 +202,7 @@ export async function syncReminders() {
         doneToday.add(rid); // schon erledigt, kein Push mehr nötig
         continue;
       }
-      const d = new Date(`${date}T00:00:00`);
-      rows.push({ user_id: uid, rid, fire_at: new Date(d.getTime() + r.at * 60000).toISOString(), title: r.title, body: r.body, hard_body: hardOn ? r.hard || null : null, tag: r.tag });
+      rows.push({ user_id: uid, rid, fire_at: new Date(wallTs(date, r.at)).toISOString(), title: r.title, body: r.body, hard_body: hardOn ? r.hard || null : null, tag: r.tag });
     }
   }
   const from = new Date(`${today}T00:00:00`).toISOString();

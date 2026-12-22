@@ -16,5 +16,5 @@ export default defineConfig({
       },
     },
   },
-  test: { environment: 'node', include: ['tests/**/*.test.js'] },
+  test: { environment: 'node', include: ['tests/**/*.test.js'], globalSetup: ['tests/zeitzone.setup.js'] },
 });

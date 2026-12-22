@@ -1,6 +1,6 @@
 // Werkstatt: reine Rechenlogik für die zusätzlichen Funktionen (Karteikarten-Wiederholung, Klausuren, Projekte,
 // Schlaf, Auswertungen, Zinseszins, Sprachbefehle). Kein Speicherzugriff, alles testbar.
-import { addDays, diffDays, mondayOf, weekdayIdx } from '../lib/dates.js';
+import { addDays, diffDays, mondayOf, weekdayIdx, dstShiftMin } from '../lib/dates.js';
 import { learnMinutes, dayStatus } from './discipline.js';
 
 // ---------- Karteikarten-Wiederholung (Leitner) ----------
@@ -107,7 +107,8 @@ export function sleepNight(days, date) {
   const bed = days[addDays(date, -1)]?.sleep?.bed;
   const wake = days[date]?.wake;
   if (typeof bed !== 'number' || typeof wake !== 'number') return null;
-  const dur = wake + 1440 - bed;
+  // Nacht über die Zeitumstellung (02:00 bis 03:00 im Datum `date`): die Uhr zeigt eine Stunde mehr bzw. weniger, als geschlafen wurde
+  const dur = wake + 1440 - bed + (bed < 1560 && wake >= 180 ? dstShiftMin(date) : 0);
   return dur >= 120 && dur <= 960 ? dur : null;
 }
 export function sleepDebt(days, today, goal = 480, n = 7) {
