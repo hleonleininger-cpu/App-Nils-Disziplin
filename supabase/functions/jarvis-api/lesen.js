@@ -3,10 +3,10 @@
 // Freitext des Nutzers (Abendcheck-Worte, Begründungstexte, Notizen, Kartentexte) verlässt die Datenbank nie.
 import { baueBericht, streakAt } from '../jarvis-tagesbericht/bericht.js';
 // Geteiltes Modul: derselbe Plan-Bau wie in der App (src/engine/plan.js), reine Funktion ohne Speicherzugriff.
-import { weekReview, moodInsights } from '../../../src/engine/werkstatt.js';
-import { buildDay } from '../../../src/engine/plan.js';
-import { DEFAULT_SETTINGS } from '../../../src/core/defaults.js';
-import { DEFAULT_TIMETABLE } from '../../../src/data/timetable.js';
+import { weekReview, moodInsights } from '../_shared/src/engine/werkstatt.js';
+import { buildDay } from '../_shared/src/engine/plan.js';
+import { DEFAULT_SETTINGS } from '../_shared/src/core/defaults.js';
+import { DEFAULT_TIMETABLE } from '../_shared/src/data/timetable.js';
 
 export const VERSION = 1;
 export const MAX_BYTES = 2048;
