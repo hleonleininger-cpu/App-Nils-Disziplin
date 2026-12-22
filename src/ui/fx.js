@@ -1,3 +1,4 @@
+import { FOKUSBAR, istBedienbar, tabZiel } from '../lib/fokus.js';
 import { play } from '../lib/sound.js';
 import { esc } from '../lib/util.js';
 import { icon } from './icons.js';
@@ -71,7 +72,20 @@ export function modal(html, { onMount, dismissable = true, cls = '' } = {}) {
   el.className = 'modal-bg';
   el.innerHTML = `<div class="modal ${cls}" role="dialog" aria-modal="true">${html}</div>`;
   const before = document.activeElement;
-  const onKey = (e) => e.key === 'Escape' && dismissable && el === [...document.querySelectorAll('.modal-bg')].pop() && close(); // nur der oberste Dialog
+  const oberster = () => el === [...document.querySelectorAll('.modal-bg:not(.out)')].pop(); // nur der oberste Dialog reagiert
+  const onKey = (e) => {
+    if (!oberster()) return;
+    if (e.key === 'Escape' && dismissable) close();
+    else if (e.key === 'Tab') {
+      const box = el.querySelector('.modal');
+      const liste = [...box.querySelectorAll(FOKUSBAR)].filter((n) => istBedienbar(n, n.getClientRects().length > 0));
+      const ziel = tabZiel(liste, document.activeElement, e.shiftKey, box);
+      if (ziel) {
+        e.preventDefault();
+        ziel.focus({ preventScroll: true });
+      }
+    }
+  };
   let closed = false;
   const close = () => {
     if (closed) return;

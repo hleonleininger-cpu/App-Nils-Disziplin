@@ -32,7 +32,7 @@ async function waitServer() {
   const srv = spawn('npx', ['vite', 'preview', '--outDir', 'dist-e2e', '--mode', 'e2e', '--port', String(PORT), '--strictPort'], { cwd: path.join(__dirname, '..'), stdio: 'ignore' });
   try {
     await waitServer();
-    const browser = await chromium.launch();
+    const browser = await chromium.launch(process.env.E2E_CHROMIUM ? { executablePath: process.env.E2E_CHROMIUM } : {});
     const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 1, locale: 'de-DE', timezoneId: 'Europe/Berlin', permissions: ['notifications'] });
     const page = await ctx.newPage();
     const errors = [];
@@ -370,6 +370,18 @@ async function waitServer() {
     // Zu spät gestartet: Beginn auf früher setzen
     await click('Schon angefangen');
     ok((await page.locator('.modal').getAttribute('aria-modal')) === 'true', 'Dialog ist als modal ausgezeichnet');
+    // Tab-Falle: Fokus bleibt in beiden Richtungen im Dialog
+    let drin = true;
+    for (let i = 0; i < 14 && drin; i++) {
+      await page.keyboard.press('Tab');
+      drin = await page.evaluate(() => !!document.activeElement?.closest('.modal'));
+    }
+    ok(drin, 'Tab springt nicht aus dem Dialog');
+    for (let i = 0; i < 14 && drin; i++) {
+      await page.keyboard.press('Shift+Tab');
+      drin = await page.evaluate(() => !!document.activeElement?.closest('.modal'));
+    }
+    ok(drin, 'Umschalt+Tab springt nicht aus dem Dialog');
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
     ok((await page.locator('.modal-bg').count()) === 0, 'Escape schließt den Dialog');
