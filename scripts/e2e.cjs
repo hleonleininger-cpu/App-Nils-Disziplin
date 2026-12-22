@@ -369,6 +369,11 @@ async function waitServer() {
     ok(/Gym/.test(t), 'Tauschen: Gym kommt zuerst (Di = Gym)');
     // Zu spät gestartet: Beginn auf früher setzen
     await click('Schon angefangen');
+    ok((await page.locator('.modal').getAttribute('aria-modal')) === 'true', 'Dialog ist als modal ausgezeichnet');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    ok((await page.locator('.modal-bg').count()) === 0, 'Escape schließt den Dialog');
+    await click('Schon angefangen');
     await page.locator('.modal [data-m="20"]').click();
     const gesetzt = await page.locator('#bk-t').inputValue();
     await page.locator('#bk-ok').click();

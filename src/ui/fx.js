@@ -69,14 +69,26 @@ export function initFx() {
 export function modal(html, { onMount, dismissable = true, cls = '' } = {}) {
   const el = document.createElement('div');
   el.className = 'modal-bg';
-  el.innerHTML = `<div class="modal ${cls}" role="dialog">${html}</div>`;
+  el.innerHTML = `<div class="modal ${cls}" role="dialog" aria-modal="true">${html}</div>`;
+  const before = document.activeElement;
+  const onKey = (e) => e.key === 'Escape' && dismissable && el === [...document.querySelectorAll('.modal-bg')].pop() && close(); // nur der oberste Dialog
+  let closed = false;
   const close = () => {
+    if (closed) return;
+    closed = true;
+    document.removeEventListener('keydown', onKey);
     el.classList.add('out');
     setTimeout(() => el.remove(), 160);
+    if (before && before.isConnected && typeof before.focus === 'function') before.focus({ preventScroll: true });
   };
+  document.addEventListener('keydown', onKey);
   if (dismissable) el.addEventListener('click', (e) => e.target === el && close());
   el.addEventListener('click', (e) => e.target.closest('[data-close]') && close());
   document.body.appendChild(el);
-  onMount?.(el.querySelector('.modal'), close);
+  const box = el.querySelector('.modal');
+  box.setAttribute('tabindex', '-1');
+  onMount?.(box, close);
+  // Fokus in den Dialog (auf den Rahmen, damit auf dem Handy keine Tastatur aufgeht), falls onMount ihn nicht selbst gesetzt hat
+  if (!box.contains(document.activeElement)) box.focus({ preventScroll: true });
   return { el, close };
 }

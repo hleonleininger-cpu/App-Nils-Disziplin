@@ -583,3 +583,5 @@ label.f { font-size: 13px; margin-top: 12px; }
 .reactor.warn { box-shadow: 0 0 0 1px rgba(255, 77, 77, .35) inset; }
 @keyframes reactor-pulse { 0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 154, 31, .4)); } 50% { filter: drop-shadow(0 0 9px rgba(255, 154, 31, .95)); } }
 @media (prefers-reduced-motion: reduce) { .reactor.run svg circle:last-of-type { animation: none; } }
+
+.modal:focus { outline: none; }
