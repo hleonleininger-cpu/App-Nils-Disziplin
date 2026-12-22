@@ -5,9 +5,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { build } from 'esbuild';
+import { BUILTIN_PACKS } from '../src/data/packs/index.js';
 
 const require = createRequire(import.meta.url);
-const { closure, OUT, ROOT } = require('../scripts/sync-shared.cjs');
+const { closure, OUT, ROOT, THEMEN_DATEI } = require('../scripts/sync-shared.cjs');
 const FN = path.join(ROOT, 'supabase', 'functions');
 
 describe('geteilte Module der Function', () => {
@@ -20,9 +21,14 @@ describe('geteilte Module der Function', () => {
   });
 
   it('keine überflüssigen Dateien unter _shared', () => {
-    const soll = new Set(closure().map((r) => path.join(OUT, r)));
+    const soll = new Set([...closure(), THEMEN_DATEI].map((r) => path.join(OUT, r)));
     const liste = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? liste(path.join(d, e.name)) : [path.join(d, e.name)]));
     for (const f of liste(OUT)) expect(soll.has(f), `${f} gehört nicht dazu`).toBe(true);
+  });
+
+  it('die erzeugte Themenliste stimmt mit den eingebauten Paketen überein', async () => {
+    const { PACK_THEMEN } = await import(path.join(OUT, THEMEN_DATEI));
+    expect([...PACK_THEMEN].sort()).toEqual([...new Set(BUILTIN_PACKS.filter((p) => !p.placeholder).map((p) => p.topic))].sort());
   });
 
   it('alle Importe der Function bleiben unterhalb von supabase/functions', async () => {

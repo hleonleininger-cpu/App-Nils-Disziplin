@@ -178,7 +178,14 @@ Deno.serve(async (req) => {
     const real = (Number(new Intl.DateTimeFormat('en-GB', { ...tz, hour: '2-digit', hour12: false }).format(jetzt)) % 24) * 60
       + Number(new Intl.DateTimeFormat('en-GB', { ...tz, minute: '2-digit' }).format(jetzt));
     const minuten = real + (today !== new Intl.DateTimeFormat('sv-SE', tz).format(jetzt) ? 1440 : 0);
-    daten = L.plan({ today, minuten, day: days[today], settings, timetable: dat('timetable'), meta: await meta(), homework: await hausaufgaben() });
+    const { data: lernRows } = await db.from('topics').select('key,data').eq('user_id', uid).in('key', ['learn', 'topics']);
+    const lern = (k: string) => L.wert((lernRows ?? []).find((r) => r.key === k));
+    const { data: paketRows } = await db.from('packs').select('data').eq('user_id', uid);
+    const { data: buchRow } = await db.from('books').select('data').eq('user_id', uid).maybeSingle();
+    daten = L.plan({
+      today, minuten, day: days[today], settings, timetable: dat('timetable'), meta: await meta(), homework: await hausaufgaben(),
+      learn: lern('learn'), eigeneThemen: lern('topics'), eigenePakete: (paketRows ?? []).map(L.wert).filter(Boolean), books: L.wert(buchRow),
+    });
   } else if (aktion === 'training') daten = L.training({ sessions: dat('training') ?? [] });
   else daten = L.karten({ today, srs: dat('srs') ?? {} });
 

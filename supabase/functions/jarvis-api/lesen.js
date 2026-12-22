@@ -7,6 +7,9 @@ import { weekReview, moodInsights } from '../_shared/src/engine/werkstatt.js';
 import { buildDay } from '../_shared/src/engine/plan.js';
 import { DEFAULT_SETTINGS } from '../_shared/src/core/defaults.js';
 import { DEFAULT_TIMETABLE } from '../_shared/src/data/timetable.js';
+import { pickTopic, progressOf, statusOf } from '../_shared/src/engine/learning.js';
+import { DEFAULT_TOPICS } from '../_shared/src/data/topics.js';
+import { PACK_THEMEN } from '../_shared/src/data/pack-themen.js';
 
 export const VERSION = 1;
 export const MAX_BYTES = 2048;
@@ -159,8 +162,66 @@ const OFFEN = ['pending', 'running', 'missed'];
  * Titel nur für feste Arten (nie Routinen-, Hausaufgaben- oder Eigen-Titel), Zeiten als HH:MM, Minuten nach Mitternacht über 24 Uhr als 00:xx.
  * `minuten` = Uhrzeit im App-Tag (nach Mitternacht über 1440); ohne Wert gibt es nur die Zeitleiste ohne Status "läuft".
  */
-export function plan({ today, minuten = null, day, settings, timetable, meta, homework = [] }) {
-  const objekt = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+const objekt = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+const liste = (x) => (Array.isArray(x) ? x : []);
+
+/** Thema von heute, gewählt mit derselben Funktion wie in der App. Eigene Themen liefern nur die Kennung, nie den Namen. */
+export function lernthema({ today, learn, eigeneThemen, eigenePakete, settings }) {
+  try {
+    const l = objekt(learn);
+    const eigen = liste(eigeneThemen).filter((t) => t && typeof t === 'object' && typeof t.id === 'string');
+    const topics = [...DEFAULT_TOPICS, ...eigen];
+    const packs = [
+      ...PACK_THEMEN.map((topic) => ({ id: 'eingebaut-' + topic, topic, title: topic, level: 1 })),
+      ...liste(eigenePakete).filter((p) => p && typeof p === 'object' && typeof p.topic === 'string').map((p) => ({ ...p, title: String(p.title ?? ''), level: Number(p.level) || 1 })),
+    ];
+    const id = pickTopic({ date: today, learn: l, topics, packs, settings: objekt(settings) });
+    if (!id) return null;
+    const p = progressOf(l, id);
+    return {
+      id: kurz(id, 24),
+      name: DEFAULT_TOPICS.find((t) => t.id === id)?.name ?? null,
+      status: statusOf(p),
+      wissen: Math.round(Number(p.k) || 0),
+      tage_am_stueck: Number(p.runDays) || 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Buch von heute wie `currentBook` der App: das heute gewählte, sonst das erste, das gelesen wird. Ohne Titel und Autor. */
+export function buchHeute({ day, books }) {
+  const alle = liste(books).filter((b) => b && typeof b === 'object');
+  const gewaehlt = objekt(objekt(objekt(day).picks).read).bookId;
+  const b = (gewaehlt && alle.find((x) => x.id === gewaehlt)) || alle.find((x) => !x.finished && x.reading !== false);
+  if (!b) return null;
+  const gesamt = Math.max(0, Number(b.pages) || 0);
+  const gelesen = Math.max(0, Number(b.page) || 0);
+  return { seiten_gelesen: gelesen, seiten_gesamt: gesamt, prozent: gesamt ? Math.min(100, Math.round((gelesen / gesamt) * 100)) : null };
+}
+
+const MIN_LUECKE = 20;
+
+/** Freie Lücken zwischen den Blöcken, ab jetzt bis fünf Minuten vor dem Abendcheck, mit einem Vorschlag, wofür sie taugen. */
+export function luecken({ blocks, von, bis, lernenOffenMin, lesenOffen }) {
+  const belegt = liste(blocks).filter((b) => b && b.status !== 'skipped' && Number.isFinite(b.start) && Number.isFinite(b.end)).sort((a, b) => a.start - b.start);
+  const out = [];
+  let cur = von;
+  for (const b of belegt) {
+    if (b.end <= cur) continue;
+    if (b.start >= bis) break;
+    if (b.start - cur >= MIN_LUECKE) out.push([cur, b.start]);
+    cur = Math.max(cur, b.end);
+  }
+  if (bis - cur >= MIN_LUECKE) out.push([cur, bis]);
+  const brauche = [];
+  if (lernenOffenMin > 0) brauche.push('lernen');
+  if (lesenOffen) brauche.push('lesen');
+  return out.slice(0, 4).map(([a, b], i) => ({ start: hm(a), ende: hm(b), dauer_min: b - a, vorschlag: brauche[i] || 'frei' }));
+}
+
+export function plan({ today, minuten = null, day, settings, timetable, meta, homework = [], learn, eigeneThemen, eigenePakete, books }) {
   const m = objekt(meta);
   const bau = (S, TT) =>
     buildDay({
@@ -176,20 +237,36 @@ export function plan({ today, minuten = null, day, settings, timetable, meta, ho
       homework: (Array.isArray(homework) ? homework : []).filter((h) => h && !h.done),
     });
   let d;
+  let S;
   try {
-    d = bau(tief(DEFAULT_SETTINGS, objekt(settings)), timetable && typeof timetable === 'object' ? timetable : DEFAULT_TIMETABLE);
+    S = tief(DEFAULT_SETTINGS, objekt(settings));
+    d = bau(S, timetable && typeof timetable === 'object' ? timetable : DEFAULT_TIMETABLE);
   } catch {
-    d = bau(DEFAULT_SETTINGS, DEFAULT_TIMETABLE); // kaputte Einstellungen oder Stundenplan: Standardplan statt Fehler
+    S = DEFAULT_SETTINGS; // kaputte Einstellungen oder Stundenplan: Standardplan statt Fehler
+    d = bau(S, DEFAULT_TIMETABLE);
   }
   const alle = d.blocks;
   const offen = alle.filter((b) => OFFEN.includes(b.status)).sort((a, b) => a.start - b.start);
   const frei = (b) => !['custom', 'hw', 'comp', 'project'].includes(b.kind);
+  const we = weekdayMon(today) >= 5;
+  const lernZiel = Number(S?.learnTarget?.[we ? 'we' : 'wk']) || (we ? 60 : 45);
+  const buch = buchHeute({ day, books });
+  const von = Math.max(Number.isFinite(minuten) ? minuten : 0, Number(d.wake) || 0);
   return {
     datum: today,
     bloecke_gesamt: alle.length,
     erledigt: alle.filter((b) => b.status === 'done').length,
     offen: offen.length,
     naechste: offen.slice(0, 8).map((b) => ({ id: kurz(b.id, 24), art: kurz(b.kind, 12), titel: frei(b) ? kurz(b.title, 30) : null, start: hm(b.start), ende: hm(b.end), dauer_min: b.dur, status: b.status, fest: Boolean(b.fixed) })),
+    lernthema: lernthema({ today, learn, eigeneThemen, eigenePakete, settings: S }),
+    buch,
+    luecken: luecken({
+      blocks: alle,
+      von,
+      bis: Number(d.limitEnd) || 0,
+      lernenOffenMin: Math.max(0, Math.round(lernZiel - learnMin(objekt(day)))),
+      lesenOffen: Boolean(buch) && !(Number(objekt(day).pages) > 0),
+    }),
   };
 }
 

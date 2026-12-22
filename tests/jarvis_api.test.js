@@ -5,6 +5,9 @@ import { buildDay } from '../src/engine/plan.js';
 import { DEFAULT_SETTINGS } from '../src/core/defaults.js';
 import { DEFAULT_TIMETABLE } from '../src/data/timetable.js';
 import { weekReview, moodInsights } from '../src/engine/werkstatt.js';
+import { pickTopic, progressOf, statusOf } from '../src/engine/learning.js';
+import { DEFAULT_TOPICS } from '../src/data/topics.js';
+import { BUILTIN_PACKS } from '../src/data/packs/index.js';
 import { parseTrainingText, projectMilestones, projectProgress } from '../src/engine/werkstatt.js';
 
 const TODAY = '2026-12-20'; // Sonntag
@@ -101,6 +104,70 @@ describe('jarvis-api v1: plan', () => {
     expect(JSON.stringify(r)).not.toContain('GEHEIM');
   });
 });
+describe('jarvis-api v1: plan mit Lernthema, Buch und Lücken', () => {
+  const D = '2026-12-21';
+  const learn = { topics: { programmieren: { sessions: 2, k: 55, runDays: 1, lastDate: '2026-12-20' } }, plan: {}, current: 'programmieren' };
+  const buecher = [{ id: 'b1', title: 'GEHEIMES-BUCH', author: 'GEHEIMER-AUTOR', pages: 200, page: 50, finished: false, reading: true }];
+
+  it('Lernthema: dieselbe Wahl wie topicFor der App (gleiche Funktion, echte Pakete)', () => {
+    const topics = [...DEFAULT_TOPICS];
+    const soll = pickTopic({ date: D, learn, topics, packs: BUILTIN_PACKS, settings: { topicDays: { min: 3, max: 10 } } });
+    const r = L.plan({ today: D, minuten: 600, learn, books: buecher });
+    expect(r.lernthema.id).toBe(soll);
+    expect(r.lernthema.name).toBe(topics.find((t) => t.id === soll).name);
+    expect(r.lernthema.status).toBe(statusOf(progressOf(learn, soll)));
+  });
+  it('Lernthema: ohne Lernstand kommt trotzdem ein Thema, bei Müll null statt Absturz', () => {
+    expect(L.plan({ today: D, minuten: 600 }).lernthema.id).toBeTruthy();
+    for (const m of [null, 5, 'x', [], [1], { topics: 'x', plan: 3, current: {} }]) {
+      expect(() => L.plan({ today: D, minuten: 600, learn: m, eigeneThemen: m, eigenePakete: m })).not.toThrow();
+    }
+  });
+  it('Eigene Themen und Buchtitel verlassen die Datenbank nicht', () => {
+    const eigen = [{ id: 'mein-thema', name: 'GEHEIMES-THEMA', hint: 'GEHEIM' }];
+    const l = { topics: {}, plan: { [D]: 'mein-thema' }, current: 'mein-thema' };
+    const r = L.plan({ today: D, minuten: 600, learn: l, eigeneThemen: eigen, eigenePakete: [{ id: 'p', topic: 'mein-thema', title: 'GEHEIM-PAKET' }], books: buecher });
+    expect(r.lernthema.id).toBe('mein-thema');
+    expect(r.lernthema.name).toBeNull();
+    expect(JSON.stringify(r)).not.toMatch(/GEHEIM/);
+    expect(r.buch).toEqual({ seiten_gelesen: 50, seiten_gesamt: 200, prozent: 25 });
+  });
+  it('Buch: heute gewähltes Buch, sonst erstes laufendes, sonst null', () => {
+    const zwei = [{ id: 'a', pages: 100, page: 10, reading: false }, { id: 'b', pages: 300, page: 30, finished: false }, { id: 'c', pages: 50, page: 5, finished: true }];
+    expect(L.buchHeute({ day: {}, books: zwei }).seiten_gesamt).toBe(300);
+    expect(L.buchHeute({ day: { picks: { read: { bookId: 'a' } } }, books: zwei }).seiten_gesamt).toBe(100);
+    expect(L.buchHeute({ day: {}, books: [{ id: 'c', finished: true }] })).toBeNull();
+    expect(L.buchHeute({ day: null, books: 'x' })).toBeNull();
+    expect(L.buchHeute({ day: {}, books: [{ id: 'x', pages: 0, page: -4 }] })).toEqual({ seiten_gelesen: 0, seiten_gesamt: 0, prozent: null });
+  });
+  it('Lücken: liegen zwischen den Blöcken, mindestens 20 Minuten, nicht in der Vergangenheit', () => {
+    const jetzt = 12 * 60;
+    const app = buildDay({ date: D, S: DEFAULT_SETTINGS, TT: DEFAULT_TIMETABLE, D: {}, now: jetzt, carry: [], comp: null, topic: null, book: null, homework: [] });
+    const r = L.plan({ today: D, minuten: jetzt, books: buecher });
+    const min = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+    expect(r.luecken.length).toBeGreaterThan(0);
+    for (const g of r.luecken) {
+      expect(g.dauer_min).toBeGreaterThanOrEqual(20);
+      expect(min(g.start)).toBeGreaterThanOrEqual(jetzt);
+      expect(min(g.ende)).toBeLessThanOrEqual(app.limitEnd);
+      for (const b of app.blocks.filter((x) => x.status !== 'skipped')) expect(min(g.start) >= b.end || min(g.ende) <= b.start, `Lücke ${g.start}-${g.ende} überlappt ${b.id}`).toBe(true);
+    }
+    const starts = r.luecken.map((g) => min(g.start));
+    expect([...starts].sort((a, b) => a - b)).toEqual(starts);
+    expect(kb(r)).toBeLessThan(L.MAX_BYTES);
+  });
+  it('Lücken: Vorschlag Lernen, solange das Ziel offen ist, dann Lesen, sonst frei', () => {
+    const voll = L.luecken({ blocks: [], von: 600, bis: 900, lernenOffenMin: 0, lesenOffen: false });
+    expect(voll).toEqual([{ start: '10:00', ende: '15:00', dauer_min: 300, vorschlag: 'frei' }]);
+    const zwei = L.luecken({ blocks: [{ start: 700, end: 760, status: 'pending' }], von: 600, bis: 900, lernenOffenMin: 30, lesenOffen: true });
+    expect(zwei.map((g) => g.vorschlag)).toEqual(['lernen', 'lesen']);
+    expect(L.luecken({ blocks: [{ start: 610, end: 890, status: 'pending' }], von: 600, bis: 900, lernenOffenMin: 30, lesenOffen: true })).toEqual([]);
+    expect(L.luecken({ blocks: [null, { start: 'x' }], von: 0, bis: 100, lernenOffenMin: 0, lesenOffen: false }).length).toBe(1);
+  });
+  it('Lücken: nach dem Abendlimit gibt es keine', () => {
+    expect(L.plan({ today: D, minuten: 23 * 60 }).luecken).toEqual([]);
+  });
+});
 describe('jarvis-api v1: analyse', () => {
   const days = {};
   for (let i = 0; i < 14; i++) {
@@ -143,7 +210,7 @@ describe('jarvis-api v1: Müll in den Daten', () => {
         L.training({ sessions: m }),
         L.schlaf({ today: TODAY, days, settings: m }),
         L.karten({ today: TODAY, srs: m }),
-        L.plan({ today: TODAY, minuten: 600, day: m, settings: m && typeof m === 'object' ? m : {}, meta: m, homework: Array.isArray(m) ? m : [] }),
+        L.plan({ today: TODAY, minuten: 600, day: m, settings: m && typeof m === 'object' ? m : {}, meta: m, homework: Array.isArray(m) ? m : [], learn: m, eigeneThemen: m, eigenePakete: m, books: m }),
       ];
       for (const o of out) expect(kb(o)).toBeLessThan(L.MAX_BYTES);
     }
