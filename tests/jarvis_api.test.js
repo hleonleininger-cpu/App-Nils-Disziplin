@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import * as L from '../supabase/functions/jarvis-api/lesen.js';
 import * as S from '../supabase/functions/jarvis-api/schreiben.js';
+import { buildDay } from '../src/engine/plan.js';
+import { DEFAULT_SETTINGS } from '../src/core/defaults.js';
+import { DEFAULT_TIMETABLE } from '../src/data/timetable.js';
 import { parseTrainingText, projectMilestones, projectProgress } from '../src/engine/werkstatt.js';
 
 const TODAY = '2026-12-20'; // Sonntag
@@ -8,8 +11,8 @@ const lern = (min, extra = {}) => ({ learnSec: min * 60, ...extra });
 const kb = (o) => L.groesse(L.antwort(o));
 
 describe('jarvis-api v1: Hülle', () => {
-  it('kennt genau die neun lesenden Aktionen', () => {
-    expect(L.LESEN).toEqual(['heute', 'tagesbericht', 'woche', 'ziele', 'klausuren', 'training', 'schlaf', 'karten', 'projekte']);
+  it('kennt genau die zehn lesenden Aktionen', () => {
+    expect(L.LESEN).toEqual(['heute', 'tagesbericht', 'woche', 'ziele', 'klausuren', 'training', 'schlaf', 'karten', 'projekte', 'plan']);
     expect(L.gueltigeAktion('hausaufgabe')).toBe(false);
     expect(L.gueltigeAktion('')).toBe(false);
   });
@@ -70,6 +73,31 @@ describe('jarvis-api v1: projekte', () => {
     const p = proj('p1', 'Facharbeit', '2027-01-31');
     const n = L.projekte({ today: TODAY, projects: [p] }).projekte[0];
     expect(S.plane({ aktion: 'meilenstein_erledigt', projekt: n.id, meilenstein: n.naechster.id }, { projects: [p] }).daten).toEqual({ projekt: 'p1', meilenstein: n.naechster.id });
+  });
+});
+describe('jarvis-api v1: plan', () => {
+  const ctx = { date: '2026-12-21', S: DEFAULT_SETTINGS, TT: DEFAULT_TIMETABLE, D: {}, now: 17 * 60, carry: [], comp: null, topic: null, book: null, homework: [] };
+  it('plan: gleiche Blöcke wie die App (buildDay), nur offene, zeitlich sortiert', () => {
+    const app = buildDay(ctx);
+    const r = L.plan({ today: '2026-12-21', minuten: 17 * 60 });
+    const offen = app.blocks.filter((b) => ['pending', 'running', 'missed'].includes(b.status));
+    expect(r.bloecke_gesamt).toBe(app.blocks.length);
+    expect(r.offen).toBe(offen.length);
+    expect(r.erledigt).toBe(app.blocks.filter((b) => b.status === 'done').length);
+    expect(r.naechste.map((b) => b.id)).toEqual(offen.sort((a, b) => a.start - b.start).slice(0, 8).map((b) => b.id));
+    const starts = r.naechste.map((b) => b.start);
+    expect([...starts].sort()).toEqual(starts);
+    expect(kb(r)).toBeLessThan(L.MAX_BYTES);
+  });
+  it('plan: Einstellungen werden über die Standardwerte gelegt, Müll stürzt nicht ab', () => {
+    const a = L.plan({ today: '2026-12-21', minuten: 300, settings: { wake: { wk: '06:00' } } });
+    const b = L.plan({ today: '2026-12-21', minuten: 300 });
+    expect(a.naechste[0].start === b.naechste[0].start).toBe(false);
+    expect(() => L.plan({ today: '2026-12-21', minuten: null, day: null, settings: null, meta: { carry: 'x' }, homework: [null, { title: 'x' }] })).not.toThrow();
+  });
+  it('plan: keine Freitext-Titel von Routinen, Hausaufgaben oder eigenen Blöcken', () => {
+    const r = L.plan({ today: '2026-12-21', minuten: 480, settings: { routines: [{ id: 'r1', title: 'GEHEIM-ROUTINE', start: '09:00', dur: 20, days: [0], date: '2026-12-14' }] }, homework: [{ id: 'h1', subject: 'Mathe', title: 'GEHEIM-HA', remaining: 30, due: '2026-12-22' }] });
+    expect(JSON.stringify(r)).not.toContain('GEHEIM');
   });
 });
 describe('jarvis-api v1: woche, klausuren, training, schlaf, karten', () => {

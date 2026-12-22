@@ -2,10 +2,14 @@
 // Vertrag: flache Felder mit Zahlen statt Fließtext, Listen gekappt, jede Antwort unter 2 KB.
 // Freitext des Nutzers (Abendcheck-Worte, Begründungstexte, Notizen, Kartentexte) verlässt die Datenbank nie.
 import { baueBericht, streakAt } from '../jarvis-tagesbericht/bericht.js';
+// Geteiltes Modul: derselbe Plan-Bau wie in der App (src/engine/plan.js), reine Funktion ohne Speicherzugriff.
+import { buildDay } from '../../../src/engine/plan.js';
+import { DEFAULT_SETTINGS } from '../../../src/core/defaults.js';
+import { DEFAULT_TIMETABLE } from '../../../src/data/timetable.js';
 
 export const VERSION = 1;
 export const MAX_BYTES = 2048;
-export const LESEN = ['heute', 'tagesbericht', 'woche', 'ziele', 'klausuren', 'training', 'schlaf', 'karten', 'projekte'];
+export const LESEN = ['heute', 'tagesbericht', 'woche', 'ziele', 'klausuren', 'training', 'schlaf', 'karten', 'projekte', 'plan'];
 
 const STREAK_MIN = 5;
 const day1 = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -138,6 +142,47 @@ export function projekte({ today, projects }) {
     .sort((a, b) => Number(a.naechster === null) - Number(b.naechster === null) || String(a.abgabe || '9999').localeCompare(String(b.abgabe || '9999')))
     .slice(0, 6);
   return { anzahl: liste.length, projekte: liste };
+}
+
+const tief = (basis, ueber) => {
+  if (ueber == null || typeof ueber !== 'object' || Array.isArray(ueber)) return ueber ?? basis;
+  const out = Array.isArray(basis) ? [...basis] : { ...basis };
+  for (const k of Object.keys(ueber)) out[k] = basis && typeof basis[k] === 'object' && !Array.isArray(basis[k]) && typeof ueber[k] === 'object' && ueber[k] !== null && !Array.isArray(ueber[k]) ? tief(basis[k], ueber[k]) : ueber[k];
+  return out;
+};
+const hm = (min) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+const OFFEN = ['pending', 'running', 'missed'];
+
+/**
+ * Plan des Tages wie in der App: gleicher buildDay-Aufruf wie planFor. Antwort: Zähler und die nächsten offenen Blöcke.
+ * Titel nur für feste Arten (nie Routinen-, Hausaufgaben- oder Eigen-Titel), Zeiten als HH:MM, Minuten nach Mitternacht über 24 Uhr als 00:xx.
+ * `minuten` = Uhrzeit im App-Tag (nach Mitternacht über 1440); ohne Wert gibt es nur die Zeitleiste ohne Status "läuft".
+ */
+export function plan({ today, minuten = null, day, settings, timetable, meta, homework = [] }) {
+  const S = tief(DEFAULT_SETTINGS, settings || {});
+  const m = meta || {};
+  const d = buildDay({
+    date: today,
+    S,
+    TT: timetable || DEFAULT_TIMETABLE,
+    D: day || {},
+    now: Number.isFinite(minuten) ? minuten : null,
+    carry: Array.isArray(m.carry) ? m.carry : [],
+    comp: m.comps?.[today] || null,
+    topic: null,
+    book: null,
+    homework: (homework || []).filter((h) => h && !h.done),
+  });
+  const alle = d.blocks;
+  const offen = alle.filter((b) => OFFEN.includes(b.status)).sort((a, b) => a.start - b.start);
+  const frei = (b) => !['custom', 'hw', 'comp', 'project'].includes(b.kind);
+  return {
+    datum: today,
+    bloecke_gesamt: alle.length,
+    erledigt: alle.filter((b) => b.status === 'done').length,
+    offen: offen.length,
+    naechste: offen.slice(0, 8).map((b) => ({ id: kurz(b.id, 24), art: kurz(b.kind, 12), titel: frei(b) ? kurz(b.title, 30) : null, start: hm(b.start), ende: hm(b.end), dauer_min: b.dur, status: b.status, fest: Boolean(b.fixed) })),
+  };
 }
 
 export function training({ sessions }) {

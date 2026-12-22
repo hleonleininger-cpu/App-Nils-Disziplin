@@ -235,7 +235,7 @@ Die Edge Function `jarvis-heute` liefert dem lokalen Assistenten JARVIS das Tage
 
 Eine Function für alles, mit festem Vertrag; die älteren drei bleiben unverändert. Deployen: erst Migration `0006_jarvis_audit.sql` ausführen, dann `supabase functions deploy jarvis-api --no-verify-jwt`.
 
-- **Lesen:** `GET ?aktion=heute|tagesbericht|woche|ziele|klausuren|training|schlaf|karten|projekte` (`tagesbericht` optional mit `&tag=JJJJ-MM-TT`).
+- **Lesen:** `GET ?aktion=heute|tagesbericht|woche|ziele|klausuren|training|schlaf|karten|projekte|plan` (`tagesbericht` optional mit `&tag=JJJJ-MM-TT`).
 - **Schreiben:** `POST {"v":1,"aktion":...}` mit `hausaufgabe` (fach, titel, faellig, minuten), `hausaufgabe_erledigt` / `hausaufgabe_loeschen` (id), `wasser` (ml), `training_eintragen` (text, datum), `schlaf_start`, `schlaf_ende`, `meilenstein_erledigt` (projekt, meilenstein).
 - **Optionen:** `"trocken": true` zeigt nur die Wirkung. `"schluessel"` (8 bis 64 Zeichen) führt dieselbe Anfrage innerhalb von 10 Minuten nicht doppelt aus.
 - **Antwort:** `{"ok":true,"v":1,"daten":{}}` oder `{"ok":false,"v":1,"fehler":{"code","hinweis"}}`.
