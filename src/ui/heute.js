@@ -61,7 +61,7 @@ document.addEventListener('toggle', (e) => {
 }, true);
 
 // ---------- Schnellleiste: sprungfertig und mit Markierung, wo man gerade ist ----------
-const RAIL = ['a-jetzt', 'a-plan', 'a-wasser', 'a-taten', 'a-nachholen'];
+const RAIL = ['a-jetzt', 'a-wasser', 'a-plan', 'a-taten', 'a-nachholen'];
 let railWatch = null;
 /** Unterkante der oberen Leiste (inklusive Statusleiste des Geräts) plus etwas Luft: dort soll der Abschnitt beginnen. */
 function topOffset() {
@@ -242,35 +242,35 @@ export default {
     const rc = A.recoveryInfo();
     const recBanner = rc ? `<div class="card tight" style="border-color:var(--accent);margin-top:12px"><div class="row sp"><div><b>Wiedereinstieg</b><div class="muted" style="font-size:14px;margin-top:2px">Noch ${plural(rc.remaining, 'Mini-Lektion', 'Mini-Lektionen')}, dann bist du bei ${rc.target} (Hälfte von ${rc.prev}).</div></div><a class="btn sm primary" href="#/session?mini=1">Mini-Lektion</a></div></div>` : '';
     return `
-    <nav class="rail" aria-label="Schnellzugriff">${[['a-jetzt', 'bolt', 'Jetzt'], ['a-plan', 'list', 'Plan'], ['a-wasser', 'drop', 'Wasser'], ['a-taten', 'star', 'Gute Taten'], ['a-nachholen', 'repeat', 'Nachholen']].map(([t, ic, l]) => `<button data-act="h-jump" data-t="${t}" aria-label="${l}">${icon(ic, 20)}<span>${l}</span></button>`).join('')}</nav>
     <div class="hwrap">
     <div class="top"><div><div class="date">${nameOf(S) ? `<span class="nm">${esc(nameOf(S))}</span> · ` : ''}${niceDate(today)}</div><div class="motto">${esc(mottoFor(today))}</div></div>
       ${S.mechanics.points ? `<div class="pts" data-act="h-points"><b>${meta.points}</b><span class="lvl">${S.mechanics.titles ? disc.titleFor(lvl.level) + ' · ' : ''}Level ${lvl.level}</span></div>` : ''}</div>
     ${syncLine(st0)}${warn}${recBanner}
     ${briefing(today, D, streak, plan)}
-    <div id="a-jetzt">${heroHtml(plan, today, S)}</div>
     ${miss.length ? slotsHtml(today) : ''}
-    <div class="card planbox" id="a-plan"><div class="row sp"><h2>Dein Plan heute</h2><div class="row" style="gap:6px"><button class="btn sm" data-act="a-custom" data-d="${today}">+ Punkt</button><a class="btn sm" href="#/plan">Plan</a></div></div>
-      <button class="btn" data-act="h-early" style="width:100%;margin:8px 0">Schon erledigt eintragen</button>
-      ${timeline(plan)}</div>
-    <div class="stats">
-      <div class="stat flame ${S.mechanics.streak ? '' : 'off'}" data-act="h-streak">${icon('flame', 22)}<span class="big">${S.mechanics.streak ? streak : '–'}</span><span class="lab2">${plural(streak, 'Tag', 'Tage')} Streak${doneToday && S.mechanics.streak ? ' · heute gesichert' : ''}</span></div>
-      <div class="stat reactor ${plan.current?.status === 'running' ? 'run' : ''} ${!doneToday && now > 20 * 60 ? 'warn' : ''}" data-act="h-goals">${ring(frac, { size: 56, stroke: 6, color: frac >= 1 ? '#34c98b' : '#ff6b2c', label: Math.round(frac * 100) + '%' })}<span class="lab2">Tagesziele</span></div>
-      <div class="stat" data-act="h-plan">${icon('clock', 22)}<span class="big num" style="font-size:22px" data-clock>${fmt(now)}</span><span class="lab2">${nf ? `${esc(nf.title)} ${fmt(nf.start)}, in ${until(nf.start, now)}` : 'Kein fester Termin mehr'}</span></div>
-    </div>
-    <details class="more" ${moreOpen() ? 'open' : ''}><summary>Weiteres für heute <small>Wasser ${((D.water || 0) / 1000).toFixed(1).replace('.', ',')} L · Gute Taten ${(D.deeds || []).length} · Nachholen ${A.carryList().length}</small></summary>
-    ${miss.length ? '' : slotsHtml(today)}
-    ${S.mechanics.goals ? `<div class="goals">${stats.goals.map((g) => `<div class="goal ${g.frac >= 1 ? 'ok' : ''}">${icon(g.icon, 18)}${g.label}${bar(g.frac, g.frac >= 1 ? '#34c98b' : '#ff6b2c')}</div>`).join('')}</div>` : ''}
-    <div class="card" id="a-wasser"><div class="row sp"><h2>Wasser</h2><small class="num">${((D.water || 0) / 1000).toFixed(2).replace('.', ',')} / ${(S.waterGoal / 1000).toString().replace('.', ',')} L</small></div>
-      <div class="water" style="margin-top:10px"><div class="bottle"><i style="height:${Math.round(waterFrac * 100)}%"></i></div>
+    <div class="dash">
+    <div class="d-hero" id="a-jetzt">${heroHtml(plan, today, S)}</div>
+    <div class="stat tile d-ring reactor ${plan.current?.status === 'running' ? 'run' : ''} ${!doneToday && now > 20 * 60 ? 'warn' : ''}" data-act="h-goals"><span class="tl-lab">Tagesziele</span>${ring(frac, { size: 84, stroke: 8, color: frac >= 1 ? '#34c98b' : '#ff6b2c', label: Math.round(frac * 100) + '%' })}<span class="lab2">${stats.goals.filter((g) => g.frac >= 1).length} von ${stats.goals.length} erreicht</span></div>
+    <div class="stat tile d-streak flame ${S.mechanics.streak ? '' : 'off'}" data-act="h-streak"><span class="tl-lab">Streak</span>${icon('flame', 22)}<span class="big">${S.mechanics.streak ? streak : '–'}</span><span class="lab2">${plural(streak, 'Tag', 'Tage')} Streak${doneToday && S.mechanics.streak ? ' · heute gesichert' : ''}</span></div>
+    <div class="card tile d-water" id="a-wasser"><div class="row sp"><span class="tl-lab">Wasser</span><small class="num">${((D.water || 0) / 1000).toFixed(2).replace('.', ',')} / ${(S.waterGoal / 1000).toString().replace('.', ',')} L</small></div>
+      <div class="water"><div class="bottle"><i style="height:${Math.round(waterFrac * 100)}%"></i></div>
       <div class="grow"><div class="btns" style="margin:0"><button class="btn" data-act="h-water" data-ml="250">+250 ml</button><button class="btn" data-act="h-water" data-ml="500">+500 ml</button></div>
       <div class="btns" style="margin-top:8px"><button class="btn sm ghost" data-act="h-water" data-ml="-250" ${(D.water || 0) <= 0 ? 'disabled' : ''}>−250 ml korrigieren</button></div></div></div></div>
-    <div class="card" id="a-taten"><div class="row sp"><h2>${icon('star', 16)} Gute Taten</h2><small class="num">${(D.deeds || []).length} heute</small></div>
+    ${S.mechanics.goals ? `<div class="card tile d-goals"><span class="tl-lab">Ziele</span><div class="goals">${stats.goals.map((g) => `<div class="goal ${g.frac >= 1 ? 'ok' : ''}">${icon(g.icon, 18)}${g.label}${bar(g.frac, g.frac >= 1 ? '#34c98b' : '#ff6b2c')}</div>`).join('')}</div></div>` : ''}
+    <div class="card planbox d-plan" id="a-plan"><div class="row sp"><h2>Dein Plan heute</h2><div class="row" style="gap:6px"><button class="btn sm" data-act="a-custom" data-d="${today}">+ Punkt</button><a class="btn sm" href="#/plan">Plan</a></div></div>
+      <button class="btn" data-act="h-early" style="width:100%;margin:8px 0">Schon erledigt eintragen</button>
+      ${timeline(plan)}</div>
+    <div class="stat tile d-clock" data-act="h-plan"><span class="tl-lab">Uhr</span>${icon('clock', 22)}<span class="big num" data-clock>${fmt(now)}</span><span class="lab2">${nf ? `${esc(nf.title)} ${fmt(nf.start)}, in ${until(nf.start, now)}` : 'Kein fester Termin mehr'}</span></div>
+    <a class="card tile d-carry" id="a-nachholen" href="#/nachholen"><span class="tl-lab">Nachholen</span>${icon('repeat', 22)}<span class="big num">${A.carryList().length}</span><span class="lab2">Liegen geblieben oder auf später verschoben</span></a>
+    <div class="card tile d-deeds" id="a-taten"><div class="row sp"><span class="tl-lab">${icon('star', 14)} Gute Taten</span><small class="num">${(D.deeds || []).length} heute</small></div>
       <p class="muted" style="margin:6px 0 8px;font-size:13px">Etwas Gutes getan? Trag es ein. Für die ersten ${disc.POINTS.deedsPerDay} am Tag gibt es je ${disc.POINTS.deed} Punkte.</p>
       ${(D.deeds || []).length ? `<ul class="deeds">${D.deeds.map((x) => `<li><span>${esc(x.text)}</span><button class="btn sm ghost" data-act="h-deed-x" data-id="${esc(x.id)}" aria-label="Entfernen">${icon('x', 14)}</button></li>`).join('')}</ul>` : ''}
       <div class="chips-row">${['Im Haushalt geholfen', 'Zimmer aufgeräumt', 'Jemandem geholfen', 'Müll rausgebracht'].map((t) => `<button class="chip btn-chip" data-act="h-deed-q" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
       <div class="row" style="margin-top:8px"><input type="text" id="deed-t" maxlength="80" placeholder="Etwas anderes ..." aria-label="Gute Tat"><button class="btn" data-act="h-deed-add">Eintragen</button></div></div>
-    <div class="card tight" id="a-nachholen"><div class="row sp"><div><b>Nachholen${A.carryList().length ? ` (${A.carryList().length})` : ''}</b><div class="muted" style="font-size:13px">Liegen geblieben oder auf später verschoben. Du bestimmst, wann.</div></div><a class="btn sm" href="#/nachholen">Öffnen</a></div></div>
+    <div class="card tile d-teaser" data-act="h-teaser"><div class="row sp"><span class="tl-lab">${icon('bulb', 14)} Denkaufgabe des Tages</span><small>Tippen für Lösung</small></div><p style="margin-top:8px">${esc(teaser.q)}</p><p class="ok teaser-a" hidden>${esc(teaser.a)}</p></div>
+    </div>
+    <details class="more" ${moreOpen() ? 'open' : ''}><summary>Weiteres für heute <small>Aufgehalten, Freizeit, Gestern</small></summary>
+    ${miss.length ? '' : slotsHtml(today)}
     <div class="card tight"><div class="row sp"><div><b>Aufgehalten?</b><div class="muted" style="font-size:13px">Du isst noch oder bist später dran? Sag, wie lange. Der Rest des Tages rückt nach hinten.</div></div><button class="btn sm" data-act="h-delay">Eintragen</button></div></div>
     <div class="cap rare">Selten gebraucht</div>
     <div class="card"><div class="row sp"><h2>Freizeit</h2><small>${free.takenMin ? `${free.takenMin} Min genommen` : 'noch nichts genommen'}${free.pending ? ` · ${free.pending} geplant` : ''}</small></div>
@@ -278,7 +278,6 @@ export default {
       <div class="btns"><button class="btn" data-act="h-free">15 Minuten Freizeit</button><button class="btn" data-act="h-early">Schon erledigt</button></div></div>
     <div class="card"><div class="row sp"><h2>Gestern nachtragen</h2><a class="btn sm" href="#/gestern">Öffnen</a></div>
       <p class="muted" style="margin:6px 0 0;font-size:13px">Lernzeit, Wasser, Aufgaben und den Abendcheck für gestern eintragen, zum Beispiel wenn du nach Mitternacht weitergemacht hast.</p></div>
-    <div class="card tight" data-act="h-teaser"><div class="row sp"><h2>${icon('bulb', 16)} Denkaufgabe des Tages</h2><small>Tippen für Lösung</small></div><p style="margin-top:6px">${esc(teaser.q)}</p><p class="ok teaser-a" hidden>${esc(teaser.a)}</p></div>
     <div class="btns"><a class="btn" href="#/hausaufgaben">${icon('pencil', 16)} Hausaufgabe eintragen</a></div>
     <div class="btns"><button class="btn" data-act="h-oversleep">Verschlafen</button><button class="btn" data-act="h-evening">Abendcheck</button></div></details></div>`;
   },
