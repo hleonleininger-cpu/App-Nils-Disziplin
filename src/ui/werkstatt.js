@@ -12,7 +12,7 @@ import { errorLog } from '../lib/errlog.js';
 import { todayStr } from '../lib/clock.js';
 import { addDays, niceDate, shortDate, diffDays, fmt, fmtDur } from '../lib/dates.js';
 import { esc } from '../lib/util.js';
-import { pageHead, bar } from './components.js';
+import { pageHead, bar, kpis } from './components.js';
 import { icon } from './icons.js';
 import { ACT, refresh } from './nav.js';
 import { toast } from './fx.js';
@@ -30,6 +30,12 @@ const hub = {
     const ne = W.nextExam(WS.getExams(), today);
     const debt = W.sleepDebt(store.allDays(), today, WS.sleepGoal());
     return `${pageHead('Werkstatt', 'Werkzeuge rund um Lernen, Training und Schlaf.', '#/settings')}
+    ${kpis([
+      { label: 'Karten', value: cards.due + cards.fresh, sub: 'bereit' },
+      { label: 'Klausur', value: ne ? diffDays(today, ne.date) : '–', sub: ne ? 'Tage bis zum Termin' : 'keine eingetragen' },
+      { label: 'Schlaf', value: debt.nights.length ? fmtDur(debt.avg) : '–', sub: 'Schnitt' },
+      { label: 'Projekte', value: WS.getProjects().length, sub: 'laufend' },
+    ])}
     ${tile('#/karten', 'brain', 'Karteikarten', cards.total ? `${cards.due + cards.fresh} bereit (${cards.due} fällig, ${cards.fresh} neu)` : 'Noch keine Karten in den Paketen')}
     ${tile('#/klausuren', 'school', 'Klausuren', ne ? `${esc(ne.title)} ${inDays(diffDays(today, ne.date))}` : 'Termine eintragen, Lernplan bekommen')}
     ${tile('#/projekte', 'flag', 'Projekte', `${WS.getProjects().length ? WS.getProjects().length + ' laufend' : 'Facharbeit und Co. in Meilensteine zerlegen'}`)}
@@ -115,6 +121,7 @@ const klausuren = {
     const today = todayStr();
     const list = WS.getExams();
     return `${pageHead('Klausuren', 'Termin eintragen, die App rechnet den Lernplan zurück.', '#/werkstatt')}
+    ${kpis([{ label: 'Klausuren', value: list.length, sub: 'eingetragen' }])}
     <div class="card"><h2>Neue Klausur</h2>
       <label class="f" for="ex-t">Fach oder Titel</label><input type="text" id="ex-t" maxlength="60" placeholder="z. B. Mathe Klausur 2">
       <label class="f" for="ex-d">Datum</label><input type="date" id="ex-d" min="${today}">
@@ -150,6 +157,7 @@ const projekte = {
     const today = todayStr();
     const list = WS.getProjects();
     return `${pageHead('Projekte', 'Große Aufgaben in Meilensteine zerlegt, zum Beispiel die Facharbeit.', '#/werkstatt')}
+    ${kpis([{ label: 'Projekte', value: list.length, sub: 'laufend' }])}
     <div class="card"><h2>Neues Projekt</h2>
       <label class="f" for="pr-t">Titel</label><input type="text" id="pr-t" maxlength="80" placeholder="z. B. Facharbeit Geschichte">
       <label class="f" for="pr-d">Abgabe</label><input type="date" id="pr-d" min="${today}">
@@ -191,6 +199,7 @@ const training = {
     const sug = names.map((n) => ({ n, s: W.trainingSuggest(hist, n) })).filter((x) => x.s);
     const recent = [...hist].reverse().slice(0, 8);
     return `${pageHead('Trainingslog', 'Eine Zeile pro Übung, Sätze als Gewicht mal Wiederholungen.', '#/werkstatt')}
+    ${kpis([{ label: 'Einheiten', value: hist.length, sub: 'eingetragen' }, { label: 'Übungen', value: names.length, sub: 'verschiedene' }])}
     <div class="card"><h2>Einheit eintragen</h2>
       <label class="f" for="tr-text">Übungen</label><textarea id="tr-text" rows="5" placeholder="Bankdrücken 60x8 60x8 50x10&#10;Kniebeuge 80x5 80x5 80x5"></textarea>
       <div class="btns"><button class="btn primary" data-act="tr-add">Speichern</button></div>
@@ -224,6 +233,7 @@ const schlaf = {
     const d = W.sleepDebt(days, today, goal, 7);
     const bed = days[today]?.sleep?.bed;
     return `${pageHead('Schlaf', 'Drück abends, wenn du ins Bett gehst. Morgens zählt „Ich bin wach".', '#/werkstatt')}
+    ${kpis([{ label: 'Schnitt', value: d.nights.length ? fmtDur(d.avg) : '–', sub: 'letzte 7 Nächte' }, { label: 'Schlafschuld', value: d.debt ? fmtDur(d.debt) : 'keine', sub: `Ziel ${fmtDur(goal)}` }])}
     <div class="card"><div class="btns" style="margin:0"><button class="btn primary big" data-act="sl-bed">${icon('moon', 18)} Ich gehe jetzt schlafen</button></div>
       <small class="muted">${bed != null ? `Heute eingetragen: ${fmt(bed)} Uhr.` : 'Heute noch nichts eingetragen.'} Die Dauer rechnet die App aus Einschlafzeit und der Aufstehzeit am nächsten Morgen.</small></div>
     <div class="card"><div class="row sp"><b>Letzte 7 Nächte</b><small class="muted">Ziel ${fmtDur(goal)}</small></div>

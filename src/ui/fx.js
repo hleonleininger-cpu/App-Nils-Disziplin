@@ -1,3 +1,4 @@
+import { FOKUSBAR, istBedienbar, tabZiel } from '../lib/fokus.js';
 import { play } from '../lib/sound.js';
 import { esc } from '../lib/util.js';
 import { icon } from './icons.js';
@@ -43,7 +44,7 @@ export function celebrate({ points = 0, title = 'Erledigt', surprise = null, bon
   celebrateOpen = true;
   const el = document.createElement('div');
   el.className = 'celebrate';
-  el.innerHTML = `<div class="cbox"><div class="tick">${icon('check', 30)}</div>
+  el.innerHTML = `<div class="splitter" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="--a:${(i * 137.5) % 360}deg;--w:${130 + ((i * 53) % 190)}px;--d:${(i % 5) * 0.03}s"></i>`).join('')}</div><div class="cbox"><div class="tick">${icon('check', 30)}</div>
     <div class="ctitle">Erledigt.</div><div class="muted" style="margin-top:2px">${esc(title)}</div>
     ${S.mechanics.points && points ? `<div class="cpoints">+${points} <small>Punkte${bonus ? ` (davon ${bonus} Tagesziel-Bonus)` : ''}</small></div>` : ''}
     ${surprise ? `<div class="csurprise">${esc(surprise.text)}</div>` : ''}
@@ -69,14 +70,39 @@ export function initFx() {
 export function modal(html, { onMount, dismissable = true, cls = '' } = {}) {
   const el = document.createElement('div');
   el.className = 'modal-bg';
-  el.innerHTML = `<div class="modal ${cls}" role="dialog">${html}</div>`;
+  el.innerHTML = `<div class="modal ${cls}" role="dialog" aria-modal="true">${html}</div>`;
+  const before = document.activeElement;
+  const oberster = () => el === [...document.querySelectorAll('.modal-bg:not(.out)')].pop(); // nur der oberste Dialog reagiert
+  const onKey = (e) => {
+    if (!oberster()) return;
+    if (e.key === 'Escape' && dismissable) close();
+    else if (e.key === 'Tab') {
+      const box = el.querySelector('.modal');
+      const liste = [...box.querySelectorAll(FOKUSBAR)].filter((n) => istBedienbar(n, n.getClientRects().length > 0));
+      const ziel = tabZiel(liste, document.activeElement, e.shiftKey, box);
+      if (ziel) {
+        e.preventDefault();
+        ziel.focus({ preventScroll: true });
+      }
+    }
+  };
+  let closed = false;
   const close = () => {
+    if (closed) return;
+    closed = true;
+    document.removeEventListener('keydown', onKey);
     el.classList.add('out');
     setTimeout(() => el.remove(), 160);
+    if (before && before.isConnected && typeof before.focus === 'function') before.focus({ preventScroll: true });
   };
+  document.addEventListener('keydown', onKey);
   if (dismissable) el.addEventListener('click', (e) => e.target === el && close());
   el.addEventListener('click', (e) => e.target.closest('[data-close]') && close());
   document.body.appendChild(el);
-  onMount?.(el.querySelector('.modal'), close);
+  const box = el.querySelector('.modal');
+  box.setAttribute('tabindex', '-1');
+  onMount?.(box, close);
+  // Fokus in den Dialog (auf den Rahmen, damit auf dem Handy keine Tastatur aufgeht), falls onMount ihn nicht selbst gesetzt hat
+  if (!box.contains(document.activeElement)) box.focus({ preventScroll: true });
   return { el, close };
 }

@@ -4,7 +4,7 @@ import { routinesOn } from '../engine/plan.js';
 import { todayStr } from '../lib/clock.js';
 import { WD_SHORT, niceDate } from '../lib/dates.js';
 import { esc } from '../lib/util.js';
-import { pageHead } from './components.js';
+import { pageHead, kpis } from './components.js';
 import { icon } from './icons.js';
 import { ACT, refresh } from './nav.js';
 import { toast } from './fx.js';
@@ -24,6 +24,10 @@ export default {
     const f = cur || { title: '', start: '', dur: 30, days: [], date: todayStr(), until: '' };
     const todays = new Set(routinesOn(list, todayStr()).map((r) => r.id));
     return `${pageHead('Routinen', 'Eigene Punkte, die sich wiederholen. Sie stehen dann im Plan.', '#/settings')}
+    ${kpis([
+      { label: 'Routinen', value: list.length, sub: 'angelegt' },
+      { label: 'Heute', value: todays.size, sub: 'stehen im Plan' },
+    ])}
     <div class="card"><h2>${cur ? 'Routine ändern' : 'Neue Routine'}</h2>
       <label for="ro-t">Was?</label><input type="text" id="ro-t" maxlength="60" placeholder="Zum Beispiel Dehnen, Zimmer aufräumen" value="${esc(f.title)}">
       <label for="ro-s">Uhrzeit</label><input type="time" id="ro-s" value="${esc(f.start)}">

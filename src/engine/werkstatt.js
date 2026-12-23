@@ -1,6 +1,6 @@
 // Werkstatt: reine Rechenlogik für die zusätzlichen Funktionen (Karteikarten-Wiederholung, Klausuren, Projekte,
 // Schlaf, Auswertungen, Zinseszins, Sprachbefehle). Kein Speicherzugriff, alles testbar.
-import { addDays, diffDays, mondayOf, weekdayIdx } from '../lib/dates.js';
+import { addDays, diffDays, mondayOf, weekdayIdx, dstShiftMin } from '../lib/dates.js';
 import { learnMinutes, dayStatus } from './discipline.js';
 
 // ---------- Karteikarten-Wiederholung (Leitner) ----------
@@ -107,7 +107,8 @@ export function sleepNight(days, date) {
   const bed = days[addDays(date, -1)]?.sleep?.bed;
   const wake = days[date]?.wake;
   if (typeof bed !== 'number' || typeof wake !== 'number') return null;
-  const dur = wake + 1440 - bed;
+  // Nacht über die Zeitumstellung (02:00 bis 03:00 im Datum `date`): die Uhr zeigt eine Stunde mehr bzw. weniger, als geschlafen wurde
+  const dur = wake + 1440 - bed + (bed < 1560 && wake >= 180 ? dstShiftMin(date) : 0);
   return dur >= 120 && dur <= 960 ? dur : null;
 }
 export function sleepDebt(days, today, goal = 480, n = 7) {
@@ -149,11 +150,19 @@ export function moodInsights(days, today, { sleepGoal = 480, learnTarget = 45, w
 }
 
 // ---------- Wochenreview ----------
+/** "Schon erledigt"-Einträge eines Tages: Anzahl, Minuten und Güte (1 schwach bis 3 gut). */
+export function earlyStats(D) {
+  const e = Object.values(D?.done || {}).filter((x) => x && x.early);
+  const q = e.map((x) => x.quality).filter((x) => [1, 2, 3].includes(x));
+  return { n: e.length, min: e.reduce((a, x) => a + (Number(x.min) || 0), 0), q };
+}
 export function weekSummary(days, meta, mon, today) {
   const dates = Array.from({ length: 7 }, (_, i) => addDays(mon, i)).filter((d) => d <= today && d >= (meta?.startDate || '0000'));
   const learn = dates.map((d) => learnMinutes(days[d] || {}));
   const status = dates.map((d) => dayStatus(days[d], d, today, meta));
   const sum = (f) => dates.reduce((a, d) => a + f(days[d] || {}), 0);
+  const early = dates.map((d) => earlyStats(days[d]));
+  const qs = early.flatMap((e) => e.q);
   const best = dates.length ? dates[learn.indexOf(Math.max(...learn))] : null;
   return {
     days: dates.length,
@@ -166,6 +175,7 @@ export function weekSummary(days, meta, mon, today) {
     deeds: sum((D) => (D.deeds || []).length),
     points: sum((D) => D.points || 0),
     evenings: dates.filter((d) => days[d]?.evening?.done).length,
+    early: { n: early.reduce((a, e) => a + e.n, 0), min: Math.round(early.reduce((a, e) => a + e.min, 0)), good: qs.filter((x) => x === 3).length, weak: qs.filter((x) => x === 1).length, avg: avg(qs) },
     best: best && Math.max(...learn) > 0 ? { date: best, min: Math.round(Math.max(...learn)) } : null,
   };
 }
@@ -179,6 +189,7 @@ export function weekReview(days, meta, today) {
     lines.push(`Lernen: ${cur.learnDays} von ${cur.days} Tagen, ${cur.learnMin} Minuten${delta(cur.learnMin, prev.learnMin, 'Min')}.`);
     lines.push(`Sport an ${cur.sport} Tagen, Wasserziel an ${cur.waterDays}${delta(cur.sport, prev.sport, 'Tage')}.`);
     lines.push(`Gelesen: ${cur.pages} Seiten. Gute Taten: ${cur.deeds}. Abendcheck: ${cur.evenings} von ${cur.days} Tagen.`);
+    if (cur.early.n) lines.push(`Schon erledigt: ${cur.early.n} Mal, ${cur.early.min} Minuten${cur.early.avg != null ? `, Güte im Schnitt ${String(cur.early.avg).replace('.', ',')} von 3 (${cur.early.good} gut, ${cur.early.weak} schwach)` : ''}.`);
     if (cur.missed) lines.push(`${cur.missed} Tag${cur.missed > 1 ? 'e' : ''} komplett ausgefallen.`);
   }
   return { cur, prev, lines };

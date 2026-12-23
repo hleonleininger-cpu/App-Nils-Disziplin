@@ -1,4 +1,4 @@
-// jarvis-api v1, für JARVIS (lokaler Assistent). GET ?aktion=heute|tagesbericht|woche|ziele|klausuren|training|schlaf|karten.
+// jarvis-api v1, für JARVIS (lokaler Assistent). GET ?aktion=heute|tagesbericht|woche|ziele|klausuren|training|schlaf|karten|projekte|plan|analyse.
 // POST {"v":1,"aktion":...} schreibt (siehe schreiben.js), optional "trocken": true (nur die Wirkung) und "schluessel" (gleicher
 // Schlüssel innerhalb von 10 Minuten wird nicht doppelt ausgeführt). Protokoll ohne Inhalte: Tabelle jarvis_audit (Migration 0006).
 // Header x-jarvis-secret: Wert aus public.push_config, Schlüssel 'jarvis_secret' (oder 'jarvis_secret_next' für die Umstellung).
@@ -133,7 +133,7 @@ Deno.serve(async (req) => {
   if (!owner) return fail(404, 'kein_konto', 'Es gibt noch kein Konto.');
   const uid = owner.user_id;
 
-  const { data: setRows } = await db.from('settings').select('key,data').eq('user_id', uid).in('key', ['settings', 'exams', 'training', 'srs']);
+  const { data: setRows } = await db.from('settings').select('key,data').eq('user_id', uid).in('key', ['settings', 'exams', 'training', 'srs', 'projects', 'timetable']);
   const dat = (k: string) => L.wert((setRows ?? []).find((r) => r.key === k));
   const settings = dat('settings') ?? {};
   const today = appHeute(new Date(), Number(settings.dayEnd) || 0);
@@ -152,11 +152,12 @@ Deno.serve(async (req) => {
   const hausaufgaben = async () => ((await db.from('homework').select('data').eq('user_id', uid)).data ?? []).map(L.wert).filter(Boolean);
 
   let daten: unknown;
-  if (aktion === 'heute' || aktion === 'ziele' || aktion === 'woche' || aktion === 'schlaf') {
+  if (aktion === 'heute' || aktion === 'ziele' || aktion === 'woche' || aktion === 'schlaf' || aktion === 'analyse') {
     const days = await lade(today);
     if (!days) return fail(500, 'lesen_fehlgeschlagen', 'Die Daten ließen sich nicht lesen.');
     if (aktion === 'heute') daten = L.heute({ today, day: days[today], meta: await meta(), days, homework: await hausaufgaben() });
     else if (aktion === 'ziele') daten = L.ziele({ today, day: days[today], settings });
+    else if (aktion === 'analyse') daten = L.analyse({ today, days, meta: await meta(), settings });
     else if (aktion === 'woche') daten = L.woche({ today, days, meta: await meta(), settings });
     else daten = L.schlaf({ today, days, settings });
   } else if (aktion === 'tagesbericht') {
@@ -168,7 +169,24 @@ Deno.serve(async (req) => {
     if (!b) return fail(404, 'noch_nicht_verfuegbar', 'Den Bericht gibt es erst nach dem Abendcheck dieses Tages.');
     daten = b;
   } else if (aktion === 'klausuren') daten = L.klausuren({ today, exams: dat('exams') ?? [] });
-  else if (aktion === 'training') daten = L.training({ sessions: dat('training') ?? [] });
+  else if (aktion === 'projekte') daten = L.projekte({ today, projects: dat('projects') ?? [] });
+  else if (aktion === 'plan') {
+    const days = await lade(today);
+    if (!days) return fail(500, 'lesen_fehlgeschlagen', 'Die Daten ließen sich nicht lesen.');
+    const jetzt = new Date();
+    const tz = { timeZone: 'Europe/Berlin' };
+    const real = (Number(new Intl.DateTimeFormat('en-GB', { ...tz, hour: '2-digit', hour12: false }).format(jetzt)) % 24) * 60
+      + Number(new Intl.DateTimeFormat('en-GB', { ...tz, minute: '2-digit' }).format(jetzt));
+    const minuten = real + (today !== new Intl.DateTimeFormat('sv-SE', tz).format(jetzt) ? 1440 : 0);
+    const { data: lernRows } = await db.from('topics').select('key,data').eq('user_id', uid).in('key', ['learn', 'topics']);
+    const lern = (k: string) => L.wert((lernRows ?? []).find((r) => r.key === k));
+    const { data: paketRows } = await db.from('packs').select('data').eq('user_id', uid);
+    const { data: buchRow } = await db.from('books').select('data').eq('user_id', uid).maybeSingle();
+    daten = L.plan({
+      today, minuten, day: days[today], settings, timetable: dat('timetable'), meta: await meta(), homework: await hausaufgaben(),
+      learn: lern('learn'), eigeneThemen: lern('topics'), eigenePakete: (paketRows ?? []).map(L.wert).filter(Boolean), books: L.wert(buchRow),
+    });
+  } else if (aktion === 'training') daten = L.training({ sessions: dat('training') ?? [] });
   else daten = L.karten({ today, srs: dat('srs') ?? {} });
 
   const out = L.antwort(daten);

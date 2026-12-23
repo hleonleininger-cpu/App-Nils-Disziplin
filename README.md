@@ -235,7 +235,10 @@ Die Edge Function `jarvis-heute` liefert dem lokalen Assistenten JARVIS das Tage
 
 Eine Function für alles, mit festem Vertrag; die älteren drei bleiben unverändert. Deployen: erst Migration `0006_jarvis_audit.sql` ausführen, dann `supabase functions deploy jarvis-api --no-verify-jwt`.
 
-- **Lesen:** `GET ?aktion=heute|tagesbericht|woche|ziele|klausuren|training|schlaf|karten` (`tagesbericht` optional mit `&tag=JJJJ-MM-TT`).
+**Geteilter Code:** `plan.js`, `werkstatt.js` und was sie brauchen liegen als byte-gleiche Kopien in `supabase/functions/_shared/src/` (die CLI nimmt nur Dateien unterhalb von `supabase/functions` mit). Nach Änderungen an diesen Modulen in `src/`: `npm run sync-shared`. `tests/shared_abgleich.test.js` schlägt an, wenn eine Kopie abweicht oder die Function etwas von außerhalb importiert.
+
+- **Lesen:** `GET ?aktion=heute|tagesbericht|woche|ziele|klausuren|training|schlaf|karten|projekte|plan|analyse` (`tagesbericht` optional mit `&tag=JJJJ-MM-TT`).
+- **`plan`** liefert die nächsten offenen Blöcke, das heutige Lernthema (gleiche Wahl wie die App, eigene Themen nur mit Kennung), das Buch von heute (nur Seitenzahlen, kein Titel) und bis zu vier freie Lücken (ab 20 Minuten, bis fünf Minuten vor dem Abendcheck) mit Vorschlag `lernen`, `lesen` oder `frei`. Nur Zahlen, Zeiten und feste Namen.
 - **Schreiben:** `POST {"v":1,"aktion":...}` mit `hausaufgabe` (fach, titel, faellig, minuten), `hausaufgabe_erledigt` / `hausaufgabe_loeschen` (id), `wasser` (ml), `training_eintragen` (text, datum), `schlaf_start`, `schlaf_ende`, `meilenstein_erledigt` (projekt, meilenstein).
 - **Optionen:** `"trocken": true` zeigt nur die Wirkung. `"schluessel"` (8 bis 64 Zeichen) führt dieselbe Anfrage innerhalb von 10 Minuten nicht doppelt aus.
 - **Antwort:** `{"ok":true,"v":1,"daten":{}}` oder `{"ok":false,"v":1,"fehler":{"code","hinweis"}}`.

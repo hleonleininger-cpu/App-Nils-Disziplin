@@ -1,8 +1,9 @@
 // Service Worker: App-Hülle offline, Push-Anzeige. Cloud-Anfragen (Supabase) gehen immer direkt ans Netz.
 const CACHE = 'disziplin-v1';
+const PRECACHE = []; // beim Build mit allen Dateien der App gefüllt (vite.config.js), damit der erste Besuch reicht, um offline zu starten
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './manifest.webmanifest', './favicon.svg'])).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE.length ? PRECACHE : ['./', './manifest.webmanifest', './favicon.svg'])).catch(() => {}));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -17,7 +18,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   e.respondWith(
-    caches.match(req).then((hit) => {
+    caches.match(req, { ignoreVary: true }).then((hit) => {
       const net = fetch(req).then((r) => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return r; }).catch(() => hit);
       return hit || net;
     }),

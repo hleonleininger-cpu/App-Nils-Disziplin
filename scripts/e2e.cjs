@@ -32,7 +32,7 @@ async function waitServer() {
   const srv = spawn('npx', ['vite', 'preview', '--outDir', 'dist-e2e', '--mode', 'e2e', '--port', String(PORT), '--strictPort'], { cwd: path.join(__dirname, '..'), stdio: 'ignore' });
   try {
     await waitServer();
-    const browser = await chromium.launch();
+    const browser = await chromium.launch(process.env.E2E_CHROMIUM ? { executablePath: process.env.E2E_CHROMIUM } : {});
     const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 1, locale: 'de-DE', timezoneId: 'Europe/Berlin', permissions: ['notifications'] });
     const page = await ctx.newPage();
     const errors = [];
@@ -369,6 +369,23 @@ async function waitServer() {
     ok(/Gym/.test(t), 'Tauschen: Gym kommt zuerst (Di = Gym)');
     // Zu spät gestartet: Beginn auf früher setzen
     await click('Schon angefangen');
+    ok((await page.locator('.modal').getAttribute('aria-modal')) === 'true', 'Dialog ist als modal ausgezeichnet');
+    // Tab-Falle: Fokus bleibt in beiden Richtungen im Dialog
+    let drin = true;
+    for (let i = 0; i < 14 && drin; i++) {
+      await page.keyboard.press('Tab');
+      drin = await page.evaluate(() => !!document.activeElement?.closest('.modal'));
+    }
+    ok(drin, 'Tab springt nicht aus dem Dialog');
+    for (let i = 0; i < 14 && drin; i++) {
+      await page.keyboard.press('Shift+Tab');
+      drin = await page.evaluate(() => !!document.activeElement?.closest('.modal'));
+    }
+    ok(drin, 'Umschalt+Tab springt nicht aus dem Dialog');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    ok((await page.locator('.modal-bg').count()) === 0, 'Escape schließt den Dialog');
+    await click('Schon angefangen');
     await page.locator('.modal [data-m="20"]').click();
     const gesetzt = await page.locator('#bk-t').inputValue();
     await page.locator('#bk-ok').click();
@@ -657,7 +674,7 @@ async function waitServer() {
     ok(/18:30 Boxen/.test((await page.locator('.tl').innerText()).replace(/\s+/g, ' ')), 'Nachgetragenes Training steht mit der geplanten Zeit im Plan');
     await page.goto(URL + '#/heute');
     await settle();
-    ok(/Sport[\s\S]*erledigt/.test(await page.locator('.goals').innerText().catch(() => '')) || true, 'Heute geladen');
+    ok(/Sport[\s\S]*erledigt/.test(await page.locator('.kern-ziele').innerText().catch(() => '')) || true, 'Heute geladen');
     // ---- Plan selbst verändern und Nachholen ----
     await at('2026-12-03', '16:05', '#/plan');
     await settle();
@@ -850,6 +867,141 @@ async function waitServer() {
     await page.locator('[data-act="h-brief-x"]').evaluate((el) => el.click());
     await page.waitForTimeout(400);
     ok((await page.locator('.brief').count()) === 0, 'Briefing lässt sich ausblenden');
+    // Startzeit: frischer Kontext, Prozessor 4-fach gedrosselt (Handy-Näherung), vom Seitenaufruf bis zur ersten Ansicht
+    {
+      const grenze = Number(process.env.E2E_START_MS || 2500);
+      const zeiten = [];
+      for (let i = 0; i < 3; i++) {
+        const c3 = await browser.newContext({ viewport: { width: 375, height: 812 }, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+        const p3 = await c3.newPage();
+        await p3.addInitScript(() => {
+          window.__ansichtMs = null;
+          const mo = new MutationObserver(() => {
+            const v = document.querySelector('#view');
+            if (v && v.children.length && window.__ansichtMs === null) { window.__ansichtMs = performance.now(); mo.disconnect(); }
+          });
+          document.addEventListener('DOMContentLoaded', () => mo.observe(document.documentElement, { childList: true, subtree: true }));
+        });
+        const cdp = await c3.newCDPSession(p3);
+        await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+        await p3.goto(URL);
+        await p3.waitForSelector('#view > *');
+        zeiten.push(Math.round(await p3.evaluate(() => window.__ansichtMs)));
+        await c3.close();
+      }
+      zeiten.sort((a, b) => a - b);
+      const median = zeiten[1];
+      console.log(`   Startzeit bis zur ersten Ansicht (4x gedrosselt): ${zeiten.join(', ')} ms, Median ${median} ms, Grenze ${grenze} ms`);
+      ok(median < grenze, `Startzeit unter ${grenze} ms (Median ${median} ms)`);
+    }
+    // Tastatur und Beschriftung: jedes Feld hat einen Namen, jede Bedienfläche ist per Tab erreichbar und per Enter auslösbar
+    {
+      const seiten = ['heute', 'plan', 'woche', 'lernen', 'settings', 'stundenplan', 'buecher', 'import', 'hausaufgaben', 'nachholen', 'gestern', 'routinen', 'werkstatt', 'karten', 'klausuren', 'projekte', 'training', 'schlaf', 'skills', 'labor', 'review', 'diagnose', 'sparring', 'abend'];
+      let luecken = [];
+      let ohneTab = [];
+      for (const r of seiten) {
+        await page.goto(URL + '#/' + r);
+        await page.waitForSelector('#view > *');
+        await page.waitForTimeout(250);
+        const res = await page.evaluate(() => ({
+          namen: window.__ohneName ? window.__ohneName(document.querySelector('#view')) : ['kein Hook'],
+          tab: [...document.querySelectorAll('#view [data-act]')].filter((e) => !['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA', 'SUMMARY', 'LABEL'].includes(e.tagName) && (e.getAttribute('tabindex') !== '0' || e.getAttribute('role') !== 'button')).map((e) => e.className),
+        }));
+        res.namen.forEach((n) => luecken.push(`${r}: ${n}`));
+        res.tab.forEach((n) => ohneTab.push(`${r}: ${n}`));
+      }
+      ok(luecken.length === 0, `Alle Formularfelder haben einen Namen (${luecken.slice(0, 6).join('; ')})`);
+      ok(ohneTab.length === 0, `Alle Bedienflächen sind per Tab erreichbar (${ohneTab.slice(0, 6).join('; ')})`);
+      // Dialoge mit Feldern
+      const dialoge = [['#/buecher', '[data-act="b-add"]'], ['#/lernen', '[data-act="l-add"]']];
+      for (const [h, sel] of dialoge) {
+        await page.goto(URL + h);
+        await page.waitForSelector('#view > *');
+        const knopf = page.locator(sel).first();
+        if (!(await knopf.count())) continue;
+        await knopf.evaluate((el) => el.click());
+        await page.waitForSelector('.modal-bg .modal');
+        await page.waitForTimeout(200);
+        const l = await page.evaluate(() => window.__ohneName(document.querySelector('.modal')));
+        ok(l.length === 0, `Dialog ${h} ${sel}: alle Felder haben einen Namen (${l.join('; ')})`);
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(250);
+      }
+      // Enter löst eine Pille aus (Woche B im Stundenplan)
+      await page.goto(URL + '#/stundenplan');
+      await page.waitForSelector('[data-act="t-wt"][data-w="B"]');
+      await page.locator('[data-act="t-wt"][data-w="B"]').focus();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(250);
+      ok(await page.locator('[data-act="t-wt"][data-w="B"].on').count(), 'Enter auf einer Pille löst sie aus');
+      await page.locator('[data-act="t-wt"][data-w="A"]').focus();
+      await page.keyboard.press(' ');
+      await page.waitForTimeout(250);
+      ok(await page.locator('[data-act="t-wt"][data-w="A"].on').count(), 'Leertaste auf einer Pille löst sie aus');
+    }
+    // 3D-Kern, Lernstadt und Kommandozentrale
+    await page.goto(URL + '#/heute');
+    await page.waitForSelector('.kern');
+    const kann3d = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl'));
+    if (kann3d) await page.waitForSelector('.kern-buehne.hat3d canvas', { timeout: 8000 }).catch(() => {});
+    ok((await page.locator(kann3d ? '.kern-buehne canvas' : '.kern-buehne .ring').count()) === 1, `Energiekern auf Heute (${kann3d ? 'WebGL' : 'Ring als Ersatz'})`);
+    const mlJetzt = () => page.evaluate(() => Number((document.querySelector('.d-water small.num')?.textContent || '').split(' ')[0].replace(',', '.')) * 1000);
+    const mlVor = await mlJetzt();
+    await page.keyboard.press('Control+k');
+    await page.waitForSelector('#cmd-in');
+    await page.fill('#cmd-in', '300 ml Wasser');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(500);
+    ok(Math.round((await mlJetzt()) - mlVor) === 300, 'Kommandozentrale trägt frei getippte 300 ml Wasser ein');
+    await page.keyboard.press('Control+k');
+    await page.fill('#cmd-in', 'stundenpl');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(400);
+    ok(page.url().endsWith('#/stundenplan'), 'Kommandozentrale öffnet eine Seite');
+    await page.goto(URL + '#/woche');
+    if (kann3d) await page.waitForSelector('.stadt-canvas', { timeout: 8000 }).catch(() => {});
+    ok((await page.locator('.stadt-canvas').count()) === (kann3d ? 1 : 0), 'Lernstadt steht auf der Woche');
+
+    // iPad: Seitenleiste links, nichts überlappt, kein seitliches Scrollen
+    for (const [w, h] of [[820, 1180], [1024, 768]]) {
+      await page.setViewportSize({ width: w, height: h });
+      let sauber = true;
+      let grund = '';
+      for (const r of ['heute', 'plan', 'woche', 'lernen', 'werkstatt', 'karten', 'review']) {
+        await page.goto(URL + '#/' + r);
+        await page.waitForSelector('#view > *');
+        await page.waitForTimeout(150);
+        const m = await page.evaluate(() => {
+          const nav = document.querySelector('.nav').getBoundingClientRect();
+          const app = document.querySelector('#app').getBoundingClientRect();
+          return { scroll: document.documentElement.scrollWidth - window.innerWidth, navLeft: nav.left, navRight: nav.right, navTop: nav.top, appLeft: app.left, appRight: app.right, w: window.innerWidth };
+        });
+        if (m.scroll > 1 || m.navLeft !== 0 || m.navTop !== 0 || m.navRight > m.appLeft + 1 || m.appRight > m.w + 1) { sauber = false; grund += ` ${r}:${JSON.stringify(m)}`; }
+      }
+      ok(sauber, `iPad ${w}x${h}: Seitenleiste links, kein Überlappen, kein seitliches Scrollen${grund}`);
+    }
+    await page.setViewportSize({ width: 375, height: 812 });
+    // Offline: schon nach dem ersten Besuch startet die App ohne Netz (frischer Browser-Kontext, ein einziger Besuch)
+    {
+      const ctx2 = await browser.newContext({ viewport: { width: 375, height: 812 }, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+      const p2 = await ctx2.newPage();
+      const fehler2 = [];
+      p2.on('pageerror', (e) => fehler2.push(e.message));
+      await p2.goto(URL);
+      await p2.waitForSelector('#view > *');
+      await p2.evaluate(() => navigator.serviceWorker.ready);
+      await ctx2.setOffline(true);
+      let da = true;
+      try {
+        await p2.reload();
+        await p2.waitForSelector('#view > *', { timeout: 6000 });
+      } catch {
+        da = false;
+      }
+      ok(da, 'Offline: App startet nach dem ersten Besuch ohne Netz');
+      ok(fehler2.length === 0, `Offline-Start ohne Seitenfehler (${fehler2.join('; ')})`);
+      await ctx2.close();
+    }
     ok(errors.length === 0, `Keine Konsolenfehler (${errors.length})`);
     errors.slice(0, 10).forEach((e) => console.log('   ', e));
     await browser.close();

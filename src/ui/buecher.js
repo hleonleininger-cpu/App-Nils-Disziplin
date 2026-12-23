@@ -1,7 +1,7 @@
 import * as store from '../core/store.js';
 import * as A from '../core/actions.js';
 import { esc } from '../lib/util.js';
-import { bar, pageHead } from './components.js';
+import { bar, pageHead, kpis } from './components.js';
 import { ACT } from './nav.js';
 import { modal, toast } from './fx.js';
 
@@ -11,6 +11,11 @@ export default {
   render() {
     const books = store.getBooks();
     return `${pageHead('Bücher', 'Titel, Fortschritt, Notizen und Lieblingszitate.', '#/lernen')}
+    ${kpis([
+      { label: 'Bücher', value: books.length, sub: 'angelegt' },
+      { label: 'Seiten', value: books.reduce((a, b) => a + (b.page || 0), 0), sub: 'gelesen' },
+      { label: 'Fertig', value: books.filter((b) => b.finished).length, sub: 'abgeschlossen' },
+    ])}
     ${books.length ? books.map((b) => `<div class="card"><div class="row sp"><b>${esc(b.title)}</b>${b.finished ? '<span class="chip" style="--c:#19c37d">Fertig</span>' : b.reading !== false ? '<span class="chip" style="--c:#f472b6">Lese ich</span>' : ''}</div>
       <small>${esc(b.author || '')}</small><div style="margin:8px 0">${bar(b.pages ? (b.page || 0) / b.pages : 0, '#f472b6')}</div><small>Seite ${b.page || 0}${b.pages ? ' von ' + b.pages : ' (Seitenzahl unbekannt, im Buch eintragen)'} · ${b.quotes.length} Zitate · ${b.notes.length} Notizen</small>
       <div class="btns"><button class="btn sm" data-act="b-open" data-id="${b.id}">Öffnen</button><button class="btn sm" data-act="b-cur" data-id="${b.id}">${b.reading !== false && !b.finished ? 'Pausieren' : 'Jetzt lesen'}</button></div></div>`).join('') : '<div class="empty">Noch kein Buch. Leg dein erstes an.</div>'}

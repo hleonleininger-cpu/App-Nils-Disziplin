@@ -5,7 +5,7 @@ import * as disc from '../engine/discipline.js';
 import { todayStr } from '../lib/clock.js';
 import { addDays, niceDate, fmt } from '../lib/dates.js';
 import { esc } from '../lib/util.js';
-import { pageHead } from './components.js';
+import { pageHead, kpis } from './components.js';
 import { ACT } from './nav.js';
 import { modal, toast } from './fx.js';
 import { icon } from './icons.js';
@@ -31,6 +31,11 @@ export default {
     const water = D.water || 0;
     const row = (b, btn) => `<div class="list-item"><div class="grow" style="min-width:0"><b style="overflow-wrap:anywhere">${esc(b.title)}</b><small class="muted" style="display:block">${b.status === 'done' ? `${fmt(b.start)} bis ${fmt(b.end ?? b.start + b.dur)} · ${b.dur} Min` : `geplant ${fmt(b.start)} · ${b.dur} Min`}</small></div>${btn}</div>`;
     return `${pageHead('Gestern nachtragen', niceDate(y), '#/heute')}
+    ${kpis([
+      { label: 'Lernzeit', value: learnMin, sub: 'Minuten gestern' },
+      { label: 'Wasser', value: (water / 1000).toFixed(1).replace('.', ','), sub: 'Liter' },
+      { label: 'Offen', value: open.length, sub: 'Aufgaben' },
+    ])}
     <div class="card tight"><small class="muted">Hier trägst du nach, was gestern passiert ist, vor allem wenn du nach Mitternacht noch weitergemacht hast. Punkte gibt es wie sonst. ${stTxt}</small></div>
     <div class="card"><div class="row sp"><div><h2>Lernzeit</h2><small class="muted">${learnMin} Min eingetragen</small></div><button class="btn" data-act="a-learnfix" data-d="${y}">Ändern</button></div></div>
     <div class="card"><div class="row sp"><div><h2>Wasser</h2><small class="muted">${lit(water)} von ${lit(S.waterGoal)} Litern</small></div><button class="btn" data-act="g-water" data-d="${y}">Ändern</button></div></div>

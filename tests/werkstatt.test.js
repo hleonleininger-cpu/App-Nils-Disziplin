@@ -139,6 +139,23 @@ describe('Wochenreview', () => {
   });
 });
 
+describe('Wochenreview: Schon erledigt', () => {
+  it('wertet Dauer und Güte aus, ignoriert normale Einträge und Müll', () => {
+    const days = {
+      '2026-12-14': { done: { a: { early: true, quality: 3, min: 30 }, b: { min: 20 }, c: null } },
+      '2026-12-15': { done: { a: { early: true, quality: 1, min: 15 }, b: { early: true, min: 10 } } },
+    };
+    const r = W.weekReview(days, { startDate: '2026-12-01' }, '2026-12-15');
+    expect(r.cur.early).toEqual({ n: 3, min: 55, good: 1, weak: 1, avg: 2 });
+    expect(r.lines.find((l) => l.startsWith('Schon erledigt'))).toBe('Schon erledigt: 3 Mal, 55 Minuten, Güte im Schnitt 2 von 3 (1 gut, 1 schwach).');
+  });
+  it('keine Zeile ohne Einträge', () => {
+    const r = W.weekReview({ '2026-12-14': { learnSec: 600 } }, { startDate: '2026-12-01' }, '2026-12-15');
+    expect(r.cur.early.n).toBe(0);
+    expect(r.lines.some((l) => l.startsWith('Schon erledigt'))).toBe(false);
+  });
+});
+
 describe('Skills und Training', () => {
   it('Level wächst mit Sitzungen und Wissensstand, endet bei Mark X', () => {
     expect(W.skillOf({}).level).toBe(0);

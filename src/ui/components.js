@@ -18,3 +18,6 @@ export const empty = (t) => `<div class="empty">${t}</div>`;
 export function pageHead(title, sub = '', back = '') {
   return `<div class="page-head">${back ? `<a class="back" href="${back}">‹</a>` : ''}<div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div></div>`;
 }
+
+/** Kennzahl-Kacheln oben auf einer Seite. value ist schon fertiger Text, sub die Zeile darunter. */
+export const kpis = (items) => `<div class="kpis">${items.filter(Boolean).map((k) => `<div class="stat tile kpi"><span class="tl-lab">${esc(k.label)}</span><span class="big">${esc(String(k.value))}</span><span class="lab2">${esc(k.sub || '')}</span></div>`).join('')}</div>`;

@@ -2,6 +2,23 @@
 
 Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu (Datei `src/data/changelog.js`).
 
+## 1.8.1 (22.12.2026)
+
+- Neu: Im Wochenreview steht, wie oft du Aufgaben als „Schon erledigt“ eingetragen hast, mit Minuten und durchschnittlicher Güte.
+- Geändert: Dialoge lassen sich mit Escape schließen und sind für Screenreader als Dialog ausgezeichnet. Die App lädt schneller nach Updates, weil sie in mehrere Dateien aufgeteilt ist.
+- Neu: Die installierte App startet schon nach dem ersten Besuch ohne Netz. Bisher ging das erst nach dem zweiten Besuch.
+- Geändert: In Dialogen bleibt der Fokus mit Tab und Umschalt+Tab im Dialog.
+- Behoben: An den Tagen der Zeitumstellung (28.03.2027 und 31.10.2027) kam die Erinnerung vom Server eine Stunde zu spät oder zu früh, und die Schlafdauer der Nacht war eine Stunde falsch.
+- Neu: Alles ist jetzt mit der Tastatur bedienbar (Tab, Enter, Leertaste), jedes Eingabefeld hat einen Namen für Screenreader, der Fokus ist sichtbar.
+- Geändert: Heute ist jetzt ein Dashboard aus Kacheln (Tagesziele, Streak, Uhr, Wasser, Ziele, Plan, Gute Taten, Nachholen, Denkaufgabe). Am Computer und iPad liegen die Kacheln nebeneinander, die Schnellleiste an der Seite entfällt.
+- Geändert: Alle Übersichtsseiten (Woche, Lernen, Plan, Mehr, Werkstatt und weitere) laufen als Kachelraster. Auf dem Handy sind es zwei schmale Spalten mit quadratischen Kacheln, am Computer und iPad breite Flächen mit bis zu drei Spalten.
+- Neu: Energiekern auf Heute. Eine 3D-Kugel zeigt deinen Tag, jeder Ring darum ist ein Ziel und füllt sich mit. Du kannst sie drehen und antippen.
+- Neu: Disziplin-Index von 0 bis 100 aus den letzten drei Wochen mit Vergleich zur Vorwoche, dazu Prognosen bis zum nächsten Level und zum Rekord.
+- Neu: Lernstadt unter Woche. Jeder Lerntag ist ein Turm in 3D, antippen zeigt Datum und Minuten.
+- Neu: Kommandozentrale mit Strg K, ⌘K oder der Lupe. Seiten suchen, Aktionen starten oder frei schreiben, zum Beispiel 300 ml Wasser.
+- Geändert: Jede Übersichtsseite beginnt jetzt mit Kennzahl-Kacheln, zum Beispiel Lernzeit und Lerntage in der Woche oder offene Hausaufgaben und Zeitbedarf.
+- Geändert: Neues Design mit dunklen Glaskarten, orangem Leuchten und schwebender Navigation. Dunkel ist jetzt die Voreinstellung (unter Mehr > Design umstellbar). Die Schrift im hellen Design hat mehr Kontrast.
+
 ## 1.8.0 (20.12.2026)
 
 - Neu: Werkstatt unter Mehr. Sie bündelt alle neuen Werkzeuge an einer Stelle.

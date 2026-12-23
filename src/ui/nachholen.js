@@ -3,7 +3,7 @@ import * as A from '../core/actions.js';
 import { todayStr } from '../lib/clock.js';
 import { addDays, niceDate, shortDate } from '../lib/dates.js';
 import { esc } from '../lib/util.js';
-import { pageHead } from './components.js';
+import { pageHead, kpis } from './components.js';
 import { ACT } from './nav.js';
 import { modal, toast } from './fx.js';
 import { icon } from './icons.js';
@@ -19,6 +19,11 @@ export default {
     const list = A.carryList();
     const today = todayStr();
     return `${pageHead('Nachholen', 'Alles, was liegen geblieben ist. Du bestimmst, wann.', '#/plan')}
+    ${kpis([
+      { label: 'Offen', value: list.length, sub: 'Einträge' },
+      { label: 'Zeit', value: list.reduce((a, c) => a + (c.min || 0), 0), sub: 'Minuten insgesamt' },
+      { label: 'Ohne Tag', value: list.filter((c) => !c.when).length, sub: 'wann du Zeit hast' },
+    ])}
     <div class="btns"><button class="btn primary" data-act="n-new">+ Neu</button></div>
     ${list.length ? list.map((c) => {
       const when = c.when ? `${c.when === today ? 'Heute' : niceDate(c.when)}${c.whenTime ? `, ${c.whenTime} Uhr` : ''}` : '';
