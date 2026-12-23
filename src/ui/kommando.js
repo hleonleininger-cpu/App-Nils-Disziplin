@@ -24,7 +24,7 @@ const BEFEHLE = [
   seite('woche', 'Woche', 'chart', 'statistik lernstadt'), seite('settings', 'Mehr', 'gear', 'einstellungen'), seite('werkstatt', 'Werkstatt', 'wrench'),
   seite('hausaufgaben', 'Hausaufgaben', 'pencil', 'schule'), seite('klausuren', 'Klausuren', 'school', 'prüfung'), seite('karten', 'Karteikarten', 'brain'),
   seite('buecher', 'Bücher', 'book', 'lesen'), seite('nachholen', 'Nachholen', 'repeat'), seite('gestern', 'Gestern nachtragen', 'clock'),
-  seite('routinen', 'Routinen', 'repeat'), seite('stundenplan', 'Stundenplan', 'school'), seite('training', 'Trainingslog', 'dumbbell', 'sport gym'),
+  seite('routinen', 'Routinen', 'repeat'), seite('alltag', 'Listen und Tagebuch', 'check'), seite('stundenplan', 'Stundenplan', 'school'), seite('training', 'Trainingslog', 'dumbbell', 'sport gym'),
   seite('schlaf', 'Schlaf', 'moon'), seite('projekte', 'Projekte', 'flag', 'facharbeit'), seite('skills', 'Skill-Baum', 'trophy'),
   seite('review', 'Review', 'chart', 'rückblick'), seite('labor', 'Zinseszins-Labor', 'coins', 'geld sparen'), seite('sparring', 'Sparringspartner', 'chat', 'reden'),
 ];

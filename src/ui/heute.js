@@ -1,4 +1,5 @@
 import * as anfassen from './anfassen.js';
+import * as alltag from './alltag.js';
 import { tipWasser } from '../engine/anfassen.js';
 import { programCard } from './programm.js';
 import * as store from '../core/store.js';
@@ -313,7 +314,7 @@ export default {
       <div class="water"><button class="glas" data-act="h-water" data-ml="250" aria-label="Glas antippen: 250 ml trinken"><i style="height:${Math.round(waterFrac * 100)}%"></i></button>
       <div class="grow"><div class="btns" style="margin:0"><button class="btn" data-act="h-water" data-ml="250">+250 ml</button><button class="btn" data-act="h-water" data-ml="500">+500 ml</button></div>
       <div class="btns" style="margin-top:8px"><button class="btn sm ghost" data-act="h-water" data-ml="-250" ${(D.water || 0) <= 0 ? 'disabled' : ''}>−250 ml korrigieren</button></div></div></div><small class="tipp">${tipWasser(D.water || 0, S.waterGoal, now)}</small></div>
-    ${anfassen.kacheln(today, D)}
+    ${alltag.KACHEL_NAMEN.filter(([id]) => alltag.sichtbar(id)).map(([id]) => (anfassen.KACHELN[id] || alltag.KACHELN[id])(today, D)).join('')}
     <div class="card planbox d-plan" id="a-plan"><div class="row sp"><h2>Dein Plan heute</h2><div class="row" style="gap:6px"><button class="btn sm" data-act="a-custom" data-d="${today}">+ Punkt</button><a class="btn sm" href="#/plan">Plan</a></div></div>
       <button class="btn" data-act="h-early" style="width:100%;margin:8px 0">Schon erledigt eintragen</button>
       ${timeline(plan)}</div>
@@ -342,6 +343,7 @@ export default {
   mount(root) {
     kernLaden();
     anfassen.an(root);
+    alltag.an(root);
     trackSeen();
     railWatch = () => railMark();
     window.addEventListener('scroll', railWatch, { passive: true });

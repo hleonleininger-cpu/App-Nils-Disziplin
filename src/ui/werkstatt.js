@@ -1,5 +1,7 @@
 // Werkstatt: Übersicht und die zusätzlichen Seiten (Karteikarten, Klausuren, Projekte, Training, Schlaf, Skills,
 // Zinseszins-Labor, Review, Diagnose). Die Rechenlogik steht in engine/werkstatt.js, der Speicherzugriff in core/werkstatt.js.
+import { withMood } from '../engine/alltag.js';
+import { diaryAll } from './alltag.js';
 import * as store from '../core/store.js';
 import * as A from '../core/actions.js';
 import * as WS from '../core/werkstatt.js';
@@ -325,7 +327,7 @@ const review = {
     const days = store.allDays();
     const S = store.getSettings();
     const r = W.weekReview(days, store.getMeta(), today);
-    const mood = W.moodInsights(days, today, { sleepGoal: WS.sleepGoal(), learnTarget: S.learnTarget.wk, waterGoal: S.waterGoal });
+    const mood = W.moodInsights(withMood(days, diaryAll()), today, { sleepGoal: WS.sleepGoal(), learnTarget: S.learnTarget.wk, waterGoal: S.waterGoal });
     const focus = Object.values(days).reduce((a, D) => ({ s: a.s + (D.focus?.sessions || 0), b: a.b + (D.focus?.breaks || 0) }), { s: 0, b: 0 });
     return `${pageHead('Review', 'Was diese Woche gelaufen ist, und was deine Tage beeinflusst.', '#/werkstatt')}
     <div class="card"><b>Diese Woche</b>${r.lines.length ? r.lines.map((l) => `<p style="margin-top:6px">${esc(l)}</p>`).join('') : '<p class="muted" style="margin-top:6px">Die Woche hat gerade erst begonnen.</p>'}

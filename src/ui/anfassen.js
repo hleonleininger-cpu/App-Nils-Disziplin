@@ -26,7 +26,7 @@ function schlaf(today) {
   const min = nacht(today);
   const zeig = F.clampSleep(min ?? WS.sleepGoal());
   const p = bogen(zeig);
-  return `<div class="card tile d-schlaf"><span class="tl-lab">Schlaf</span>
+  return `<div class="card tile d-zusatz d-schlaf"><span class="tl-lab">Schlaf</span>
     <svg class="dial ${min == null ? 'leer' : ''}" viewBox="0 0 200 116" role="slider" tabindex="0" aria-label="Schlafdauer letzte Nacht" aria-valuemin="${F.DIAL.min}" aria-valuemax="${F.DIAL.max}" aria-valuenow="${zeig}" aria-valuetext="${min == null ? 'noch nicht eingetragen' : std(min) + ' Stunden'}">
       <path class="bahn" d="M20 100 A80 80 0 0 1 180 100"/><path class="voll" d="${p.pfad}"/><circle cx="${p.x}" cy="${p.y}" r="13"/>
       <text x="100" y="98">${min == null ? '–' : std(min)}</text></svg>
@@ -45,7 +45,7 @@ function schritte(D) {
   const n = D.steps || 0;
   const ziel = stepGoal();
   const max = Math.max(Math.round((ziel * 1.5) / 250) * 250, n);
-  return `<div class="card tile d-schritte"><span class="tl-lab">Schritte</span>
+  return `<div class="card tile d-zusatz d-schritte"><span class="tl-lab">Schritte</span>
     <div class="af-ring">${ring(n / ziel, { size: 118, stroke: 11, color: 'var(--orange)', label: n.toLocaleString('de-DE'), sub: `von ${ziel.toLocaleString('de-DE')}` })}</div>
     <div class="bahn-laufer"><span class="laufer" style="left:${laufer(n, max)}" aria-hidden="true">🏃</span><input type="range" id="af-schritte" min="0" max="${max}" step="250" value="${n}" aria-label="Schritte heute"></div>
     <div class="btns">${knopf('af-schritte', -1000, '−1.000', '1000 Schritte weniger')}${knopf('af-schritte', 250, '+250', '250 Schritte mehr')}${knopf('af-schritte', 1000, '+1.000', '1000 Schritte mehr')}</div>
@@ -59,10 +59,10 @@ const setSteps = (n) => {
 // ---------- Lesen ----------
 function lesen(today, D) {
   const book = A.pagesBook(today);
-  if (!book) return `<div class="card tile d-lesen"><span class="tl-lab">Lesen</span><p class="muted">Noch kein Buch ausgewählt.</p><div class="btns"><a class="btn sm" href="#/buecher">Buch anlegen</a></div></div>`;
+  if (!book) return `<div class="card tile d-zusatz d-lesen"><span class="tl-lab">Lesen</span><p class="muted">Noch kein Buch ausgewählt.</p><div class="btns"><a class="btn sm" href="#/buecher">Buch anlegen</a></div></div>`;
   const n = D.pages || 0;
   const max = Math.max(60, n);
-  return `<div class="card tile d-lesen"><span class="tl-lab">Lesen</span><small class="buchtitel">${esc(book.title)}</small>
+  return `<div class="card tile d-zusatz d-lesen"><span class="tl-lab">Lesen</span><small class="buchtitel">${esc(book.title)}</small>
     <div class="buchbild" aria-hidden="true"><i></i><i></i><b id="af-seiten">${n}</b></div>
     <input type="range" id="af-lesen" min="0" max="${max}" step="1" value="${n}" aria-label="Seiten heute">
     <div class="btns">${knopf('af-lesen', -1, '−1', 'Eine Seite weniger')}${knopf('af-lesen', 1, '+1', 'Eine Seite mehr')}${knopf('af-lesen', 10, '+10', 'Zehn Seiten mehr')}</div>
@@ -96,14 +96,14 @@ function fokus() {
   const t = lade();
   const s = F.rest(t, Date.now());
   const laeuft = Boolean(t.endAt) && s > 0;
-  return `<div class="card tile d-fokus"><span class="tl-lab">Fokus-Uhr</span>
+  return `<div class="card tile d-zusatz d-fokus"><span class="tl-lab">Fokus-Uhr</span>
     <span class="big num" id="af-uhr" role="timer">${uhr(s)}</span>
     <div class="chips-row">${[5, 15, 25, 45].map((m) => `<button class="pill ${t.total === m * 60 ? 'on' : ''}" data-act="af-zeit" data-v="${m}" aria-pressed="${t.total === m * 60}">${m} Min</button>`).join('')}</div>
     <div class="btns"><button class="btn primary" data-act="af-lauf">${laeuft ? 'Pause' : s > 0 && s < t.total ? 'Weiter' : 'Start'}</button><button class="btn" data-act="af-reset">Reset</button></div>
     ${tipp(laeuft ? 'Handy weg. Nur das eine.' : s === 0 ? 'Geschafft. Kurz aufstehen.' : 'Stell die Uhr und fang an.')}</div>`;
 }
 
-export const kacheln = (today, D) => schlaf(today) + schritte(D) + lesen(today, D) + fokus();
+export const KACHELN = { schlaf: (today) => schlaf(today), schritte: (today, D) => schritte(D), lesen, fokus: () => fokus() };
 
 // ---------- Anfassen ----------
 let takt = null;
