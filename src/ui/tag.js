@@ -55,10 +55,11 @@ export function slotsHtml(date, { showTitle = true } = {}) {
   const sportTxt = sportText(plan, S, P) || (freeDay ? 'Heute frei' : '');
   const row = (ic, label, txt, k) => `<div class="slot ${txt ? 'set' : 'empty'}" ${k ? `data-act="t-pick" data-k="${k}" data-d="${date}" role="button" tabindex="0"` : ''}>
       <span class="sl-ic">${icon(ic, 20)}</span><div class="grow"><small>${label}</small><b>${txt ? esc(txt) : 'Wähle aus'}</b></div>${k ? `<span class="sl-go">${txt ? 'Ändern' : 'Auswählen'}</span>` : '<span class="sl-go muted">steht fest</span>'}</div>`;
-  return `<div class="card slots">${showTitle ? `<div class="row sp"><h2>Dein Tag</h2><small>3 Dinge</small></div>` : ''}
-    ${row('dumbbell', 'Sport', sportTxt, 'sport')}
+  const urlaub = plan.frei?.art === 'urlaub'; // im Urlaub nur Lesen, dazu was schon ausgewählt ist
+  return `<div class="card slots">${showTitle ? `<div class="row sp"><h2>Dein Tag</h2><small>${urlaub ? 'Urlaub' : '3 Dinge'}</small></div>` : ''}
+    ${urlaub && !P.sport ? '' : row('dumbbell', 'Sport', sportTxt, 'sport')}
     ${missedSport ? `<div class="late-row"><span class="warn">Als nicht gemacht eingetragen. Warst du da?</span>${lateButton(missedSport, date)}</div>` : ''}
-    ${row('book', 'Lernen', learnTxt, 'learn')}
+    ${urlaub && !P.learn ? '' : row('book', 'Lernen', learnTxt, 'learn')}
     ${row('read', 'Lesen', readTxt, 'read')}</div>`;
 }
 

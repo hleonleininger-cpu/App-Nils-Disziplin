@@ -12,7 +12,8 @@ const MISSABLE = ['sport', 'learn', 'read', 'hw', 'sd', 'project', 'custom'];
  * goals: stats.goals aus dayStats (frac >= 1 = erledigt).
  */
 export function dayChecklist(plan, goals, nowMin) {
-  const items = CORE.map((c) => {
+  const urlaub = plan.frei?.art === 'urlaub'; // im Urlaub ist nur Lesen ein Kernpunkt
+  const items = CORE.filter((c) => !urlaub || c.id === 'read').map((c) => {
     const goal = goals.find((g) => g.id === c.id);
     const mine = plan.blocks.filter((b) => b.kind === c.id && b.dur > 0 && b.status !== 'skipped');
     const done = Boolean(goal && goal.frac >= 1);

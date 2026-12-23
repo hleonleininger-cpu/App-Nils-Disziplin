@@ -27,8 +27,9 @@ export function buildReminders(date) {
   const plan = planFor(date, { now: null });
   const out = [];
   const D = () => store.getDay(date);
-  const weekend = plan.weekend;
-  out.push({ id: 'wake', at: plan.planWake, tag: 'wake', title: 'Aufstehen, Nils.', body: 'Es ist Zeit. Los.', hard: 'Du liegst noch. Aufstehen. Jetzt. Disziplin schlägt Motivation.', cond: () => D().wake == null });
+  const weekend = plan.weekend || Boolean(plan.frei); // Ferien: Zeiten wie am Wochenende
+  const urlaub = plan.frei?.art === 'urlaub';
+  if (!urlaub) out.push({ id: 'wake', at: plan.planWake, tag: 'wake', title: 'Aufstehen, Nils.', body: 'Es ist Zeit. Los.', hard: 'Du liegst noch. Aufstehen. Jetzt. Disziplin schlägt Motivation.', cond: () => D().wake == null });
   const waterTimes = weekend ? ['11:00', '13:30', '16:00', '18:30', '21:00'] : ['09:30', '12:00', '14:30', '17:00', '19:30'];
   waterTimes.forEach((t, i) => {
     out.push({
@@ -51,12 +52,12 @@ export function buildReminders(date) {
   if (hw) out.push({ id: 'hw', at: hw.start, tag: 'learn', title: 'Hausaufgabe steht an', body: `${hw.title.replace('Hausaufgabe: ', '')}, ${hw.dur} Minuten.`, hard: 'Die Hausaufgabe wartet. Fang an. Jetzt.', cond: () => !(D().hwChunks && Object.keys(D().hwChunks).length) });
   const eve = plan.eveStart;
   const prog = getProgram();
-  if (prog && date >= prog.start) {
+  if (prog && date >= prog.start && !urlaub) {
     const offen = () => stateFor(prog, date).habits.filter((h) => !h.free && !h.done).map((h) => h.name);
     const liste = offen();
     if (liste.length) out.push({ id: 'program', at: Math.min(eve - 60, hm('20:30')), tag: 'learn', title: 'Dein Programm', body: `Noch offen: ${liste.join(', ')}.`, cond: () => offen().length > 0 });
   }
-  out.push({ id: 'streakwarn', at: Math.min(eve - 90, hm('20:00')), tag: 'learn', title: 'Dein Streak hängt', body: 'Du hast heute noch keine 5 Minuten gelernt. Das reicht schon.', actions: [{ label: 'Mini-Lektion', run: () => { location.hash = '#/session?mini=1'; } }], hard: 'Nils. Der Tag ist bald vorbei. Fünf Minuten Lernen retten die Streak. Mach es jetzt.', cond: () => (D().learnSec || 0) < 300 });
+  if (!urlaub) out.push({ id: 'streakwarn', at: Math.min(eve - 90, hm('20:00')), tag: 'learn', title: 'Dein Streak hängt', body: 'Du hast heute noch keine 5 Minuten gelernt. Das reicht schon.', actions: [{ label: 'Mini-Lektion', run: () => { location.hash = '#/session?mini=1'; } }], hard: 'Nils. Der Tag ist bald vorbei. Fünf Minuten Lernen retten die Streak. Mach es jetzt.', cond: () => (D().learnSec || 0) < 300 });
   // Abendcheck: eine freundliche Erinnerung, keine harte Nachricht und nie "verpasst". Nils startet ihn selbst, wenn er zu Hause ist.
   out.push({ id: 'eve', at: eve, tag: 'evening', title: 'Abendcheck bereit', body: 'Starte ihn, sobald du zu Hause bist. Danach Handy aus.', cond: () => !D().evening?.done });
   return out;

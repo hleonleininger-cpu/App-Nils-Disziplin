@@ -2,6 +2,7 @@
 // die Zeitleiste eines Tages. Reine Funktion, keine UI, keine Speicherzugriffe.
 import { weekdayIdx, weekType, hm, fmt } from '../lib/dates.js';
 import { PERIODS, subjectName, subjectCode } from '../data/timetable.js';
+import { freiAm } from './frei.js';
 
 export const COLORS = {
   school: '#7C8CF8',
@@ -120,7 +121,7 @@ export function freeInfo(D) {
 export function schoolOf(date, S, TT, D) {
   const wd = weekdayIdx(date);
   const wt = weekType(date, S.weekFlip);
-  if (wd > 4) return { wt, wd, periods: [], lessons: [], runs: [] };
+  if (wd > 4 || freiAm(date, D)) return { wt, wd, periods: [], lessons: [], runs: [] };
   const pairs = TT[wt]?.[wd] || [];
   const cancelled = new Set(D.cancelled || []);
   const periods = [];
@@ -173,6 +174,8 @@ export function buildDay(ctx) {
   const blocks = [];
   const occ = []; // belegte Intervalle
   const overflow = [];
+  const frei = freiAm(date, D); // Ferien oder Urlaub
+  const urlaub = frei?.art === 'urlaub';
   const add = (b) => {
     b.fixed = Boolean(b.fixed);
     b.end = b.start + b.dur;
@@ -181,10 +184,10 @@ export function buildDay(ctx) {
     return b;
   };
 
-  const planWake = hm(weekend ? S.wake.we : S.wake.wk);
+  const planWake = hm(frei ? S.wake.fr : weekend ? S.wake.we : S.wake.wk);
   const wake = D.wake ?? planWake;
   const morningEnd = wake + 30;
-  const eveStart = hm(weekend ? S.evening.we : S.evening.wk);
+  const eveStart = hm(frei ? S.evening.fr : weekend ? S.evening.we : S.evening.wk);
   const limitEnd = eveStart - 5;
 
   const timeStatus = (start, end) => {
@@ -452,6 +455,12 @@ export function buildDay(ctx) {
     if (ed.start) f.at = hm(ed.start);
   }
 
+  // Urlaub: nur Lesen und was Nils für diesen Tag selbst einträgt (oder schon angefangen hat)
+  if (urlaub) {
+    const gewaehlt = (f) => done[f.id] || started[f.id] || f.kind === 'read' || f.kind === 'free' || (f.kind === 'custom' && !f.routine && !f.carried) || (f.carried && carryHere.some((c) => c.id === f.carryId)) || (f.kind === 'learn' && picks.learn) || (f.kind === 'sport' && usePickSport);
+    flexDefs.splice(0, flexDefs.length, ...flexDefs.filter(gewaehlt));
+  }
+
   // Wahl "Worauf hast du Bock?" bevorzugt
   let ordered = flexDefs;
   let chosenDef = null;
@@ -548,8 +557,8 @@ export function buildDay(ctx) {
   return {
     date, wd, weekend, weekType: school.wt, blocks, windows, overflow, current, next, nextFixed,
     wake, planWake, morningEnd, schoolEnd, eveStart: (blocks.find((b) => b.id === 'evening') || { start: eveStart }).start, eveTarget: eveStart, limitEnd, lessons: school.lessons, periods: school.periods,
-    picks, sportPick: picksEarly.sport || null, sportNeedsPick: !usePickSport && !picksEarly.sport?.none && !autoSport && sp.type !== 'none', free: fr, sport: sp, sportDone: sportDoneAny || blocks.some((b) => b.kind === 'sport' && b.status === 'done'), noSchool,
-    bockStart,
+    picks, sportPick: picksEarly.sport || null, sportNeedsPick: !urlaub && !usePickSport && !picksEarly.sport?.none && !autoSport && sp.type !== 'none', free: fr, sport: sp, sportDone: sportDoneAny || blocks.some((b) => b.kind === 'sport' && b.status === 'done'), noSchool,
+    bockStart, frei,
   };
 }
 

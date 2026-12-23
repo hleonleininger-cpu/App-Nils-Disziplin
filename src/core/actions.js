@@ -1,3 +1,4 @@
+import { freiAm } from '../engine/frei.js';
 import * as store from './store.js';
 import { nowMin, nowTs, todayStr } from '../lib/clock.js';
 import { addDays, diffDays, weekdayIdx } from '../lib/dates.js';
@@ -246,6 +247,7 @@ export function setNoSport(date) {
 export const picksOf = (date) => store.getDay(date).picks || {};
 /** Fehlt für heute noch eine Auswahl? Training (wenn eines geplant ist), Lernen, Lesen. */
 export const picksMissing = (date) => {
+  if (freiAm(date, store.getDay(date))?.art === 'urlaub') return [];
   const p = picksOf(date);
   const S = store.getSettings();
   const sp = sportOf(S, weekdayIdx(date));
@@ -615,6 +617,19 @@ export function resetBlockEdit(date, blockId) {
   store.updateDay(date, (x) => {
     if (x.edits) delete x.edits[blockId];
   });
+}
+const FREI_MAX = 62;
+/** Urlaub oder schulfrei von–bis eintragen, nur ab heute. */
+export function setFrei(art, von, bis) {
+  if (!['urlaub', 'frei'].includes(art) || !/^\d{4}-\d{2}-\d{2}$/.test(von) || !/^\d{4}-\d{2}-\d{2}$/.test(bis)) return { ok: false, msg: 'Bitte beide Tage eintragen.' };
+  if (von < todayStr()) return { ok: false, msg: 'Vergangene Tage lassen sich nicht mehr eintragen.' };
+  if (bis < von) return { ok: false, msg: 'Der letzte Tag liegt vor dem ersten.' };
+  if (diffDays(von, bis) >= FREI_MAX) return { ok: false, msg: `Höchstens ${FREI_MAX} Tage auf einmal.` };
+  for (let d = von; d <= bis; d = addDays(d, 1)) store.updateDay(d, (x) => (x.frei = art));
+  return { ok: true };
+}
+export function clearFrei(von, bis) {
+  for (let d = von; d <= bis; d = addDays(d, 1)) store.updateDay(d, (x) => delete x.frei);
 }
 /** Eigenen Punkt für einen Tag anlegen (zum Beispiel "Zimmer aufräumen" oder "Friseur"). */
 export function addCustom(date, { title, start, dur }) {
@@ -1149,7 +1164,7 @@ export function rollover() {
     const m = store.getMeta();
     const D = days[d] || {};
     const st = disc.dayStatus(D, d, today, m);
-    const left = d >= m.startDate ? leftoversOf(d) : [];
+    const left = d >= m.startDate && D.frei !== 'urlaub' ? leftoversOf(d) : [];
     store.updateMeta((mm) => {
       // liegen gebliebenes in die Warteschlange (ohne Doppelungen je Art)
       for (const l of left) {

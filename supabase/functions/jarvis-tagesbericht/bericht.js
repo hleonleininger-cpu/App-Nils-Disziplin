@@ -15,7 +15,7 @@ const learnMin = (D) => (D?.learnSec || 0) / 60;
 
 export function dayStatus(D, date, today, meta) {
   if (learnMin(D) >= STREAK_MIN) return 'done';
-  if (D?.excuse?.accepted) return 'excused';
+  if (D?.excuse?.accepted || D?.frei === 'urlaub') return 'excused';
   if (meta?.startDate && date < meta.startDate) return 'none';
   if (date < today) return 'missed';
   if (date === today) return 'open';

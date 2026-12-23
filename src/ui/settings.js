@@ -64,6 +64,7 @@ export default {
     <div class="card"><h2>Zeiten</h2>
       ${row('Aufstehen Mo–Fr', inp('wake.wk', S.wake.wk, 'time'))}${row('Aufstehen Wochenende', inp('wake.we', S.wake.we, 'time'))}
       ${row('Abendcheck-Richtzeit Mo–Fr', inp('evening.wk', S.evening.wk, 'time'), 'Bis dahin plant die App deine Aufgaben. Gestartet wird der Abendcheck per Knopf, sobald du zu Hause bist.')}${row('Abendcheck-Richtzeit Wochenende', inp('evening.we', S.evening.we, 'time'))}
+      ${row('Aufstehen Ferien und Urlaub', inp('wake.fr', S.wake.fr, 'time'))}${row('Abendcheck-Richtzeit Ferien und Urlaub', inp('evening.fr', S.evening.fr, 'time'))}
       ${row('Der Tag endet um', `<select data-chg="s-set" data-path="dayEnd">${[[0, 'Mitternacht'], [60, '01:00'], [120, '02:00'], [180, '03:00'], [240, '04:00']].map(([v, l]) => `<option value="${v}" ${(S.dayEnd || 0) === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`, 'Wenn du nach Mitternacht noch wach bist, zählt die Zeit bis dahin noch zum Vortag. Abendcheck, Lernen und Abhaken landen dann im alten Tag.')}
       ${row('Wasserziel (ml)', inp('waterGoal', S.waterGoal, 'number', 'min="500" step="250" inputmode="numeric"'))}
       ${row('Schritte-Ziel', inp('stepGoal', S.stepGoal, 'number', 'min="1000" step="500" inputmode="numeric"'))}

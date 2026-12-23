@@ -11,7 +11,7 @@ export const learnMinutes = (D) => (D.learnSec || 0) / 60;
 /** done | excused | missed | open | none */
 export function dayStatus(D, date, today, meta) {
   if (learnMinutes(D || {}) >= STREAK_MIN) return 'done';
-  if (D?.excuse?.accepted) return 'excused';
+  if (D?.excuse?.accepted || D?.frei === 'urlaub') return 'excused';
   if (meta?.startDate && date < meta.startDate) return 'none';
   if (date < today) return 'missed';
   if (date === today) return 'open';
@@ -140,11 +140,12 @@ export function dayStats({ date, S, TT, D, comp, now, carry = [], homework = [],
   const learnTarget = plan.weekend ? S.learnTarget.we : S.learnTarget.wk;
   const water = D.water || 0;
   // Die drei guten Sachen des Tages. Wasser und Gute Taten laufen daneben, sie zählen nicht zum Ring.
-  const goals = [
+  const alle = [
     { id: 'learn', label: 'Lernen', icon: 'book', frac: Math.min(1, learnMin / learnTarget), text: `${Math.round(learnMin)} / ${learnTarget} Min` },
     { id: 'sport', label: 'Sport', icon: 'dumbbell', frac: plan.sportDone ? 1 : 0, text: plan.sportDone ? 'erledigt' : 'offen' },
     { id: 'read', label: 'Lesen', icon: 'read', frac: doneKind('read') || (D.pages || 0) > 0 ? 1 : 0, text: (D.pages || 0) > 0 ? `${D.pages} Seiten` : 'offen' },
   ];
+  const goals = plan.frei?.art === 'urlaub' ? alle.filter((g) => g.id === 'read') : alle; // im Urlaub zählt nur Lesen
   const waterFrac = Math.min(1, water / S.waterGoal);
   const frac = goals.reduce((a, g) => a + g.frac, 0) / goals.length;
   return { plan, learnMin, futureMin, water, waterFrac, goals, frac, allDone: goals.every((g) => g.frac >= 1), sport: plan.sportDone, sd: doneKind('sd'), read: doneKind('read') || (D.pages || 0) > 0, pages: D.pages || 0, deeds: (D.deeds || []).length };

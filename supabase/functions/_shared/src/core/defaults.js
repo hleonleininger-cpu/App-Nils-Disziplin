@@ -1,7 +1,7 @@
 export const DEFAULT_SETTINGS = {
   name: 'Nils',
-  wake: { wk: '07:00', we: '10:00' },
-  evening: { wk: '21:30', we: '23:30' },
+  wake: { wk: '07:00', we: '10:00', fr: '10:00' }, // fr: Ferien und Urlaub
+  evening: { wk: '21:30', we: '23:30', fr: '23:30' },
   weekFlip: false,
   sdMinutes: 0, // Selbstverteidigung als eigener Plan-Block: 0 = aus (Standard), sonst 15, 20 oder 30 Minuten
   commute: 40, // Heimweg von der Schule in Minuten (Schulschluss 15:20 + 40 = zu Hause um 16:00)

@@ -8,6 +8,7 @@ const AUTO = ['learn', 'read', 'sport'];
 
 export function levelFor(D, plan) {
   if (LEVELS.some(([id]) => id === D.program?.level)) return D.program.level;
+  if (plan.frei?.art === 'urlaub') return 'notfall';
   return !plan.weekend && plan.schoolEnd >= LANG_AB ? 'lang' : 'voll';
 }
 
