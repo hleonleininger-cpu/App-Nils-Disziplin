@@ -34,6 +34,12 @@ Neubau, KI-Dienst in der App, neue Kosten, Schritte automatisch vom Handy lesen.
 4. Planung: Woche zum Ziehen, Ziele-Rad.
 5. Eingabe über JARVIS (ändert die Server-Funktion: Veröffentlichen nur nach Masters Ja).
 
+## Nachtrag 23.12.: Jahresprogramm (vor Etappe 2)
+Tägliche Gewohnheiten in drei Stufen (voll, langer Schultag, Notfall; langer Schultag ab Schulschluss
+15:00 von selbst) und je Monat Thema, Mission, 30-Tage-Fähigkeit, Ziele und Tagesaufgaben. Bewertung
+und Gegensteuern nach festen Regeln, eine Erinnerung am Abend. Inhalte kommen als Datei in die
+eigenen Daten, nicht in den Code.
+
 ## Offen, je vor der Etappe
 Die Supplements und Uhrzeiten (3), die Ziele 2027 (4).
 

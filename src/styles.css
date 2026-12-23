@@ -691,6 +691,10 @@ label.f { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.4px;
 #app { padding-bottom: calc(104px + var(--safe-b)); }
 
 .hwrap > .d-hero { margin-top: 14px; }
+.progkarte .pg-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--card-line); }
+.progkarte .pg-row .grow b, .progkarte .pg-row .grow small { display: block; }
+.progkarte .pg-row.ok b { color: var(--muted); }
+.progkarte .pg-row .btn { min-width: 44px; min-height: 44px; margin: 0; }
 
 /* ===== Dashboard auf Heute: Kachelraster (12 Spalten) ===== */
 .dash { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; margin-top: 14px; align-items: stretch; }
@@ -906,6 +910,7 @@ label.f { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.4px;
   .hwrap .dash > .d-water { grid-column: span 4; grid-row: auto; order: 4; }
   .hwrap .dash > .d-deeds { grid-column: span 8; grid-row: auto; order: 4; }
   .hwrap .dash > .d-teaser { grid-column: span 12; grid-row: auto; order: 5; }
+  .hwrap > .card.progkarte:not(.brief):not(.slots) { grid-column: 1 / 9; order: 4; }
   .hwrap > .brief { order: 6; }
   .hwrap > details.more { order: 7; }
   .kern-ziele { width: 132px; right: 18px; }
@@ -923,6 +928,7 @@ label.f { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.4px;
   #app, #app:has(.dash), #app:has(#view[data-dash]) { max-width: calc(100% - 176px); margin-left: 176px; padding-left: 16px; padding-right: 16px; }
   .strip { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
   .hwrap > .kern { grid-column: 1 / 8; }
+  .hwrap > .card.progkarte:not(.brief):not(.slots) { grid-column: 1 / 8; }
   .hwrap .dash > .d-plan { grid-column: 8 / -1; padding-left: 10px; padding-right: 10px; }
   .hwrap .dash > .d-hero { grid-column: 1 / 8; }
   .hwrap .dash > .d-level, .hwrap .dash > .d-streak { grid-column: span 2; }

@@ -1,5 +1,6 @@
 // Erinnerungen. Kapselt alles, was Benachrichtigungen betrifft, damit später eine native App
 // nur dieses Modul ersetzen muss. Siehe README "Benachrichtigungen auf iOS".
+import { getProgram, stateFor } from './programm.js';
 import * as store from './store.js';
 import { nowMin, todayStr, nowTs } from '../lib/clock.js';
 import { fmt, hm, addDays, wallTs } from '../lib/dates.js';
@@ -49,6 +50,12 @@ export function buildReminders(date) {
   const hw = plan.blocks.find((b) => b.kind === 'hw' && b.status === 'pending');
   if (hw) out.push({ id: 'hw', at: hw.start, tag: 'learn', title: 'Hausaufgabe steht an', body: `${hw.title.replace('Hausaufgabe: ', '')}, ${hw.dur} Minuten.`, hard: 'Die Hausaufgabe wartet. Fang an. Jetzt.', cond: () => !(D().hwChunks && Object.keys(D().hwChunks).length) });
   const eve = plan.eveStart;
+  const prog = getProgram();
+  if (prog && date >= prog.start) {
+    const offen = () => stateFor(prog, date).habits.filter((h) => !h.free && !h.done).map((h) => h.name);
+    const liste = offen();
+    if (liste.length) out.push({ id: 'program', at: Math.min(eve - 60, hm('20:30')), tag: 'learn', title: 'Dein Programm', body: `Noch offen: ${liste.join(', ')}.`, cond: () => offen().length > 0 });
+  }
   out.push({ id: 'streakwarn', at: Math.min(eve - 90, hm('20:00')), tag: 'learn', title: 'Dein Streak hängt', body: 'Du hast heute noch keine 5 Minuten gelernt. Das reicht schon.', actions: [{ label: 'Mini-Lektion', run: () => { location.hash = '#/session?mini=1'; } }], hard: 'Nils. Der Tag ist bald vorbei. Fünf Minuten Lernen retten die Streak. Mach es jetzt.', cond: () => (D().learnSec || 0) < 300 });
   // Abendcheck: eine freundliche Erinnerung, keine harte Nachricht und nie "verpasst". Nils startet ihn selbst, wenn er zu Hause ist.
   out.push({ id: 'eve', at: eve, tag: 'evening', title: 'Abendcheck bereit', body: 'Starte ihn, sobald du zu Hause bist. Danach Handy aus.', cond: () => !D().evening?.done });
