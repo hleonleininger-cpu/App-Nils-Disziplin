@@ -1,4 +1,6 @@
 // Darstellung: hell, dunkel (Standard) oder wie das Gerät. Gilt nur für dieses Gerät, nicht für die Cloud.
+import { applyFarbe } from './farbe.js';
+
 const KEY = 'disziplin.theme';
 export const THEMES = [['hell', 'Hell'], ['dunkel', 'Dunkel'], ['auto', 'Wie das Gerät']];
 
@@ -14,6 +16,7 @@ export function getTheme() {
 export function applyTheme(choice = getTheme()) {
   const dark = choice === 'dunkel' || (choice === 'auto' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  applyFarbe(dark);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0a0c10' : '#f6f7f9');
 }
 

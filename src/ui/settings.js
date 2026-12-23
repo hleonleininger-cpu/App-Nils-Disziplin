@@ -12,7 +12,8 @@ import { ACT, refresh } from './nav.js';
 import { toast, modal } from './fx.js';
 import { authHtml } from './auth.js';
 import { icon } from './icons.js';
-import { getTheme, setTheme, THEMES } from '../lib/theme.js';
+import { getTheme, setTheme, applyTheme, THEMES } from '../lib/theme.js';
+import { FARBEN, getFarbe, setFarbe } from '../lib/farbe.js';
 import { saveBackup, backupAgeDays } from './backup.js';
 import { listSnapshots, restoreSnapshot, snapshotBeforeAction, lastSnapshotAt, BEFORE_ID } from '../core/snapshots.js';
 import { reportError } from '../lib/errlog.js';
@@ -54,7 +55,7 @@ export default {
       { label: 'Wasser', value: (S.waterGoal / 1000).toString().replace('.', ','), sub: 'Liter am Tag' },
       { label: 'Version', value: VERSION, sub: 'dieser App' },
     ])}
-    <div class="card"><h2>Design</h2>${row('Darstellung', `<select data-chg="s-set" data-path="theme">${THEMES.map(([v, l]) => `<option value="${v}" ${getTheme() === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`, 'Gilt nur für dieses Gerät')}</div>
+    <div class="card"><h2>Design</h2>${row('Darstellung', `<select data-chg="s-set" data-path="theme">${THEMES.map(([v, l]) => `<option value="${v}" ${getTheme() === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`, 'Gilt nur für dieses Gerät')}${row('Farbe', `<select data-chg="s-set" data-path="farbe" aria-label="Farbe">${FARBEN.map(([v, l]) => `<option value="${v}" ${getFarbe() === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`, 'Dieselben Farben wie bei JARVIS')}</div>
     <div class="card"><h2>Ton und Name</h2>
       ${row('Name', inp('name', S.name, 'text', 'maxlength="30" autocomplete="given-name"'))}
       ${row('Harter Ton', sw('hardTone', S.hardTone), 'Zweite, härtere Erinnerung und "Du Versager" bei einem verpassten Tag. Mit Vornamen.')}
@@ -132,6 +133,11 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 export function onChange(el) {
   const raw = el.dataset.path;
   const path = raw.split('.');
+  if (raw === 'farbe') {
+    setFarbe(el.value);
+    applyTheme();
+    return;
+  }
   if (raw === 'theme') {
     setTheme(el.value);
     return;

@@ -1,9 +1,10 @@
 // Der Energiekern auf Heute: glühende Kugel, ein Ring je Tagesziel. Alles echte Daten, gezeichnet im Fragment-Shader.
 import { programm, schleife, drehbar } from './gl.js';
 
+import { farbeGl } from '../lib/farbe.js';
 const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FS = `precision highp float;
-uniform vec2 uR;uniform float uT,uE,uP,uGier,uNick;uniform vec4 uZ;uniform vec3 uF[4];
+uniform vec2 uR;uniform float uT,uE,uP,uGier,uNick;uniform vec4 uZ;uniform vec3 uF[4];uniform vec3 uC;
 float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),
@@ -20,7 +21,7 @@ void main(){
  float b=dot(o,d),k=dot(o,o)-1.,D=b*b-k,tK=1e5;
  float nah=length(o-d*b);
  float puls=1.+.05*sin(uT*1.7);
- c+=vec3(1.,.34,.06)*(.05+.2*uE)*puls/(.08+pow(max(nah-.9,0.),1.6)*2.6)*.32;
+ c+=uC*(.05+.2*uE)*puls/(.08+pow(max(nah-.9,0.),1.6)*2.6)*.32;
  if(D>0.){
   tK=-b-sqrt(D);
   vec3 N=o+d*tK,L=N*W;
@@ -34,9 +35,9 @@ void main(){
   vec3 li=normalize(vec3(-.55,.75,.6));
   float di=max(dot(N,li),0.);
   float sp=pow(max(dot(reflect(d,N),li),0.),48.);
-  vec3 glut=mix(vec3(1.,.2,.02),vec3(1.,.82,.45),riss);
+  vec3 glut=mix(uC*.8,mix(uC,vec3(1),.55),riss);
   c=stein*(.35+1.5*di)+glut*(riss+fein*uE)*(.55+1.9*uE)*puls;
-  c+=vec3(1.,.42,.1)*F*(.45+.9*uE)+vec3(1.,.93,.85)*sp*.75;
+  c+=uC*F*(.45+.9*uE)+vec3(1.,.93,.85)*sp*.75;
  }
  for(int i=0;i<4;i++){
   float f=float(i),R=1.36+f*.215;
@@ -59,13 +60,13 @@ void main(){
   c+=vo*(fb*band*(voll*1.15+.13*strich)+fb*gl*voll*.42+vec3(1.,.95,.85)*(kopf*(band+gl*.9)));
  }
  float st=length(q);
- c+=vec3(1.,.55,.2)*exp(-pow((st-uP*2.6)*9.,2.))*step(.001,uP)*(1.-uP)*1.5;
+ c+=mix(uC,vec3(1),.15)*exp(-pow((st-uP*2.6)*9.,2.))*step(.001,uP)*(1.-uP)*1.5;
  for(int i=0;i<16;i++){
   float f=float(i);
   float hz=fract(sin(f*12.9)*437.5),ph=fract(uT*(.03+.05*hz)+hz*7.);
   float an=f*2.4+uT*.1*(hz-.5);
   vec2 pp=vec2(cos(an),sin(an))*(.42+ph*1.15);
-  c+=vec3(1.,.6,.25)*(.00016+.0003*uE)/(dot(q-pp,q-pp)+.00012)*(1.-ph)*smoothstep(0.,.2,ph)*(D>0.?0.:1.);
+  c+=mix(uC,vec3(1),.2)*(.00016+.0003*uE)/(dot(q-pp,q-pp)+.00012)*(1.-ph)*smoothstep(0.,.2,ph)*(D>0.?0.:1.);
  }
  c=1.-exp(-c*1.55);
  c=pow(c,vec3(.92));
@@ -115,6 +116,7 @@ function bauen() {
     gl.uniform2f(pr.u('uR'), canvas.width, canvas.height);
     gl.uniform1f(pr.u('uT'), t % 4000);
     gl.uniform1f(pr.u('uE'), z.eIst);
+    gl.uniform3fv(pr.u('uC'), farbeGl());
     gl.uniform1f(pr.u('uP'), z.puls);
     gl.uniform1f(pr.u('uGier'), z.gier);
     gl.uniform1f(pr.u('uNick'), z.nick);
