@@ -5,7 +5,7 @@ import { MECHANICS } from '../core/defaults.js';
 import { todayStr } from '../lib/clock.js';
 import { addDays, shortDate, WD_SHORT, mondayOf, isoWeek, weekType } from '../lib/dates.js';
 import { esc } from '../lib/util.js';
-import { pageHead, bar } from './components.js';
+import { pageHead, bar, kpis } from './components.js';
 import { ACT, refresh } from './nav.js';
 import { plural } from './heute.js';
 
@@ -67,6 +67,14 @@ export default {
     const rasterDone = rasterDays.filter((c) => c.status === 'done').length;
     const wk = isoWeek(sel);
     return `${pageHead('Woche', `KW ${wk.week} · ${shortDate(sel)} – ${shortDate(addDays(sel, 6))} · Woche ${weekType(sel, S.weekFlip)}`)}
+    ${kpis([
+      { label: 'Lernzeit', value: Math.round(learnTot), sub: 'Minuten diese Woche' },
+      { label: 'Lerntage', value: `${learnDays}/${past.length}`, sub: 'geschafft' },
+      S.mechanics.streak && { label: 'Streak', value: A.streakNow(), sub: `Rekord ${disc.bestStreak(store.allDays(), today, meta)}` },
+      { label: 'Wasser', value: `${waterDays}/${past.length}`, sub: 'Tage mit erreichtem Ziel' },
+      { label: 'Sport', value: `${sportDays}/${past.length}`, sub: 'Tage' },
+      { label: 'Abendcheck', value: `${evenings}/${past.length}`, sub: 'Tage' },
+    ])}
     <div class="row sp"><button class="btn sm" data-act="w-nav" data-d="-7">‹ zurück</button><button class="btn sm" data-act="w-nav" data-d="0">Diese Woche</button><button class="btn sm" data-act="w-nav" data-d="7">weiter ›</button></div>
     <div class="card"><b>Lernzeit pro Tag</b><div class="bars">${rows.map((r) => `<div class="b ${r.future ? 'open' : r.status === 'missed' ? 'miss' : r.status === 'excused' ? 'exc' : r.status === 'open' ? 'open' : ''}"><span>${Math.round(r.learn) || ''}</span><i style="height:${Math.max(4, (r.learn / maxL) * 90)}%"></i><span>${WD_SHORT[days.indexOf(r.d)]}</span></div>`).join('')}</div>
       <small>Rot = Tag verloren · Blau = Begründung angenommen · Streak zählt ab ${disc.STREAK_MIN} Min.</small></div>

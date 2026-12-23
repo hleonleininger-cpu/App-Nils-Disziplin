@@ -12,6 +12,7 @@ export const CHANGES = [
       "Neu: Alles ist jetzt mit der Tastatur bedienbar (Tab, Enter, Leertaste), jedes Eingabefeld hat einen Namen für Screenreader, der Fokus ist sichtbar.",
       "Geändert: Heute ist jetzt ein Dashboard aus Kacheln (Tagesziele, Streak, Uhr, Wasser, Ziele, Plan, Gute Taten, Nachholen, Denkaufgabe). Am Computer und iPad liegen die Kacheln nebeneinander, die Schnellleiste an der Seite entfällt.",
       "Geändert: Alle Übersichtsseiten (Woche, Lernen, Plan, Mehr, Werkstatt und weitere) laufen als Kachelraster. Auf dem Handy sind es zwei schmale Spalten mit quadratischen Kacheln, am Computer und iPad breite Flächen mit bis zu drei Spalten.",
+      "Geändert: Jede Übersichtsseite beginnt jetzt mit Kennzahl-Kacheln, zum Beispiel Lernzeit und Lerntage in der Woche oder offene Hausaufgaben und Zeitbedarf.",
       "Geändert: Neues Design mit dunklen Glaskarten, orangem Leuchten und schwebender Navigation. Dunkel ist jetzt die Voreinstellung (unter Mehr > Design umstellbar). Die Schrift im hellen Design hat mehr Kontrast.",
     ],
   },

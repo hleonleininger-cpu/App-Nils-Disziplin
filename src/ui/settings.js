@@ -7,7 +7,7 @@ import { setSoundEnabled } from '../lib/sound.js';
 import { getOffset, isSimulated, setSimulated, resetClock, todayStr, nowDate, getLearnSpeed, setLearnSpeed, setDayEnd } from '../lib/clock.js';
 import { weekType, WD_LONG, fmt, isoWeek } from '../lib/dates.js';
 import { esc, copyText } from '../lib/util.js';
-import { pageHead } from './components.js';
+import { pageHead, kpis } from './components.js';
 import { ACT, refresh } from './nav.js';
 import { toast, modal } from './fx.js';
 import { authHtml } from './auth.js';
@@ -48,6 +48,12 @@ export default {
     const perm = N.permission();
     const nowD = nowDate();
     return `${pageHead('Mehr', 'Einstellungen und Admin')}
+    ${kpis([
+      { label: 'Aufstehen', value: nowD.getDay() % 6 === 0 ? S.wake.we : S.wake.wk, sub: 'heute' },
+      { label: 'Lernziel', value: nowD.getDay() % 6 === 0 ? S.learnTarget.we : S.learnTarget.wk, sub: 'Minuten heute' },
+      { label: 'Wasser', value: (S.waterGoal / 1000).toString().replace('.', ','), sub: 'Liter am Tag' },
+      { label: 'Version', value: VERSION, sub: 'dieser App' },
+    ])}
     <div class="card"><h2>Design</h2>${row('Darstellung', `<select data-chg="s-set" data-path="theme">${THEMES.map(([v, l]) => `<option value="${v}" ${getTheme() === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`, 'Gilt nur für dieses Gerät')}</div>
     <div class="card"><h2>Ton und Name</h2>
       ${row('Name', inp('name', S.name, 'text', 'maxlength="30" autocomplete="given-name"'))}

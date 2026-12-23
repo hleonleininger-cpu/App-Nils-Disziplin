@@ -4,7 +4,7 @@ import { subjectName } from '../data/timetable.js';
 import { todayStr } from '../lib/clock.js';
 import { esc } from '../lib/util.js';
 import { fmtDur } from '../lib/dates.js';
-import { pageHead, bar } from './components.js';
+import { pageHead, bar, kpis } from './components.js';
 import { icon } from './icons.js';
 import { ACT, refresh } from './nav.js';
 import { toast } from './fx.js';
@@ -29,6 +29,11 @@ export default {
     const subs = subjects();
     subject = subject || subs[0] || '';
     return `${pageHead('Hausaufgaben', 'Eintragen, Aufwand wählen, die App plant die Zeit ein.', '#/heute')}
+    ${kpis([
+      { label: 'Offen', value: open.length, sub: 'Aufgaben' },
+      { label: 'Zeit', value: fmtDur(open.reduce((a, h) => a + h.remaining, 0)), sub: 'noch nötig' },
+      { label: 'Erledigt', value: done.length, sub: 'insgesamt' },
+    ])}
     <div class="card"><h2>Neue Hausaufgabe</h2>
       <label class="f">Fach</label><select id="hw-sub">${subs.map((s) => `<option ${s === subject ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
       <label class="f">Was ist zu tun?</label><input type="text" id="hw-title" placeholder="z. B. Aufgaben 3 bis 7, Seite 42">

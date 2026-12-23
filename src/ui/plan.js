@@ -4,7 +4,7 @@ import { PERIODS, subjectName } from '../data/timetable.js';
 import { todayStr, nowMin } from '../lib/clock.js';
 import { addDays, fmt, fmtDur, isoWeek, mondayOf, niceDate, weekType, weekdayIdx, WD_SHORT, parseYmd, hm } from '../lib/dates.js';
 import { esc } from '../lib/util.js';
-import { pageHead } from './components.js';
+import { pageHead, kpis } from './components.js';
 import { icon } from './icons.js';
 import { ACT, go, hashParams, refresh } from './nav.js';
 import { toast } from './fx.js';
@@ -30,6 +30,12 @@ export default {
     const wd = weekdayIdx(sel);
     const days = Array.from({ length: 7 }, (_, i) => addDays(mon, i));
     return `${pageHead('Plan', `Woche ${wt} · KW ${kw}`)}
+    ${kpis([
+      { label: 'Schule', value: plan.weekend || plan.noSchool ? 'frei' : fmt(plan.schoolEnd ?? plan.morningEnd), sub: plan.weekend ? 'Wochenende' : plan.noSchool ? 'kein Unterricht' : 'Schulschluss' },
+      { label: 'Punkte', value: plan.blocks.filter((b) => b.kind !== 'bock' && b.dur > 0 && b.status !== 'skipped').length, sub: 'im Tagesplan' },
+      { label: 'Erledigt', value: plan.blocks.filter((b) => b.status === 'done').length, sub: 'an diesem Tag' },
+      { label: 'Überhang', value: plan.overflow.length, sub: 'passt nicht mehr rein' },
+    ])}
     <div class="row sp"><button class="btn sm" data-act="p-week" data-d="-7">‹ Woche</button><span class="badge">Woche ${wt}</span><button class="btn sm" data-act="p-week" data-d="7">Woche ›</button></div>
     <div class="days" style="margin-top:10px">${days.map((d, i) => `<div class="dtab ${d === sel ? 'on' : ''} ${d === today ? 'today' : ''}" data-act="p-day" data-d="${d}">${WD_SHORT[i]}<small>${parseYmd(d).getDate()}.</small></div>`).join('')}</div>
     ${sel >= today && A.picksMissing(sel).length ? slotsHtml(sel) : ''}
