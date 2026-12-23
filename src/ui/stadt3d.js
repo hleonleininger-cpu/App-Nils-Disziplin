@@ -1,4 +1,5 @@
 // Lernstadt: jeder Lerntag ist ein Turm, die Höhe sind die Minuten. Ziehen dreht, Tippen zeigt den Tag.
+import { farbeGl } from '../lib/farbe.js';
 import { programm, schleife, drehbar } from './gl.js';
 
 const VS = `attribute vec3 p;attribute vec3 n;attribute vec4 f;attribute vec2 o;
@@ -14,7 +15,7 @@ void main(){float l=.42+.5*max(dot(vN,normalize(vec3(.5,.9,.35))),0.);
  float a=uS<0.?.2*(1.-clamp(vY*.55,0.,1.)):1.;
  gl_FragColor=vec4(c*a,a);}`;
 const FARBE = { none: [0.13, 0.14, 0.18], open: [0.3, 0.24, 0.2], missed: [0.85, 0.16, 0.22], excused: [0.36, 0.42, 0.95] };
-const lernFarbe = (m) => { const k = Math.min(1, m / 60); return [1, 0.36 + 0.44 * k, 0.06 + 0.3 * k * k]; };
+const lernFarbe = (m) => { const k = Math.min(1, m / 60); return farbeGl().map((v) => v + (1 - v) * 0.4 * k); };
 
 const mul = (a, b) => { const r = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[i * 4 + j] += b[i * 4 + k] * a[k * 4 + j]; return r; };
 const persp = (f, s, n, w) => { const t = 1 / Math.tan(f / 2); return [t / s, 0, 0, 0, 0, t, 0, 0, 0, 0, (w + n) / (n - w), -1, 0, 0, (2 * w * n) / (n - w), 0]; };

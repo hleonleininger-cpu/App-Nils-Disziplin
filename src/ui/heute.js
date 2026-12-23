@@ -233,7 +233,7 @@ function indexReihe(today, meta) {
     return { zaehlt, gelernt: st === 'done', frac: zaehlt ? A.statsFor(d).frac : 0 };
   });
 }
-function kernHtml({ today, S, meta, plan, stats, frac, waterFrac, D }) {
+function kernHtml({ today, S, meta, plan, stats, frac, waterFrac, D, schmal }) {
   const reihe = indexReihe(today, meta);
   const ix = disziplinIndex(reihe);
   const tr = indexTrend(reihe);
@@ -248,9 +248,10 @@ function kernHtml({ today, S, meta, plan, stats, frac, waterFrac, D }) {
     <div class="kern-ix"><span class="tl-lab">Disziplin-Index</span><b>${ix ?? '–'}</b><span class="kern-tr ${tr > 0 ? 'auf' : tr < 0 ? 'ab' : ''}">${ix == null ? 'ab deinem ersten Tag' : tr == null ? 'aus den letzten Tagen' : tr === 0 ? 'wie vor einer Woche' : `${tr > 0 ? '▲' : '▼'} ${Math.abs(tr)} zur Vorwoche`}</span></div>
     ${an ? `<button class="kern-ziele" data-act="h-goals" aria-label="Tagesziele ansehen">${zeilen.map((g, i) => `<span class="kz ${g.frac >= 1 ? 'ok' : ''}" style="--z:${ZIEL_FARBEN[i]}"><i></i><b>${g.label}</b><small>${esc(g.text)}</small></span>`).join('')}</button>` : ''}
     <button class="kern-cmd" data-act="cmd" aria-label="Befehl oder Seite suchen">${icon('search', 18)}<kbd>${/Mac|iP/.test(navigator.platform || '') ? '⌘K' : 'Strg K'}</kbd></button>
-    <button class="kern-jetzt" data-act="h-jump" data-t="a-jetzt"><span class="tl-lab">${cur ? (cur.status === 'running' ? 'Läuft' : 'Als Nächstes') : 'Geschafft'}</span><b>${cur ? esc(cur.title) : 'Alles erledigt'}</b><span aria-hidden="true">›</span></button>
+    ${schmal ? '' : jetztKnopf(cur)}
   </section>`;
 }
+const jetztKnopf = (cur) => `<button class="kern-jetzt" data-act="h-jump" data-t="a-jetzt"><span class="tl-lab">${cur ? (cur.status === 'running' ? 'Läuft' : 'Als Nächstes') : 'Geschafft'}</span><b>${cur ? esc(cur.title) : 'Alles erledigt'}</b><span aria-hidden="true">›</span></button>`;
 const ZIEL_FARBEN = ['#ff7a1a', '#ff3d6e', '#ffd166', '#38bdf8'];
 let kernModul = null;
 function kernAn() {
@@ -289,15 +290,19 @@ export default {
     const warn = `${st0.state === 'error' ? `<div class="card tight" style="border-color:var(--bad);margin-top:12px"><b>Sync-Problem</b><div class="muted" style="font-size:13px;margin-top:2px">Deine Daten bleiben auf diesem Gerät und werden später hochgeladen. ${esc(st0.error || '')}</div></div>` : ''}${speed !== 1 ? `<div class="card tight" style="border-color:#e8b04a;margin-top:12px"><b>Test-Beschleuniger ×${speed} aktiv</b><div class="muted" style="font-size:13px;margin-top:2px">Lernzeit zählt auf diesem Gerät schneller. Unter Mehr, Test-Werkzeuge, auf ×1 stellen.</div></div>` : ''}`;
     const rc = A.recoveryInfo();
     const recBanner = rc ? `<div class="card tight" style="border-color:var(--accent);margin-top:12px"><div class="row sp"><div><b>Wiedereinstieg</b><div class="muted" style="font-size:14px;margin-top:2px">Noch ${plural(rc.remaining, 'Mini-Lektion', 'Mini-Lektionen')}, dann bist du bei ${rc.target} (Hälfte von ${rc.prev}).</div></div><a class="btn sm primary" href="#/session?mini=1">Mini-Lektion</a></div></div>` : '';
+    // Am Handy steht „Jetzt dran“ ganz oben, über der Kugel.
+    const schmal = Boolean(window.matchMedia?.('(max-width: 743px)').matches);
+    const hero = `<div class="d-hero" id="a-jetzt">${heroHtml(plan, today, S)}</div>`;
     return `
     <div class="hwrap">
     <div class="top"><div><div class="date">${nameOf(S) ? `<span class="nm">${esc(nameOf(S))}</span> · ` : ''}${niceDate(today)}</div><div class="motto">${esc(mottoFor(today))}</div></div>
       ${S.mechanics.points ? `<div class="pts" data-act="h-points"><b>${meta.points}</b><span class="lvl">${S.mechanics.titles ? disc.titleFor(lvl.level) + ' · ' : ''}Level ${lvl.level}</span></div>` : ''}</div>
     ${syncLine(st0)}${warn}${recBanner}
-    ${kernHtml({ today, S, D, meta, plan, stats, streak, frac, waterFrac })}
+    ${schmal ? hero : ''}
+    ${kernHtml({ today, S, D, meta, plan, stats, streak, frac, waterFrac, schmal })}
     ${miss.length ? slotsHtml(today) : ''}
     <div class="dash">
-    <div class="d-hero" id="a-jetzt">${heroHtml(plan, today, S)}</div>
+    ${schmal ? '' : hero}
     <div class="stat tile d-level"><span class="tl-lab">Level</span><span class="big">${lvl.level}</span>${bar(lvl.frac)}<span class="lab2">Noch ${lvl.need - lvl.into} Punkte${prog.level ? `, beim jetzigen Tempo etwa ${plural(prog.level, 'Tag', 'Tage')}` : ''}</span></div>
     <div class="stat tile d-streak flame ${S.mechanics.streak ? '' : 'off'}" data-act="h-streak"><span class="tl-lab">Streak</span>${icon('flame', 22)}<span class="big">${S.mechanics.streak ? streak : '–'}</span><span class="lab2">${plural(streak, 'Tag', 'Tage')} Streak${doneToday && S.mechanics.streak ? ' · heute gesichert' : ''}${S.mechanics.streak && streak ? (prog.rekord ? ` · Rekord in ${plural(prog.rekord, 'Tag', 'Tagen')}` : ' · dein Rekord') : ''}</span></div>
     <div class="card tile d-water" id="a-wasser"><div class="row sp"><span class="tl-lab">Wasser</span><small class="num">${((D.water || 0) / 1000).toFixed(2).replace('.', ',')} / ${(S.waterGoal / 1000).toString().replace('.', ',')} L</small></div>
