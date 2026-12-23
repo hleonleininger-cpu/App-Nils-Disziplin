@@ -1,7 +1,7 @@
 // jarvis-api v1, schreibende Aktionen: reine Funktionen. Sie prüfen die Eingabe und beschreiben, was sich ändert;
 // index.ts liest den alten Stand, ruft plane() und speichert. So lässt sich alles ohne Datenbank testen und der Trockenlauf
 // ist derselbe Weg wie das echte Schreiben. Alle Aktionen lassen sich in der App wieder rückgängig machen.
-export const SCHREIBEN = ['hausaufgabe', 'hausaufgabe_erledigt', 'hausaufgabe_loeschen', 'wasser', 'training_eintragen', 'schlaf_start', 'schlaf_ende', 'meilenstein_erledigt'];
+export const SCHREIBEN = ['hausaufgabe', 'hausaufgabe_erledigt', 'hausaufgabe_loeschen', 'wasser', 'training_eintragen', 'schlaf_start', 'schlaf_ende', 'meilenstein_erledigt', 'schritte', 'schlaf_dauer', 'abhaken', 'essen', 'gewohnheit'];
 
 const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 const text = (v, max) => String(v ?? '').trim().slice(0, max);
@@ -103,6 +103,57 @@ export function plane(body, ctx) {
       wirkung: `Aufgestanden um ${uhr(ctx.minutes)}, ${Math.floor(dauer / 60)} Std ${dauer % 60} Min Schlaf.`,
       daten: { aufstehen_min: ctx.minutes, dauer_min: dauer },
     };
+  }
+
+  const tag = (wert, wirkung, daten) => ({ speichern: { tabelle: 'day_log', schluessel: ctx.today, wert: { ...(ctx.day || {}), ...wert } }, wirkung, daten });
+  const zahl = (v, min, max) => (Number.isFinite(Number(v)) && Number(v) >= min && Number(v) <= max ? Math.round(Number(v)) : null);
+
+  if (a === 'schritte') {
+    const n = zahl(body.schritte, 0, 100000);
+    if (n === null) return err(400, 'ungueltig', 'schritte von 0 bis 100000.');
+    return tag({ steps: n }, `Schritte heute: ${n}.`, { schritte: n });
+  }
+
+  if (a === 'schlaf_dauer') {
+    const m = zahl(body.minuten, 180, 720);
+    if (m === null) return err(400, 'ungueltig', 'minuten von 180 bis 720.');
+    const dauer = Math.round(m / 15) * 15;
+    return tag({ sleepMin: dauer }, `Schlaf letzte Nacht: ${Math.floor(dauer / 60)} Std ${dauer % 60} Min.`, { dauer_min: dauer });
+  }
+
+  // Schlüssel wie in src/engine/alltag.js (listKey, suppKey); tests/jarvis_api.test.js prüft das
+  if (a === 'abhaken') {
+    const was = text(body.was, 60).toLowerCase();
+    if (!was) return err(400, 'ungueltig', 'was fehlt.');
+    const supps = (ctx.alltag?.supps || []).map((n) => ({ name: n, key: `s:${n}` }));
+    const punkte = [...supps, ...(ctx.alltag?.lists || []).flatMap((l) => (l.items || []).map((n) => ({ name: n, key: `l:${l.id}:${n}` })))];
+    let treffer = was === 'supplements' ? supps : punkte.filter((x) => x.name.toLowerCase() === was);
+    if (!treffer.length) treffer = punkte.filter((x) => x.name.toLowerCase().includes(was));
+    if (!treffer.length) return err(404, 'nicht_gefunden', 'Kein Punkt mit diesem Namen.');
+    if (treffer.length > 1 && was !== 'supplements') return err(409, 'konflikt', 'Mehrere Punkte passen, bitte genauer.');
+    const checks = { ...ctx.day?.checks };
+    for (const t of treffer) checks[t.key] = true;
+    return tag({ checks }, `Abhaken: ${treffer.map((t) => t.name).join(', ').slice(0, 120)}.`, { abgehakt: treffer.length });
+  }
+
+  if (a === 'essen') {
+    const mahlzeit = text(body.mahlzeit, 10);
+    const was = text(body.text, 80);
+    if (!['frueh', 'mittag', 'abend', 'snack'].includes(mahlzeit)) return err(400, 'ungueltig', 'mahlzeit: frueh, mittag, abend oder snack.');
+    if (!was) return err(400, 'ungueltig', 'text fehlt.');
+    return tag({ food: { ...ctx.day?.food, [mahlzeit]: was } }, `Essen eintragen: ${mahlzeit}.`, { mahlzeit });
+  }
+
+  if (a === 'gewohnheit') {
+    const name = text(body.name, 60).toLowerCase();
+    const minuten = zahl(body.minuten, 1, 600);
+    if (!name || minuten === null) return err(400, 'ungueltig', 'name und minuten (1 bis 600).');
+    const passend = (ctx.program?.habits || []).filter((h) => String(h.name).toLowerCase().includes(name));
+    if (!passend.length) return err(404, 'nicht_gefunden', 'Keine Gewohnheit mit diesem Namen.');
+    if (passend.length > 1) return err(409, 'konflikt', 'Mehrere Gewohnheiten passen, bitte genauer.');
+    const h = passend[0];
+    const summe = Math.min(600, (ctx.day?.program?.min?.[h.id] || 0) + minuten);
+    return tag({ program: { ...ctx.day?.program, min: { ...ctx.day?.program?.min, [h.id]: summe } } }, `${text(h.name, 40)}: plus ${minuten} Min.`, { minuten: summe });
   }
 
   // meilenstein_erledigt: projekt = Id oder Titel, meilenstein = Id (sonst der nächste offene)
