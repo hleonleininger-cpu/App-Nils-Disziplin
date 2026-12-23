@@ -11,6 +11,9 @@ M1 fertig (außer Diff aller deployten Functions). M2 bis M4 Serverseite fertig:
 ## Stand 22.12. abends
 Pakete 1 bis 5 unten sind erledigt (Zweig `claude/nacht-2026-12-22`, 399 Tests, nicht gemergt, nicht deployt).
 
+## Sperre ab 23.12. mittags: Aussehen und „Heute“
+Master plant am Mac den Umbau (Planer mit Kacheln zum Anfassen, Zweig `claude/planer`, Entwurf `docs/superpowers/specs/2026-12-23-planer-design.md`). Bis dieser Eintrag weg ist, arbeitet die Nacht **nicht** an Aussehen, Kacheln, Navigation oder der Heute-Seite (`src/styles.css`, `src/ui/`) und fasst `claude/planer` nicht an. Erlaubt: Nachschub A, B, E (Functions, reine Logik, Tests).
+
 ## Nachschub (mehrere Pakete je Nacht, mit Tests und Build)
 A. Deploy-Sicherheit: `lesen.js` importiert aus `../../../src/`. Eine Lösung bauen, die ohne Zweifel mit `supabase functions deploy` funktioniert (z. B. erzeugte Kopie unter `supabase/functions/_shared/` mit Abgleichtest gegen `src`).
 B. M5 Rest: in der Aktion `plan` Lernthema und Buch liefern (Logik von `topicFor`/`currentBook` rein machen, ohne Freitext aus Nutzereingaben) und einen Vorschlag für freie Lücken.
