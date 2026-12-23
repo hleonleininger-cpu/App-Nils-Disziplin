@@ -76,6 +76,7 @@ export default {
       <div class="btns"><button class="btn" data-act="s-wt" data-w="A">Diese Woche ist A</button><button class="btn" data-act="s-wt" data-w="B">Diese Woche ist B</button></div>
       <div class="btns"><a class="btn primary" href="#/stundenplan">${icon('calendar', 16)} Stundenplan bearbeiten</a></div></div>
     <div class="card"><h2>Werkstatt</h2><p class="muted">Karteikarten, Klausuren, Projekte, Training, Schlaf, Skills, Review und mehr.</p><div class="btns"><a class="btn primary" href="#/werkstatt">${icon('wrench', 16)} Werkstatt öffnen</a></div></div>
+    <div class="card"><h2>Programm</h2><p class="muted">Tägliche Gewohnheiten in drei Stufen und ein Thema je Monat.</p><div class="btns"><a class="btn primary" href="#/programm">${icon('star', 16)} Programm öffnen</a></div></div>
     <div class="card"><h2>Routinen</h2><p class="muted">Eigene Punkte mit Uhrzeit und Wochentagen, die im Plan stehen.</p><div class="btns"><a class="btn primary" href="#/routinen">${icon('repeat', 16)} Routinen verwalten</a></div></div>
     <div class="card"><h2>Sport pro Wochentag</h2>${WD_LONG.map((d, i) => {
       const sp = S.sport[i] || { type: 'none' };

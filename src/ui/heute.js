@@ -1,3 +1,4 @@
+import { programCard } from './programm.js';
 import * as store from '../core/store.js';
 import * as A from '../core/actions.js';
 import * as disc from '../engine/discipline.js';
@@ -299,6 +300,7 @@ export default {
       ${S.mechanics.points ? `<div class="pts" data-act="h-points"><b>${meta.points}</b><span class="lvl">${S.mechanics.titles ? disc.titleFor(lvl.level) + ' · ' : ''}Level ${lvl.level}</span></div>` : ''}</div>
     ${syncLine(st0)}${warn}${recBanner}
     ${schmal ? hero : ''}
+    ${programCard(today)}
     ${kernHtml({ today, S, D, meta, plan, stats, streak, frac, waterFrac, schmal })}
     ${miss.length ? slotsHtml(today) : ''}
     <div class="dash">
