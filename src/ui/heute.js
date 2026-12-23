@@ -1,3 +1,6 @@
+import * as anfassen from './anfassen.js';
+import * as alltag from './alltag.js';
+import { tipWasser } from '../engine/anfassen.js';
 import { programCard } from './programm.js';
 import * as store from '../core/store.js';
 import * as A from '../core/actions.js';
@@ -308,9 +311,10 @@ export default {
     <div class="stat tile d-level"><span class="tl-lab">Level</span><span class="big">${lvl.level}</span>${bar(lvl.frac)}<span class="lab2">Noch ${lvl.need - lvl.into} Punkte${prog.level ? `, beim jetzigen Tempo etwa ${plural(prog.level, 'Tag', 'Tage')}` : ''}</span></div>
     <div class="stat tile d-streak flame ${S.mechanics.streak ? '' : 'off'}" data-act="h-streak"><span class="tl-lab">Streak</span>${icon('flame', 22)}<span class="big">${S.mechanics.streak ? streak : '–'}</span><span class="lab2">${plural(streak, 'Tag', 'Tage')} Streak${doneToday && S.mechanics.streak ? ' · heute gesichert' : ''}${S.mechanics.streak && streak ? (prog.rekord ? ` · Rekord in ${plural(prog.rekord, 'Tag', 'Tagen')}` : ' · dein Rekord') : ''}</span></div>
     <div class="card tile d-water" id="a-wasser"><div class="row sp"><span class="tl-lab">Wasser</span><small class="num">${((D.water || 0) / 1000).toFixed(2).replace('.', ',')} / ${(S.waterGoal / 1000).toString().replace('.', ',')} L</small></div>
-      <div class="water"><div class="bottle"><i style="height:${Math.round(waterFrac * 100)}%"></i></div>
+      <div class="water"><button class="glas" data-act="h-water" data-ml="250" aria-label="Glas antippen: 250 ml trinken"><i style="height:${Math.round(waterFrac * 100)}%"></i></button>
       <div class="grow"><div class="btns" style="margin:0"><button class="btn" data-act="h-water" data-ml="250">+250 ml</button><button class="btn" data-act="h-water" data-ml="500">+500 ml</button></div>
-      <div class="btns" style="margin-top:8px"><button class="btn sm ghost" data-act="h-water" data-ml="-250" ${(D.water || 0) <= 0 ? 'disabled' : ''}>−250 ml korrigieren</button></div></div></div></div>
+      <div class="btns" style="margin-top:8px"><button class="btn sm ghost" data-act="h-water" data-ml="-250" ${(D.water || 0) <= 0 ? 'disabled' : ''}>−250 ml korrigieren</button></div></div></div><small class="tipp">${tipWasser(D.water || 0, S.waterGoal, now)}</small></div>
+    ${alltag.KACHEL_NAMEN.filter(([id]) => alltag.sichtbar(id)).map(([id]) => (anfassen.KACHELN[id] || alltag.KACHELN[id])(today, D)).join('')}
     <div class="card planbox d-plan" id="a-plan"><div class="row sp"><h2>Dein Plan heute</h2><div class="row" style="gap:6px"><button class="btn sm" data-act="a-custom" data-d="${today}">+ Punkt</button><a class="btn sm" href="#/plan">Plan</a></div></div>
       <button class="btn" data-act="h-early" style="width:100%;margin:8px 0">Schon erledigt eintragen</button>
       ${timeline(plan)}</div>
@@ -336,8 +340,10 @@ export default {
     <div class="btns"><a class="btn" href="#/hausaufgaben">${icon('pencil', 16)} Hausaufgabe eintragen</a></div>
     <div class="btns"><button class="btn" data-act="h-oversleep">Verschlafen</button><button class="btn" data-act="h-evening">Abendcheck</button></div></details></div>`;
   },
-  mount() {
+  mount(root) {
     kernLaden();
+    anfassen.an(root);
+    alltag.an(root);
     trackSeen();
     railWatch = () => railMark();
     window.addEventListener('scroll', railWatch, { passive: true });
@@ -345,6 +351,7 @@ export default {
     railMark();
   },
   unmount() {
+    anfassen.aus();
     window.removeEventListener('scroll', railWatch);
     window.removeEventListener('resize', railWatch);
     railWatch = null;

@@ -11,6 +11,7 @@ export const DEFAULT_SETTINGS = {
   hardTone: true,
   sound: false,
   waterGoal: 3000,
+  stepGoal: 8000, // Schritte-Ziel (Kachel mit dem Läufer, von Hand eingetragen)
   routines: [], // eigene Routinen: { id, title, start, dur, days: [0..6] (Mo=0), date (erster Tag oder einziger Tag), until (optional) }
   sleepGoal: 480, // Schlafziel in Minuten (Schlaf-Logger)
   newsCard: false, // Karte „Nachrichten des Tages“ (Tagesschau-Schlagzeilen) im Abendcheck, standardmäßig aus

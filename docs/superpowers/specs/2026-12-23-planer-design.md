@@ -40,6 +40,10 @@ Tägliche Gewohnheiten in drei Stufen (voll, langer Schultag, Notfall; langer Sc
 und Gegensteuern nach festen Regeln, eine Erinnerung am Abend. Inhalte kommen als Datei in die
 eigenen Daten, nicht in den Code.
 
+## Nachtrag zu Etappe 3
+Tagebuch und Stimmung liegen je Tag unter `diary:<Datum>`, nicht in den Tagesdaten, weil die
+Server-Funktionen die Tagesdaten lesen. Die Bewertung aus dem Abendcheck bleibt, wo sie war.
+
 ## Offen, je vor der Etappe
 Die Supplements und Uhrzeiten (3), die Ziele 2027 (4).
 

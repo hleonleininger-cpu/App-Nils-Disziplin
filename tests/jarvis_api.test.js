@@ -8,6 +8,7 @@ import { weekReview, moodInsights } from '../src/engine/werkstatt.js';
 import { pickTopic, progressOf, statusOf } from '../src/engine/learning.js';
 import { DEFAULT_TOPICS } from '../src/data/topics.js';
 import { BUILTIN_PACKS } from '../src/data/packs/index.js';
+import { listKey, suppKey } from '../src/engine/alltag.js';
 import { parseTrainingText, projectMilestones, projectProgress } from '../src/engine/werkstatt.js';
 
 const TODAY = '2026-12-20'; // Sonntag
@@ -337,5 +338,42 @@ describe('jarvis-api v1: schreiben', () => {
     expect(r.speichern.wert[0].milestones[1].done).toBe(true);
     expect(p({ aktion: 'meilenstein_erledigt', projekt: 'p1', meilenstein: 'm1' }, { projects }).fehler.code).toBe('konflikt');
     expect(p({ aktion: 'meilenstein_erledigt', projekt: 'Chemie' }, { projects }).fehler.code).toBe('nicht_gefunden');
+  });
+  it('schritte und schlafdauer setzen den Wert des Tages', () => {
+    const day = { water: 250 };
+    expect(p({ aktion: 'schritte', schritte: 8500 }, { day }).speichern).toEqual({ tabelle: 'day_log', schluessel: TODAY, wert: { water: 250, steps: 8500 } });
+    expect(p({ aktion: 'schlaf_dauer', minuten: 452 }, { day }).speichern.wert.sleepMin).toBe(450);
+    expect(p({ aktion: 'schritte', schritte: -1 }).fehler.code).toBe('ungueltig');
+    expect(p({ aktion: 'schlaf_dauer', minuten: 30 }).fehler.code).toBe('ungueltig');
+  });
+  it('abhaken: ein Treffer aus Supplements oder Listen, mit denselben Schlüsseln wie die App', () => {
+    const alltag = { supps: ['2 Kapseln A', 'Pulver B'], lists: [{ id: 'm', name: 'Morgen', items: ['Bett machen', 'Kapseln sortieren'] }] };
+    const r = p({ aktion: 'abhaken', was: 'pulver' }, { alltag, day: { checks: { x: true } } });
+    expect(r.speichern.wert.checks).toEqual({ x: true, [suppKey('Pulver B')]: true });
+    expect(p({ aktion: 'abhaken', was: 'bett' }, { alltag }).speichern.wert.checks).toEqual({ [listKey('m')('Bett machen')]: true });
+    expect(Object.keys(p({ aktion: 'abhaken', was: 'supplements' }, { alltag }).speichern.wert.checks)).toEqual(alltag.supps.map(suppKey));
+    expect(p({ aktion: 'abhaken', was: 'kapseln' }, { alltag }).fehler.code).toBe('konflikt');
+    expect(p({ aktion: 'abhaken', was: 'Zahnseide' }, { alltag }).fehler.code).toBe('nicht_gefunden');
+    expect(p({ aktion: 'abhaken', was: '' }, { alltag }).fehler.code).toBe('ungueltig');
+    expect(p({ aktion: 'abhaken', was: 'supplements' }).fehler.code).toBe('nicht_gefunden');
+  });
+  it('essen trägt eine Mahlzeit ein, die Wirkung nennt den Text nicht', () => {
+    const r = p({ aktion: 'essen', mahlzeit: 'mittag', text: 'Nudeln' }, { day: { food: { frueh: 'Brot' } } });
+    expect(r.speichern.wert.food).toEqual({ frueh: 'Brot', mittag: 'Nudeln' });
+    expect(r.wirkung).not.toContain('Nudeln');
+    expect(p({ aktion: 'essen', mahlzeit: 'nachts', text: 'x' }).fehler.code).toBe('ungueltig');
+    expect(p({ aktion: 'essen', mahlzeit: 'mittag' }).fehler.code).toBe('ungueltig');
+  });
+  it('gewohnheit zählt Minuten im Programm dazu, höchstens 600', () => {
+    const program = { habits: [{ id: 'e', name: 'Persönliche Entwicklung', auto: null }, { id: 'j', name: 'JARVIS-Entwicklung', auto: null }, { id: 'l', name: 'Lesen', auto: 'read' }] };
+    const r = p({ aktion: 'gewohnheit', name: 'jarvis', minuten: 30 }, { program, day: { program: { level: 'lang', min: { j: 580 } } } });
+    expect(r.speichern.wert.program).toEqual({ level: 'lang', min: { j: 600 } });
+    expect(p({ aktion: 'gewohnheit', name: 'entwicklung', minuten: 30 }, { program }).fehler.code).toBe('konflikt');
+    expect(p({ aktion: 'gewohnheit', name: 'Sport', minuten: 30 }, { program }).fehler.code).toBe('nicht_gefunden');
+    expect(p({ aktion: 'gewohnheit', name: 'jarvis', minuten: 0 }, { program }).fehler.code).toBe('ungueltig');
+  });
+  it('tagebuch und stimmung kann JARVIS nicht anfassen', () => {
+    for (const aktion of ['tagebuch', 'stimmung', 'diary']) expect(p({ aktion, text: 'x' }).fehler.status).toBe(400);
+    expect(S.SCHREIBEN.some((a) => /tagebuch|stimmung|diary/.test(a))).toBe(false);
   });
 });

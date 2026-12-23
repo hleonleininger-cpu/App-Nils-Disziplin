@@ -104,6 +104,7 @@ export function projectProgress(p) {
 // ---------- Schlaf ----------
 /** Schlafdauer der Nacht vor `date` in Minuten: Einschlafzeit des Vortags bis Aufstehzeit. null, wenn unplausibel oder unbekannt. */
 export function sleepNight(days, date) {
+  if (typeof days[date]?.sleepMin === 'number') return days[date].sleepMin; // mit dem Regler eingetragen
   const bed = days[addDays(date, -1)]?.sleep?.bed;
   const wake = days[date]?.wake;
   if (typeof bed !== 'number' || typeof wake !== 'number') return null;

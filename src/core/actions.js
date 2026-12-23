@@ -261,9 +261,16 @@ function ensureReadStart(date) {
   });
 }
 /** Abendcheck: so viele Seiten hast du heute gelesen. Das Buch rückt entsprechend vor (nie doppelt gezählt). */
+/** Das Buch, in das die Seiten von heute gehen: das ausgewählte, sonst das, in das heute schon eingetragen wurde. */
+export function pagesBook(date = todayStr()) {
+  const D = store.getDay(date);
+  const id = D.picks?.read?.bookId || D.readStart?.bookId;
+  return (id && store.getBooks().find((b) => b.id === id)) || currentBook(date);
+}
+
 export function recordPages(date, n) {
   const pages = Math.max(0, Math.min(2000, Math.round(Number(n) || 0)));
-  const book = currentBook(date);
+  const book = pagesBook(date);
   if (!book) return { ok: false, msg: 'Es ist kein Buch ausgewählt.' };
   const D = store.getDay(date);
   const start = D.readStart && D.readStart.bookId === book.id ? D.readStart.page : Math.max(0, (book.page || 0) - (D.pages || 0));
@@ -272,7 +279,12 @@ export function recordPages(date, n) {
     d.readStart = { bookId: book.id, page: start };
   });
   updateBook(book.id, (b) => {
+    const warAmEnde = b.pages && b.page >= b.pages;
     b.page = Math.min(b.pages || 99999, start + pages);
+    if (warAmEnde && b.page < b.pages) {
+      b.finished = false;
+      b.reading = true;
+    }
     if (b.pages && b.page >= b.pages) {
       b.finished = true;
       b.reading = false;
@@ -730,6 +742,24 @@ export function moveBlockToCarry(date, blockId, { when = '', whenTime = '' } = {
   if (b.carryId) store.updateMeta((m) => (m.carry = m.carry.filter((c) => c.id !== b.carryId)));
   removeBlock(date, blockId);
   return { ok: true, id: r.id };
+}
+
+/** Aus der Wochenansicht: einen eigenen Punkt oder Nachhol-Eintrag auf einen anderen Tag legen ('' = ohne Tag). */
+export function moveOwn(item, to) {
+  if (to && to < todayStr()) return { ok: false, msg: 'In die Vergangenheit geht nicht.' };
+  if (to === item.date) return { ok: true };
+  if (item.type === 'carry') return updateCarry(item.id, { when: to, ...(to ? {} : { whenTime: '' }) });
+  const c = (store.getDay(item.date).custom || []).find((x) => x.id === item.id);
+  if (!c) return { ok: false, msg: 'Den Punkt gibt es nicht mehr.' };
+  if (!to) {
+    const r = addCarry({ kind: 'custom', title: c.title, min: Math.min(240, c.dur), from: item.date });
+    if (!r.ok) return r;
+  } else {
+    if ((store.getDay(to).custom || []).length >= 20) return { ok: false, msg: 'Für diesen Tag gibt es schon viele eigene Punkte.' };
+    store.updateDay(to, (d) => { d.custom = [...(d.custom || []), c]; });
+  }
+  removeBlock(item.date, `custom-${c.id}`);
+  return { ok: true };
 }
 
 // ---------- Gute Taten ----------

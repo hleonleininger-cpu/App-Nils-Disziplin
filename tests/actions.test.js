@@ -387,6 +387,19 @@ describe('Tagesauswahl: Lernen und Lesen', () => {
     expect(A.recordPages('2026-11-25', 8)).toMatchObject({ from: 30, to: 38 });
     expect(A.recordPages('2026-11-25', -5).to).toBe(30);
   });
+  it('versehentlich bis zum Ende gezogen: zurückziehen öffnet dasselbe Buch wieder', () => {
+    boot('2026-11-25', '20:00');
+    A.addBook({ title: 'Kurz', pages: 40 });
+    A.addBook({ title: 'Zweites', pages: 200 });
+    const [a, b] = store.getBooks().slice(-2);
+    store.setBooks([a, b].map((x) => ({ ...x, reading: true, finished: false, page: 0 })));
+    A.recordPages('2026-11-25', 40);
+    expect(store.getBooks()[0].finished).toBe(true);
+    const r = A.recordPages('2026-11-25', 12);
+    expect(r).toMatchObject({ book: 'Kurz', from: 0, to: 12 });
+    expect(store.getBooks()[0]).toMatchObject({ finished: false, reading: true, page: 12 });
+    expect(store.getBooks()[1].page).toBe(0);
+  });
   it('Fächer zur Auswahl kommen aus dem Stundenplan', () => {
     boot('2026-11-24', '16:00');
     const s = A.schoolSubjects();

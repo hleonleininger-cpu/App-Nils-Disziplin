@@ -691,6 +691,64 @@ label.f { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.4px;
 #app { padding-bottom: calc(104px + var(--safe-b)); }
 
 .hwrap > .d-hero { margin-top: 14px; }
+.tipp { display: block; margin-top: 8px; color: var(--muted); line-height: 1.35; }
+.glas { width: 62px; height: 92px; flex: none; padding: 0; position: relative; overflow: hidden; cursor: pointer; border: 0; background: rgba(255, 255, 255, 0.1); clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%); }
+.glas i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, #7cc4ff, #3b82f6); transition: height 0.6s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.glas:active { transform: scale(0.96); }
+:root[data-theme='light'] .glas { background: #dfe5ee; }
+.dial { width: 100%; max-width: 260px; align-self: center; touch-action: none; cursor: grab; }
+.dial path { fill: none; stroke-width: 13; stroke-linecap: round; }
+.dial .bahn { stroke: color-mix(in srgb, var(--text) 14%, transparent); }
+.dial .voll { stroke: var(--orange); }
+.dial circle { fill: var(--text); stroke: var(--orange); stroke-width: 4; }
+.dial text { fill: var(--text); font: 800 30px var(--font-zahl); text-anchor: middle; }
+.dial.leer .voll, .dial.leer circle { opacity: 0.35; }
+.af-ring { align-self: center; }
+.bahn-laufer { position: relative; padding-top: 30px; }
+.laufer { position: absolute; top: 0; font-size: 24px; line-height: 30px; width: 30px; text-align: center; transform: scaleX(-1); pointer-events: none; }
+.d-schritte input[type='range'], .d-lesen input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--orange); }
+.d-zusatz .btns { margin: 0; }
+.d-zusatz .btns .btn { flex: 1; min-height: 44px; }
+.buchtitel { color: var(--muted); overflow-wrap: anywhere; }
+.buchbild { align-self: center; position: relative; display: flex; gap: 3px; padding: 6px; border-radius: 10px; background: color-mix(in srgb, var(--orange) 45%, #000); }
+.buchbild i { width: 62px; height: 74px; border-radius: 4px; background: repeating-linear-gradient(180deg, #fbf7ee 0 9px, #d9d2c2 9px 10px); }
+.buchbild b { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 56px; padding: 0 8px; border-radius: 10px; text-align: center; color: #1a1208; background: #fbf7ee; box-shadow: 0 0 8px #fbf7ee; font: 800 34px var(--font-zahl); }
+.d-fokus .big { align-self: center; font-size: 56px; }
+
+.liste { display: flex; flex-direction: column; gap: 6px; }
+.hk { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.hk i { flex: none; width: 22px; height: 22px; border-radius: 7px; border: 2px solid color-mix(in srgb, var(--text) 30%, transparent); display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 14px; }
+.hk.on i { background: var(--orange); border-color: var(--orange); color: #0b0d12; }
+.hk.on span { color: var(--muted); text-decoration: line-through; }
+.hk span { min-width: 0; overflow-wrap: anywhere; }
+.mahl { display: flex; flex-direction: column; gap: 3px; }
+.mahl small { color: var(--muted); }
+.moods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.moods button { min-height: 52px; padding: 0; border: 2px solid transparent; border-radius: 14px; background: color-mix(in srgb, var(--text) 6%, transparent); font-size: 26px; cursor: pointer; }
+.moods button.on { border-color: var(--orange); background: color-mix(in srgb, var(--orange) 22%, transparent); }
+.d-tagebuch textarea, .al-liste textarea, #al-supps { width: 100%; resize: vertical; }
+.al-liste { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.tb-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.wz { display: flex; flex-direction: column; gap: 8px; }
+.wz-tag { border-radius: 14px; padding: 8px; background: color-mix(in srgb, var(--text) 4%, transparent); border: 2px dashed transparent; display: flex; flex-direction: column; gap: 6px; min-height: 52px; }
+.wz-tag.heute { background: color-mix(in srgb, var(--orange) 9%, transparent); }
+.wz-tag.drauf { border-color: var(--orange); }
+.wz-item { display: flex; align-items: center; gap: 6px; border-radius: 12px; padding: 4px 6px 4px 0; background: var(--bg); border: 1px solid var(--line); }
+.wz-item.ziehend { position: relative; z-index: 30; pointer-events: none; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+.wz-griff { flex: none; width: 36px; align-self: stretch; min-height: 40px; display: grid; place-items: center; cursor: grab; touch-action: none; color: var(--muted); pointer-events: auto; user-select: none; }
+.wz-name { flex: 1; min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; }
+.wz-name small { color: var(--muted); }
+.zielrad { width: 100%; max-width: 360px; display: block; margin: 8px auto 0; }
+.zielrad a { cursor: pointer; }
+.zielrad .grund { fill: color-mix(in srgb, var(--text) 9%, transparent); }
+.zielrad .stand { fill: var(--orange); }
+.zielrad a.on .grund, .zielrad a:hover .grund, .zielrad a:focus-visible .grund { stroke: var(--text); stroke-width: 1.5; }
+.zielrad text { fill: var(--muted); font-size: 10px; text-anchor: middle; dominant-baseline: middle; }
+.zielrad a.on text { fill: var(--text); font-weight: 800; }
+.zielrad .mitte { fill: var(--text); font: 800 18px var(--font-zahl); }
+.zielrad .unter { font-size: 9px; }
+
 .progkarte .pg-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--card-line); }
 .progkarte .pg-row .grow b, .progkarte .pg-row .grow small { display: block; }
 .progkarte .pg-row.ok b { color: var(--muted); }
@@ -720,6 +778,7 @@ label.f { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.4px;
 
 @media (min-width: 744px) {
   .dash { gap: 14px; }
+  .dash .d-zusatz { grid-column: span 6; }
   .dash .d-ring, .dash .d-streak, .dash .d-clock { grid-column: span 4; }
   .dash .d-water, .dash .d-goals, .dash .d-carry, .dash .d-teaser { grid-column: span 6; }
   .dash .d-hero .hero { padding: 24px 24px 22px 28px; }
@@ -911,6 +970,7 @@ label.f { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.4px;
   .hwrap .dash > .d-deeds { grid-column: span 8; grid-row: auto; order: 4; }
   .hwrap .dash > .d-teaser { grid-column: span 12; grid-row: auto; order: 5; }
   .hwrap > .card.progkarte:not(.brief):not(.slots) { grid-column: 1 / 9; order: 4; }
+  .hwrap .dash > .d-zusatz { grid-column: span 6; grid-row: auto; order: 4; }
   .hwrap > .brief { order: 6; }
   .hwrap > details.more { order: 7; }
   .kern-ziele { width: 132px; right: 18px; }

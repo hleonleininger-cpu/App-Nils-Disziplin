@@ -26,6 +26,7 @@ import settings, { onChange as settingsChange } from './settings.js';
 import stundenplan, { onChange as ttChange } from './stundenplan.js';
 import routinen from './routinen.js';
 import programm from './programm.js';
+import alltag from './alltag.js';
 import buecher from './buecher.js';
 import importScreen from './import.js';
 import hausaufgaben from './hausaufgaben.js';
@@ -43,7 +44,7 @@ import { parseAktion } from '../core/aktion.js';
 import { WERKSTATT_SCREENS } from './werkstatt.js';
 import './sprache.js';
 
-const SCREENS = Object.fromEntries([heute, bock, lernen, session, plan, abend, woche, settings, stundenplan, buecher, importScreen, hausaufgaben, nachholen, gestern, routinen, programm, ...WERKSTATT_SCREENS].map((s) => [s.route, s]));
+const SCREENS = Object.fromEntries([heute, bock, lernen, session, plan, abend, woche, settings, stundenplan, buecher, importScreen, hausaufgaben, nachholen, gestern, routinen, programm, alltag, ...WERKSTATT_SCREENS].map((s) => [s.route, s]));
 const TABS = [
   ['heute', 'home', 'Heute'],
   ['plan', 'calendar', 'Plan'],
@@ -54,6 +55,7 @@ const TABS = [
 /** Zusätzliche Ziele in der Seitenleiste: nur am Mac und auf dem iPad quer sichtbar. */
 const SEITEN_BREIT = [
   ['programm', 'star', 'Programm'],
+  ['alltag', 'check', 'Listen'],
   ['werkstatt', 'wrench', 'Werkstatt'],
   ['hausaufgaben', 'pencil', 'Hausaufgaben'],
   ['karten', 'brain', 'Karteikarten'],
@@ -61,7 +63,7 @@ const SEITEN_BREIT = [
   ['klausuren', 'school', 'Klausuren'],
   ['nachholen', 'repeat', 'Nachholen'],
 ];
-const TAB_OF = { bock: 'heute', session: 'lernen', abend: 'heute', stundenplan: 'settings', buecher: 'lernen', import: 'lernen', hausaufgaben: 'heute', nachholen: 'plan', gestern: 'heute', routinen: 'settings', programm: 'heute', werkstatt: 'settings', karten: 'lernen', klausuren: 'settings', projekte: 'settings', training: 'settings', schlaf: 'settings', skills: 'lernen', labor: 'settings', review: 'woche', diagnose: 'settings', sparring: 'lernen' };
+const TAB_OF = { alltag: 'heute', bock: 'heute', session: 'lernen', abend: 'heute', stundenplan: 'settings', buecher: 'lernen', import: 'lernen', hausaufgaben: 'heute', nachholen: 'plan', gestern: 'heute', routinen: 'settings', programm: 'heute', werkstatt: 'settings', karten: 'lernen', klausuren: 'settings', projekte: 'settings', training: 'settings', schlaf: 'settings', skills: 'lernen', labor: 'settings', review: 'woche', diagnose: 'settings', sparring: 'lernen' };
 const CHANGE = { 'p-cancel': planChange, 's-set': settingsChange, 't-cell': ttChange };
 
 let current = null;
@@ -134,9 +136,11 @@ function runAktionHash() {
 }
 
 /** Seiten, die als Kachelraster laufen. Abläufe wie Lektion, Abendcheck und Karteikarten bleiben eine schmale Spalte. */
-const DASH_ROUTES = new Set(['woche', 'lernen', 'settings', 'plan', 'werkstatt', 'nachholen', 'hausaufgaben', 'routinen', 'stundenplan', 'buecher', 'gestern', 'programm', 'klausuren', 'projekte', 'training', 'schlaf', 'skills', 'review', 'labor', 'diagnose']);
+const DASH_ROUTES = new Set(['woche', 'lernen', 'settings', 'plan', 'werkstatt', 'nachholen', 'hausaufgaben', 'routinen', 'stundenplan', 'buecher', 'gestern', 'programm', 'alltag', 'klausuren', 'projekte', 'training', 'schlaf', 'skills', 'review', 'labor', 'diagnose']);
 
 function render(keepScroll = false) {
+  // Nicht neu zeichnen, während in ein Feld getippt wird, sonst sind Fokus und Text weg
+  if (keepScroll && (SCREENS[routeName()] || heute) === current && document.activeElement?.matches?.('[data-halten]')) return;
   const y = window.scrollY;
   const r = routeName();
   const scr = SCREENS[r] || heute;
@@ -241,7 +245,7 @@ function tick20s() {
   lastDate = t;
   ensureDailySnapshot();
   N.tickReminders();
-  if (current?.live) render(true);
+  if (current?.live && !document.querySelector('.ziehend')) render(true); // nicht beim Ziehen neu zeichnen
   else paintStrip();
   checkAlarms();
 }
@@ -345,6 +349,8 @@ function bindGlobal() {
     N.ackAllOnInteraction();
     const el = e.target.closest('[data-act]');
     if (!el) return;
+    // Am iPhone bleibt das Feld beim Tippen auf einen Knopf oft aktiv, dann würde nicht neu gezeichnet
+    if (document.activeElement?.matches?.('[data-halten]')) document.activeElement.blur();
     const f = ACT[el.dataset.act];
     if (f) {
       try {
