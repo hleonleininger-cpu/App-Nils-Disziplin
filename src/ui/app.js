@@ -119,6 +119,9 @@ function runAktionHash() {
   return true;
 }
 
+/** Seiten, die als Kachelraster laufen. Abläufe wie Lektion, Abendcheck und Karteikarten bleiben eine schmale Spalte. */
+const DASH_ROUTES = new Set(['woche', 'lernen', 'settings', 'plan', 'werkstatt', 'nachholen', 'hausaufgaben', 'routinen', 'stundenplan', 'buecher', 'gestern', 'klausuren', 'projekte', 'training', 'schlaf', 'skills', 'review', 'labor', 'diagnose']);
+
 function render(keepScroll = false) {
   const y = window.scrollY;
   const r = routeName();
@@ -127,6 +130,9 @@ function render(keepScroll = false) {
   if (scr !== current || !keepScroll) current?.unmount?.();
   current = scr;
   view.classList.toggle('noanim', keepScroll && scr === prevScreen);
+  view.dataset.route = r;
+  if (DASH_ROUTES.has(r)) view.dataset.dash = '1';
+  else delete view.dataset.dash;
   view.innerHTML = scr.render();
   scr.mount?.(view);
   paintNav();

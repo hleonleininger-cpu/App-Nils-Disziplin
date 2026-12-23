@@ -730,3 +730,33 @@ label.f { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.4px;
   .dash .d-teaser { grid-column: 5 / span 8; grid-row: 5; }
   .d-clock .big { font-size: 34px; }
 }
+
+/* ===== Alle Seiten als Dashboard: Handy und Computer sehen verschieden aus ===== */
+#view[data-dash] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; grid-auto-flow: row dense; }
+#view[data-dash] > * { grid-column: 1 / -1; margin-top: 0 !important; min-width: 0; }
+#view[data-dash] > .page-head { margin-bottom: 4px; }
+
+/* Handy: Werkstatt und Co. als quadratische Kacheln, zwei pro Reihe */
+@media (max-width: 743px) {
+  #view[data-dash] > .wk-tile { grid-column: span 1; height: 100%; padding: 14px 12px; }
+  .wk-tile .row.sp { flex-direction: column; align-items: flex-start; gap: 6px; height: 100%; }
+  .wk-tile .row.sp > .muted { display: none; }
+  .wk-tile .row { gap: 8px !important; }
+  .wk-tile .row > div { min-width: 0; }
+  .wk-tile .row:not(.sp) { flex-direction: column; align-items: flex-start; }
+  .wk-tile .ic { color: var(--orange); filter: drop-shadow(0 0 6px rgba(255, 122, 26, 0.7)); }
+  .wk-tile b { font-size: 15px; }
+  .wk-tile .muted { font-size: 12px !important; overflow-wrap: anywhere; }
+}
+
+/* Computer und iPad: breite Fläche mit mehreren Spalten */
+@media (min-width: 744px) {
+  #view[data-dash] { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+  #view[data-dash] > .card, #view[data-dash] > .topic { grid-column: span 6; }
+  #view[data-dash] > .wk-tile { grid-column: span 6; }
+}
+@media (min-width: 1000px) {
+  #app:has(#view[data-dash]) { max-width: 1180px; margin-left: max(112px, calc(50% - 542px)); }
+  #view[data-dash] > .wk-tile { grid-column: span 4; }
+  #view[data-dash] > .card.tight:not(.wk-tile) { grid-column: span 6; }
+}
