@@ -50,6 +50,15 @@ const TABS = [
   ['woche', 'chart', 'Woche'],
   ['settings', 'gear', 'Mehr'],
 ];
+/** Zusätzliche Ziele in der Seitenleiste: nur am Mac und auf dem iPad quer sichtbar. */
+const SEITEN_BREIT = [
+  ['werkstatt', 'wrench', 'Werkstatt'],
+  ['hausaufgaben', 'pencil', 'Hausaufgaben'],
+  ['karten', 'brain', 'Karteikarten'],
+  ['buecher', 'read', 'Bücher'],
+  ['klausuren', 'school', 'Klausuren'],
+  ['nachholen', 'repeat', 'Nachholen'],
+];
 const TAB_OF = { bock: 'heute', session: 'lernen', abend: 'heute', stundenplan: 'settings', buecher: 'lernen', import: 'lernen', hausaufgaben: 'heute', nachholen: 'plan', gestern: 'heute', routinen: 'settings', werkstatt: 'settings', karten: 'lernen', klausuren: 'settings', projekte: 'settings', training: 'settings', schlaf: 'settings', skills: 'lernen', labor: 'settings', review: 'woche', diagnose: 'settings', sparring: 'lernen' };
 const CHANGE = { 'p-cancel': planChange, 's-set': settingsChange, 't-cell': ttChange };
 
@@ -64,7 +73,8 @@ function routeName() {
 function paintNav() {
   const r = routeName();
   const on = TAB_OF[r] || r;
-  document.querySelector('.nav')?.querySelectorAll('a').forEach((a) => a.classList.toggle('on', a.dataset.r === on));
+  const breit = matchMedia('(min-width: 1000px)').matches && SEITEN_BREIT.some(([x]) => x === r);
+  document.querySelector('.nav')?.querySelectorAll('a').forEach((a) => a.classList.toggle('on', a.dataset.x ? a.dataset.x === r : !breit && a.dataset.r === on));
   paintStrip();
 }
 
@@ -144,7 +154,7 @@ function render(keepScroll = false) {
 function shell() {
   const app = document.getElementById('app');
   app.innerHTML = `<div id="sim" class="sim" hidden></div>${installBanner()}<div id="strip" class="strip" hidden></div><div id="view"></div>
-  <nav class="nav">${TABS.map(([r, ic, l]) => `<a href="#/${r}" data-r="${r}">${icon(ic, 22)}<span>${l}</span></a>`).join('')}<button class="nav-cmd" data-act="cmd" aria-label="Befehl oder Seite suchen">${icon('search', 20)}<span>Suche</span></button></nav>`;
+  <nav class="nav">${TABS.map(([r, ic, l]) => `<a href="#/${r}" data-r="${r}">${icon(ic, 22)}<span>${l}</span></a>`).join('')}${SEITEN_BREIT.map(([r, ic, l]) => `<a class="nav-x" href="#/${r}" data-x="${r}">${icon(ic, 20)}<span>${l}</span></a>`).join('')}<button class="nav-cmd" data-act="cmd" aria-label="Befehl oder Seite suchen">${icon('search', 20)}<span>Suche</span></button></nav>`;
   view = document.getElementById('view');
 }
 

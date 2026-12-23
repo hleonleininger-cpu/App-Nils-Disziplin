@@ -12,6 +12,7 @@ Neueste Version zuerst. Dieselbe Liste steht in der App unter Mehr > Was ist neu
 - Neu: Alles ist jetzt mit der Tastatur bedienbar (Tab, Enter, Leertaste), jedes Eingabefeld hat einen Namen für Screenreader, der Fokus ist sichtbar.
 - Geändert: Heute ist jetzt ein Dashboard aus Kacheln (Tagesziele, Streak, Uhr, Wasser, Ziele, Plan, Gute Taten, Nachholen, Denkaufgabe). Am Computer und iPad liegen die Kacheln nebeneinander, die Schnellleiste an der Seite entfällt.
 - Geändert: Alle Übersichtsseiten (Woche, Lernen, Plan, Mehr, Werkstatt und weitere) laufen als Kachelraster. Auf dem Handy sind es zwei schmale Spalten mit quadratischen Kacheln, am Computer und iPad breite Flächen mit bis zu drei Spalten.
+- Geändert: Mac und iPad quer haben jetzt eine eigene Aufteilung: breite Seitenleiste mit direkten Zielen, Energiekern und Kennzahlen links, der Tagesplan als eigene Spalte rechts.
 - Neu: Energiekern auf Heute. Eine 3D-Kugel zeigt deinen Tag, jeder Ring darum ist ein Ziel und füllt sich mit. Du kannst sie drehen und antippen.
 - Neu: Disziplin-Index von 0 bis 100 aus den letzten drei Wochen mit Vergleich zur Vorwoche, dazu Prognosen bis zum nächsten Level und zum Rekord.
 - Neu: Lernstadt unter Woche. Jeder Lerntag ist ein Turm in 3D, antippen zeigt Datum und Minuten.

@@ -867,3 +867,72 @@ label.f { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.4px;
 .splitter i:nth-child(3n) { background: linear-gradient(135deg, #fff, #ffb057); }
 @keyframes flieg { from { transform: rotate(var(--a)) translateX(0) rotate3d(1, 1, 0, 0deg) scale(0.2); opacity: 1; } 70% { opacity: 1; } to { transform: rotate(var(--a)) translateX(var(--w)) translateZ(160px) rotate3d(1, 1, 0.3, 620deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .splitter { display: none; } .cbox { animation: none; } }
+
+/* ===== Cockpit für Mac und iPad quer: eigene Aufteilung statt großem Handy ===== */
+.nav a.nav-x { display: none; }
+@media (min-width: 744px) {
+  .hwrap .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-bottom: 16px; }
+  .hwrap .slots > :not(.slot) { grid-column: 1 / -1; }
+  .hwrap .slots .slot, .hwrap .slots .slot.empty { margin: 0; min-width: 0; padding: 10px 12px; }
+}
+@media (min-width: 1000px) {
+  /* breite Seitenleiste mit Namen und direkten Zielen */
+  .nav { width: 208px; padding: 20px 12px 12px; gap: 2px; align-items: stretch; overflow-y: auto; }
+  .nav a, .nav a.nav-x { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; width: 100%; max-width: none; padding: 11px 12px; border-radius: 14px; font-size: 12px; text-align: left; }
+  .nav a .ic { width: 20px; height: 20px; }
+  .nav a.nav-x:first-of-type { margin-top: 0; }
+  .nav a[data-r="settings"] { margin-bottom: 14px; }
+  .nav .nbadge { position: static; margin-left: auto; }
+  .nav .nav-cmd { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 11px 12px; font-size: 12px; margin-bottom: 0; }
+  #app, #app:has(.dash), #app:has(#view[data-dash]) { max-width: min(1500px, calc(100% - 208px)); margin: 0 0 0 max(208px, calc(50% - 646px)); padding-left: 24px; padding-right: 24px; padding-bottom: 32px; }
+  .strip { margin: 0 -24px; padding-left: 24px; padding-right: 24px; }
+
+  /* Heute: alles Wichtige auf einen Blick, der Plan als eigene Spalte */
+  .hwrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; grid-auto-flow: row dense; align-items: stretch; }
+  .hwrap > * { grid-column: 1 / -1; margin: 0 !important; min-width: 0; }
+  .hwrap > .dash { display: contents; }
+  .hwrap > .top { order: -4; }
+  .hwrap > .card:not(.brief):not(.slots) { order: -3; }
+  .hwrap > .slots { order: -2; }
+  .hwrap > .kern { grid-column: 1 / 9; order: 0; height: clamp(360px, 48vh, 500px); }
+  .dash > * { min-width: 0; margin: 0 !important; }
+  .hwrap .dash > .d-plan { grid-column: 9 / -1; grid-row: span 3; order: 1; max-height: none; min-height: 0; contain: size; overflow: auto; }
+  .hwrap .dash > .d-level, .hwrap .dash > .d-streak, .hwrap .dash > .d-clock, .hwrap .dash > .d-carry { grid-column: span 2; grid-row: auto; order: 2; }
+  .hwrap .dash > .d-hero { grid-column: 1 / 9; grid-row: auto; order: 3; }
+  .hwrap .dash > .d-water { grid-column: span 4; grid-row: auto; order: 4; }
+  .hwrap .dash > .d-deeds { grid-column: span 8; grid-row: auto; order: 4; }
+  .hwrap .dash > .d-teaser { grid-column: span 12; grid-row: auto; order: 5; }
+  .hwrap > .brief { order: 6; }
+  .hwrap > details.more { order: 7; }
+  .kern-ziele { width: 132px; right: 18px; }
+  .kern-ix b { font-size: 72px; }
+}
+/* Plan-Spalte: nichts darf abgeschnitten werden */
+@media (min-width: 1000px) {
+  .hwrap .d-plan .row.sp { flex-wrap: wrap; }
+  .hwrap .d-plan h2 { white-space: normal; }
+  .hwrap .d-plan .tl-item .n, .hwrap .d-plan .tl-item { min-width: 0; }
+  .hwrap .d-plan .tl-item .n { flex: 1; overflow-wrap: anywhere; hyphens: auto; }
+}
+@media (min-width: 1000px) and (max-width: 1239px) {
+  .nav { width: 176px; padding-left: 8px; padding-right: 8px; }
+  #app, #app:has(.dash), #app:has(#view[data-dash]) { max-width: calc(100% - 176px); margin-left: 176px; padding-left: 16px; padding-right: 16px; }
+  .strip { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+  .hwrap > .kern { grid-column: 1 / 8; }
+  .hwrap .dash > .d-plan { grid-column: 8 / -1; padding-left: 10px; padding-right: 10px; }
+  .hwrap .dash > .d-hero { grid-column: 1 / 8; }
+  .hwrap .dash > .d-level, .hwrap .dash > .d-streak { grid-column: span 2; }
+  .hwrap .dash > .d-clock { grid-column: span 3; }
+  .hwrap .dash > .d-water { grid-column: span 4; order: 2; }
+  .hwrap .dash > .d-carry { grid-column: span 3; order: 2; }
+  .kern-ziele { width: 112px; right: 12px; }
+  .kern-ix { left: 18px; top: 18px; }
+  .kern-ix b { font-size: 56px; }
+  .kern-cmd kbd { display: none; }
+}
+/* Schmale Kacheln im Dreierfeld: Text und Knopf untereinander, sonst bricht jedes Wort um */
+@media (min-width: 744px) and (max-width: 1239px) {
+  .hwrap .slots .slot { flex-direction: column; justify-content: center; text-align: center; gap: 4px; }
+  .hwrap .slots .slot .sl-ic { display: none; }
+}
+@media (min-width: 744px) and (max-width: 999px) { .dash .d-level, .dash .d-streak, .dash .d-clock, .dash .d-carry { grid-column: span 6; } .dash > * { grid-auto-flow: dense; } .dash { grid-auto-flow: row dense; } }
