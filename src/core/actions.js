@@ -261,9 +261,16 @@ function ensureReadStart(date) {
   });
 }
 /** Abendcheck: so viele Seiten hast du heute gelesen. Das Buch rückt entsprechend vor (nie doppelt gezählt). */
+/** Das Buch, in das die Seiten von heute gehen: das ausgewählte, sonst das, in das heute schon eingetragen wurde. */
+export function pagesBook(date = todayStr()) {
+  const D = store.getDay(date);
+  const id = D.picks?.read?.bookId || D.readStart?.bookId;
+  return (id && store.getBooks().find((b) => b.id === id)) || currentBook(date);
+}
+
 export function recordPages(date, n) {
   const pages = Math.max(0, Math.min(2000, Math.round(Number(n) || 0)));
-  const book = currentBook(date);
+  const book = pagesBook(date);
   if (!book) return { ok: false, msg: 'Es ist kein Buch ausgewählt.' };
   const D = store.getDay(date);
   const start = D.readStart && D.readStart.bookId === book.id ? D.readStart.page : Math.max(0, (book.page || 0) - (D.pages || 0));
@@ -272,7 +279,12 @@ export function recordPages(date, n) {
     d.readStart = { bookId: book.id, page: start };
   });
   updateBook(book.id, (b) => {
+    const warAmEnde = b.pages && b.page >= b.pages;
     b.page = Math.min(b.pages || 99999, start + pages);
+    if (warAmEnde && b.page < b.pages) {
+      b.finished = false;
+      b.reading = true;
+    }
     if (b.pages && b.page >= b.pages) {
       b.finished = true;
       b.reading = false;

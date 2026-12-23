@@ -241,7 +241,7 @@ function tick20s() {
   lastDate = t;
   ensureDailySnapshot();
   N.tickReminders();
-  if (current?.live) render(true);
+  if (current?.live && !document.querySelector('.ziehend')) render(true); // nicht beim Ziehen neu zeichnen
   else paintStrip();
   checkAlarms();
 }

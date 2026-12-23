@@ -691,6 +691,30 @@ label.f { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.4px;
 #app { padding-bottom: calc(104px + var(--safe-b)); }
 
 .hwrap > .d-hero { margin-top: 14px; }
+.tipp { display: block; margin-top: 8px; color: var(--muted); line-height: 1.35; }
+.glas { width: 62px; height: 92px; flex: none; padding: 0; position: relative; overflow: hidden; cursor: pointer; border: 0; background: rgba(255, 255, 255, 0.1); clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%); }
+.glas i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, #7cc4ff, #3b82f6); transition: height 0.6s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.glas:active { transform: scale(0.96); }
+:root[data-theme='light'] .glas { background: #dfe5ee; }
+.dial { width: 100%; max-width: 260px; align-self: center; touch-action: none; cursor: grab; }
+.dial path { fill: none; stroke-width: 13; stroke-linecap: round; }
+.dial .bahn { stroke: color-mix(in srgb, var(--text) 14%, transparent); }
+.dial .voll { stroke: var(--orange); }
+.dial circle { fill: var(--text); stroke: var(--orange); stroke-width: 4; }
+.dial text { fill: var(--text); font: 800 30px var(--font-zahl); text-anchor: middle; }
+.dial.leer .voll, .dial.leer circle { opacity: 0.35; }
+.af-ring { align-self: center; }
+.bahn-laufer { position: relative; padding-top: 30px; }
+.laufer { position: absolute; top: 0; font-size: 24px; line-height: 30px; width: 30px; text-align: center; transform: scaleX(-1); pointer-events: none; }
+.d-schritte input[type='range'], .d-lesen input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--orange); }
+.d-schlaf .btns, .d-schritte .btns, .d-lesen .btns, .d-fokus .btns { margin: 0; }
+.d-schlaf .btns .btn, .d-schritte .btns .btn, .d-lesen .btns .btn, .d-fokus .btns .btn { flex: 1; min-height: 44px; }
+.buchtitel { color: var(--muted); overflow-wrap: anywhere; }
+.buchbild { align-self: center; position: relative; display: flex; gap: 3px; padding: 6px; border-radius: 10px; background: color-mix(in srgb, var(--orange) 45%, #000); }
+.buchbild i { width: 62px; height: 74px; border-radius: 4px; background: repeating-linear-gradient(180deg, #fbf7ee 0 9px, #d9d2c2 9px 10px); }
+.buchbild b { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 56px; padding: 0 8px; border-radius: 10px; text-align: center; color: #1a1208; background: #fbf7ee; box-shadow: 0 0 8px #fbf7ee; font: 800 34px var(--font-zahl); }
+.d-fokus .big { align-self: center; font-size: 56px; }
+
 .progkarte .pg-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--card-line); }
 .progkarte .pg-row .grow b, .progkarte .pg-row .grow small { display: block; }
 .progkarte .pg-row.ok b { color: var(--muted); }
@@ -720,6 +744,7 @@ label.f { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.4px;
 
 @media (min-width: 744px) {
   .dash { gap: 14px; }
+  .dash .d-schlaf, .dash .d-schritte, .dash .d-lesen, .dash .d-fokus { grid-column: span 6; }
   .dash .d-ring, .dash .d-streak, .dash .d-clock { grid-column: span 4; }
   .dash .d-water, .dash .d-goals, .dash .d-carry, .dash .d-teaser { grid-column: span 6; }
   .dash .d-hero .hero { padding: 24px 24px 22px 28px; }
@@ -911,6 +936,7 @@ label.f { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.4px;
   .hwrap .dash > .d-deeds { grid-column: span 8; grid-row: auto; order: 4; }
   .hwrap .dash > .d-teaser { grid-column: span 12; grid-row: auto; order: 5; }
   .hwrap > .card.progkarte:not(.brief):not(.slots) { grid-column: 1 / 9; order: 4; }
+  .hwrap .dash > .d-schlaf, .hwrap .dash > .d-schritte, .hwrap .dash > .d-lesen, .hwrap .dash > .d-fokus { grid-column: span 6; grid-row: auto; order: 4; }
   .hwrap > .brief { order: 6; }
   .hwrap > details.more { order: 7; }
   .kern-ziele { width: 132px; right: 18px; }
