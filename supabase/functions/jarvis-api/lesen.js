@@ -264,7 +264,7 @@ export function plan({ today, minuten = null, day, settings, timetable, meta, ho
       blocks: alle,
       von,
       bis: Number(d.limitEnd) || 0,
-      lernenOffenMin: Math.max(0, Math.round(lernZiel - learnMin(objekt(day)))),
+      lernenOffenMin: d.frei?.art === 'urlaub' ? 0 : Math.max(0, Math.round(lernZiel - learnMin(objekt(day)))), // im Urlaub kein Lernziel
       lesenOffen: Boolean(buch) && !(Number(objekt(day).pages) > 0),
     }),
   };

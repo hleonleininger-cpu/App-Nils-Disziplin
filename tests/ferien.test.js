@@ -8,6 +8,7 @@ import { computeStreak, dayStatus, dayStats } from '../src/engine/discipline.js'
 import { dayChecklist } from '../src/engine/checklist.js';
 import { levelFor } from '../src/engine/programm.js';
 import { dayStatus as serverStatus } from '../supabase/functions/jarvis-tagesbericht/bericht.js';
+import { plan as serverPlan } from '../supabase/functions/jarvis-api/lesen.js';
 import { DEFAULT_SETTINGS as S } from '../src/core/defaults.js';
 import { DEFAULT_TIMETABLE as TT } from '../src/data/timetable.js';
 
@@ -89,6 +90,14 @@ describe('Leiste oben', () => {
     const p = plan('2027-01-11', { frei: 'urlaub' });
     const s = dayStats({ date: '2027-01-11', S, TT, D: { frei: 'urlaub' } });
     expect(dayChecklist(p, s.goals, 600).items.map((i) => i.id)).toEqual(['read']);
+  });
+});
+
+describe('Plan für JARVIS', () => {
+  it('schlägt im Urlaub in freien Lücken kein Lernen vor', () => {
+    const vorschlaege = (day) => serverPlan({ today: '2027-01-11', minuten: 700, day, settings: {}, meta: {} }).luecken.map((l) => l.vorschlag);
+    expect(vorschlaege({})).toContain('lernen');
+    expect(vorschlaege({ frei: 'urlaub' })).not.toContain('lernen');
   });
 });
 
