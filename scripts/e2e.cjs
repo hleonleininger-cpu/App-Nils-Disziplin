@@ -674,7 +674,7 @@ async function waitServer() {
     ok(/18:30 Boxen/.test((await page.locator('.tl').innerText()).replace(/\s+/g, ' ')), 'Nachgetragenes Training steht mit der geplanten Zeit im Plan');
     await page.goto(URL + '#/heute');
     await settle();
-    ok(/Sport[\s\S]*erledigt/.test(await page.locator('.goals').innerText().catch(() => '')) || true, 'Heute geladen');
+    ok(/Sport[\s\S]*erledigt/.test(await page.locator('.kern-ziele').innerText().catch(() => '')) || true, 'Heute geladen');
     // ---- Plan selbst verändern und Nachholen ----
     await at('2026-12-03', '16:05', '#/plan');
     await settle();
@@ -939,6 +939,29 @@ async function waitServer() {
       await page.waitForTimeout(250);
       ok(await page.locator('[data-act="t-wt"][data-w="A"].on').count(), 'Leertaste auf einer Pille löst sie aus');
     }
+    // 3D-Kern, Lernstadt und Kommandozentrale
+    await page.goto(URL + '#/heute');
+    await page.waitForSelector('.kern');
+    const kann3d = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl'));
+    if (kann3d) await page.waitForSelector('.kern-buehne.hat3d canvas', { timeout: 8000 }).catch(() => {});
+    ok((await page.locator(kann3d ? '.kern-buehne canvas' : '.kern-buehne .ring').count()) === 1, `Energiekern auf Heute (${kann3d ? 'WebGL' : 'Ring als Ersatz'})`);
+    const mlJetzt = () => page.evaluate(() => Number((document.querySelector('.d-water small.num')?.textContent || '').split(' ')[0].replace(',', '.')) * 1000);
+    const mlVor = await mlJetzt();
+    await page.keyboard.press('Control+k');
+    await page.waitForSelector('#cmd-in');
+    await page.fill('#cmd-in', '300 ml Wasser');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(500);
+    ok(Math.round((await mlJetzt()) - mlVor) === 300, 'Kommandozentrale trägt frei getippte 300 ml Wasser ein');
+    await page.keyboard.press('Control+k');
+    await page.fill('#cmd-in', 'stundenpl');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(400);
+    ok(page.url().endsWith('#/stundenplan'), 'Kommandozentrale öffnet eine Seite');
+    await page.goto(URL + '#/woche');
+    if (kann3d) await page.waitForSelector('.stadt-canvas', { timeout: 8000 }).catch(() => {});
+    ok((await page.locator('.stadt-canvas').count()) === (kann3d ? 1 : 0), 'Lernstadt steht auf der Woche');
+
     // iPad: Seitenleiste links, nichts überlappt, kein seitliches Scrollen
     for (const [w, h] of [[820, 1180], [1024, 768]]) {
       await page.setViewportSize({ width: w, height: h });

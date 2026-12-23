@@ -3,7 +3,7 @@ import * as A from '../core/actions.js';
 import * as disc from '../engine/discipline.js';
 import { MECHANICS } from '../core/defaults.js';
 import { todayStr } from '../lib/clock.js';
-import { addDays, shortDate, WD_SHORT, mondayOf, isoWeek, weekType } from '../lib/dates.js';
+import { addDays, niceDate, shortDate, WD_SHORT, mondayOf, isoWeek, weekType } from '../lib/dates.js';
 import { esc } from '../lib/util.js';
 import { pageHead, bar, kpis } from './components.js';
 import { ACT, refresh } from './nav.js';
@@ -76,6 +76,8 @@ export default {
       { label: 'Abendcheck', value: `${evenings}/${past.length}`, sub: 'Tage' },
     ])}
     <div class="row sp"><button class="btn sm" data-act="w-nav" data-d="-7">‹ zurück</button><button class="btn sm" data-act="w-nav" data-d="0">Diese Woche</button><button class="btn sm" data-act="w-nav" data-d="7">weiter ›</button></div>
+    <div class="card stadt"><div class="row sp"><b>Deine Lernstadt</b><small>Jeder Turm ist ein Lerntag, je höher, desto länger</small></div>
+      <div class="stadt-buehne" data-stadt></div><div class="stadt-info" aria-live="polite">Zieh zum Drehen, tippe einen Turm an.</div></div>
     <div class="card"><b>Lernzeit pro Tag</b><div class="bars">${rows.map((r) => `<div class="b ${r.future ? 'open' : r.status === 'missed' ? 'miss' : r.status === 'excused' ? 'exc' : r.status === 'open' ? 'open' : ''}"><span>${Math.round(r.learn) || ''}</span><i style="height:${Math.max(4, (r.learn / maxL) * 90)}%"></i><span>${WD_SHORT[days.indexOf(r.d)]}</span></div>`).join('')}</div>
       <small>Rot = Tag verloren · Blau = Begründung angenommen · Streak zählt ab ${disc.STREAK_MIN} Min.</small></div>
     ${S.mechanics.streak ? `<div class="card"><div class="row sp"><b>Streak-Verlauf (28 Tage)</b><small>jetzt ${A.streakNow()} · Rekord ${disc.bestStreak(store.allDays(), today, meta)}</small></div>${spark(series)}</div>` : ''}
@@ -90,7 +92,36 @@ export default {
       ${MECHANICS.map((m) => `<div class="list-item"><div class="grow"><b>${m.name}</b><br><small>${S.mechanics[m.id] ? 'an' : 'aus'}</small></div><small>${plural(usage['seen:' + m.id] || 0, 'Tag', 'Tage')} sichtbar · ${usage[m.id] || 0}× angetippt</small></div>`).join('')}
       <small>Dazu: Wahl nach der Schule: ${['learn', 'read', 'free'].map((k) => `${{ learn: 'Lernen', read: 'Lesen', free: 'Freizeit' }[k]} ${usage['choice:' + k] || 0}×`).join(', ')}</small></div>`;
   },
+  mount: (view) => stadtAn(view),
+  unmount: () => { stadtWeg?.(); stadtWeg = null; },
 };
+let stadtWeg = null;
+const STADT_TXT = { done: 'geschafft', missed: 'verpasst', excused: 'entschuldigt', open: 'noch offen', none: 'vor deinem Start' };
+/** Baut die 3D-Stadt nach dem ersten Bild auf. Ohne WebGL verschwindet die Karte, das Lern-Raster zeigt dieselben Tage. */
+function stadtAn(view) {
+  const host = view.querySelector('[data-stadt]');
+  setTimeout(async () => {
+    if (!host?.isConnected) return;
+    try {
+      const { zeigeStadt } = await import('./stadt3d.js');
+      if (!host.isConnected) return;
+      const today = todayStr();
+      const meta = store.getMeta();
+      const alle = disc.heatmap(store.allDays(), today, meta, 26);
+      const erste = alle.findIndex((c) => c.some((t) => !t.future && t.status !== 'none'));
+      const cols = alle.slice(Math.min(erste < 0 ? 26 : erste, 26 - 5));
+      const tage = cols.flatMap((c, w) => c.map((t, i) => ({ ...t, w, i })));
+      stadtWeg?.();
+      stadtWeg = zeigeStadt(host, tage, cols.length, (t) => {
+        host.parentElement.querySelector('.stadt-info').textContent = t.future ? `${niceDate(t.date)}: kommt noch.` : `${niceDate(t.date)}: ${t.min} Minuten gelernt, ${STADT_TXT[t.status]}.`;
+      });
+      if (!stadtWeg) host.closest('.stadt').remove();
+    } catch (e) {
+      console.warn('Lernstadt nicht verfügbar', e);
+      host.closest('.stadt')?.remove();
+    }
+  }, 120);
+}
 ACT['w-nav'] = (el) => {
   const d = Number(el.dataset.d);
   sel = d === 0 ? mondayOf(todayStr()) : addDays(sel, d);

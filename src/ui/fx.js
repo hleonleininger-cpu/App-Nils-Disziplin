@@ -44,7 +44,7 @@ export function celebrate({ points = 0, title = 'Erledigt', surprise = null, bon
   celebrateOpen = true;
   const el = document.createElement('div');
   el.className = 'celebrate';
-  el.innerHTML = `<div class="cbox"><div class="tick">${icon('check', 30)}</div>
+  el.innerHTML = `<div class="splitter" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="--a:${(i * 137.5) % 360}deg;--w:${130 + ((i * 53) % 190)}px;--d:${(i % 5) * 0.03}s"></i>`).join('')}</div><div class="cbox"><div class="tick">${icon('check', 30)}</div>
     <div class="ctitle">Erledigt.</div><div class="muted" style="margin-top:2px">${esc(title)}</div>
     ${S.mechanics.points && points ? `<div class="cpoints">+${points} <small>Punkte${bonus ? ` (davon ${bonus} Tagesziel-Bonus)` : ''}</small></div>` : ''}
     ${surprise ? `<div class="csurprise">${esc(surprise.text)}</div>` : ''}

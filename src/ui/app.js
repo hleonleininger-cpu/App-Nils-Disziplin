@@ -10,6 +10,8 @@ import { esc, nameOf } from '../lib/util.js';
 import { ACT, setRefresh } from './nav.js';
 import { initFx, modal, toast } from './fx.js';
 import { startTastatur } from './tastatur.js';
+import { startKommando } from './kommando.js';
+import { startTiefe } from './tiefe.js';
 import { icon } from './icons.js';
 import { authHtml } from './auth.js';
 import { showOnboarding } from './onboarding.js';
@@ -142,7 +144,7 @@ function render(keepScroll = false) {
 function shell() {
   const app = document.getElementById('app');
   app.innerHTML = `<div id="sim" class="sim" hidden></div>${installBanner()}<div id="strip" class="strip" hidden></div><div id="view"></div>
-  <nav class="nav">${TABS.map(([r, ic, l]) => `<a href="#/${r}" data-r="${r}">${icon(ic, 22)}<span>${l}</span></a>`).join('')}</nav>`;
+  <nav class="nav">${TABS.map(([r, ic, l]) => `<a href="#/${r}" data-r="${r}">${icon(ic, 22)}<span>${l}</span></a>`).join('')}<button class="nav-cmd" data-act="cmd" aria-label="Befehl oder Seite suchen">${icon('search', 20)}<span>Suche</span></button></nav>`;
   view = document.getElementById('view');
 }
 
@@ -247,6 +249,8 @@ export async function start() {
   });
   initFx();
   startTastatur();
+  startKommando();
+  startTiefe();
   if (store.lastSaveFailed()) document.dispatchEvent(new CustomEvent('app-error', { detail: { msg: 'Speichern fehlgeschlagen' } }));
   setSoundEnabled(store.getSettings().sound);
   shell();

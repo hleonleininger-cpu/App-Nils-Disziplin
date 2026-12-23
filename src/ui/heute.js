@@ -1,9 +1,10 @@
 import * as store from '../core/store.js';
 import * as A from '../core/actions.js';
 import * as disc from '../engine/discipline.js';
+import { disziplinIndex, indexTrend, tageBisLevel, tageBisRekord } from '../engine/leistung.js';
 import { nowMin, nowDate, todayStr, nowTs, getLearnSpeed } from '../lib/clock.js';
 import * as sync from '../core/sync.js';
-import { fmt, fmtDur, hm, niceDate } from '../lib/dates.js';
+import { addDays, fmt, fmtDur, hm, niceDate } from '../lib/dates.js';
 import { esc, pick, nameOf, addressed } from '../lib/util.js';
 import { MOTTOS, DAILY_TEASERS } from '../data/texts.js';
 import { COLORS, isGame } from '../engine/plan.js';
@@ -216,6 +217,52 @@ function timeline(plan) {
     .join('')}</div>`;
 }
 
+// ---------- Energiekern: 3D-Bild des Tages mit Index und Zielen ----------
+/** Prognosen aus den letzten zwei Wochen: Tage bis zum nächsten Level und bis zum Kettenrekord. */
+function prognose(today, meta, lvl, streak) {
+  const days = store.allDays();
+  const reihe = Array.from({ length: 14 }, (_, i) => addDays(today, -1 - i)).filter((d) => d >= (meta.startDate || today));
+  const schnitt = reihe.length ? reihe.reduce((a, d) => a + (days[d]?.points || 0), 0) / reihe.length : 0;
+  return { level: tageBisLevel(lvl.need - lvl.into, schnitt), rekord: tageBisRekord(streak, disc.bestStreak(days, today, meta)) };
+}
+function indexReihe(today, meta) {
+  return Array.from({ length: 21 }, (_, i) => addDays(today, i - 20)).map((d) => {
+    const D = store.getDay(d);
+    const st = disc.dayStatus(D, d, today, meta);
+    const zaehlt = d >= (meta.startDate || today) && st !== 'excused' && st !== 'open';
+    return { zaehlt, gelernt: st === 'done', frac: zaehlt ? A.statsFor(d).frac : 0 };
+  });
+}
+function kernHtml({ today, S, meta, plan, stats, frac, waterFrac, D }) {
+  const reihe = indexReihe(today, meta);
+  const ix = disziplinIndex(reihe);
+  const tr = indexTrend(reihe);
+  const an = S.mechanics.goals;
+  const zeilen = [...stats.goals.map((g) => ({ label: g.label, text: g.text, frac: g.frac })), { label: 'Wasser', text: `${((D.water || 0) / 1000).toFixed(1).replace('.', ',')} L`, frac: waterFrac }];
+  const ringe = zeilen.map((g) => (an ? g.frac : 0).toFixed(3)).join(',');
+  const cur = plan.current;
+  const pc = Math.round(frac * 100);
+  return `<section class="kern" aria-label="Dein Tag im Überblick">
+    <div class="kern-buehne" data-kern data-ziele="${ringe}" data-e="${frac.toFixed(3)}">${ring(frac, { size: 150, stroke: 12, color: '#ff7a1a' })}</div>
+    <div class="kern-pc"><b>${pc}<i>%</i></b><span>des Tages</span></div>
+    <div class="kern-ix"><span class="tl-lab">Disziplin-Index</span><b>${ix ?? '–'}</b><span class="kern-tr ${tr > 0 ? 'auf' : tr < 0 ? 'ab' : ''}">${ix == null ? 'ab deinem ersten Tag' : tr == null ? 'aus den letzten Tagen' : tr === 0 ? 'wie vor einer Woche' : `${tr > 0 ? '▲' : '▼'} ${Math.abs(tr)} zur Vorwoche`}</span></div>
+    ${an ? `<button class="kern-ziele" data-act="h-goals" aria-label="Tagesziele ansehen">${zeilen.map((g, i) => `<span class="kz ${g.frac >= 1 ? 'ok' : ''}" style="--z:${ZIEL_FARBEN[i]}"><i></i><b>${g.label}</b><small>${esc(g.text)}</small></span>`).join('')}</button>` : ''}
+    <button class="kern-cmd" data-act="cmd" aria-label="Befehl oder Seite suchen">${icon('search', 18)}<kbd>${/Mac|iP/.test(navigator.platform || '') ? '⌘K' : 'Strg K'}</kbd></button>
+    <button class="kern-jetzt" data-act="h-jump" data-t="a-jetzt"><span class="tl-lab">${cur ? (cur.status === 'running' ? 'Läuft' : 'Als Nächstes') : 'Geschafft'}</span><b>${cur ? esc(cur.title) : 'Alles erledigt'}</b><span aria-hidden="true">›</span></button>
+  </section>`;
+}
+const ZIEL_FARBEN = ['#ff7a1a', '#ff3d6e', '#ffd166', '#38bdf8'];
+let kernModul = null;
+function kernAn() {
+  const host = document.querySelector('[data-kern]');
+  if (host && kernModul) kernModul.zeigeKern(host, { ziele: host.dataset.ziele.split(',').map(Number), energie: Number(host.dataset.e) });
+}
+/** Der 3D-Teil lädt erst nach dem ersten Bild. Klappt das nicht, bleibt der einfache Ring stehen. */
+function kernLaden() {
+  if (kernModul) return kernAn();
+  setTimeout(() => import('./kern3d.js').then((m) => { kernModul = m; kernAn(); }).catch((e) => console.warn('3D-Kern nicht verfügbar', e)), 250);
+}
+
 export default {
   route: 'heute',
   live: true,
@@ -235,6 +282,7 @@ export default {
     const teaser = pick(DAILY_TEASERS, today + 't');
     const waterFrac = Math.min(1, (D.water || 0) / S.waterGoal);
     const free = plan.free;
+    const prog = prognose(today, meta, lvl, streak);
     const miss = A.picksMissing(today);
     const st0 = sync.syncStatus();
     const speed = getLearnSpeed();
@@ -246,17 +294,16 @@ export default {
     <div class="top"><div><div class="date">${nameOf(S) ? `<span class="nm">${esc(nameOf(S))}</span> · ` : ''}${niceDate(today)}</div><div class="motto">${esc(mottoFor(today))}</div></div>
       ${S.mechanics.points ? `<div class="pts" data-act="h-points"><b>${meta.points}</b><span class="lvl">${S.mechanics.titles ? disc.titleFor(lvl.level) + ' · ' : ''}Level ${lvl.level}</span></div>` : ''}</div>
     ${syncLine(st0)}${warn}${recBanner}
-    ${briefing(today, D, streak, plan)}
+    ${kernHtml({ today, S, D, meta, plan, stats, streak, frac, waterFrac })}
     ${miss.length ? slotsHtml(today) : ''}
     <div class="dash">
     <div class="d-hero" id="a-jetzt">${heroHtml(plan, today, S)}</div>
-    <div class="stat tile d-ring reactor ${plan.current?.status === 'running' ? 'run' : ''} ${!doneToday && now > 20 * 60 ? 'warn' : ''}" data-act="h-goals"><span class="tl-lab">Tagesziele</span>${ring(frac, { size: 84, stroke: 8, color: frac >= 1 ? '#34c98b' : '#ff6b2c', label: Math.round(frac * 100) + '%' })}<span class="lab2">${stats.goals.filter((g) => g.frac >= 1).length} von ${stats.goals.length} erreicht</span></div>
-    <div class="stat tile d-streak flame ${S.mechanics.streak ? '' : 'off'}" data-act="h-streak"><span class="tl-lab">Streak</span>${icon('flame', 22)}<span class="big">${S.mechanics.streak ? streak : '–'}</span><span class="lab2">${plural(streak, 'Tag', 'Tage')} Streak${doneToday && S.mechanics.streak ? ' · heute gesichert' : ''}</span></div>
+    <div class="stat tile d-level"><span class="tl-lab">Level</span><span class="big">${lvl.level}</span>${bar(lvl.frac)}<span class="lab2">Noch ${lvl.need - lvl.into} Punkte${prog.level ? `, beim jetzigen Tempo etwa ${plural(prog.level, 'Tag', 'Tage')}` : ''}</span></div>
+    <div class="stat tile d-streak flame ${S.mechanics.streak ? '' : 'off'}" data-act="h-streak"><span class="tl-lab">Streak</span>${icon('flame', 22)}<span class="big">${S.mechanics.streak ? streak : '–'}</span><span class="lab2">${plural(streak, 'Tag', 'Tage')} Streak${doneToday && S.mechanics.streak ? ' · heute gesichert' : ''}${S.mechanics.streak && streak ? (prog.rekord ? ` · Rekord in ${plural(prog.rekord, 'Tag', 'Tagen')}` : ' · dein Rekord') : ''}</span></div>
     <div class="card tile d-water" id="a-wasser"><div class="row sp"><span class="tl-lab">Wasser</span><small class="num">${((D.water || 0) / 1000).toFixed(2).replace('.', ',')} / ${(S.waterGoal / 1000).toString().replace('.', ',')} L</small></div>
       <div class="water"><div class="bottle"><i style="height:${Math.round(waterFrac * 100)}%"></i></div>
       <div class="grow"><div class="btns" style="margin:0"><button class="btn" data-act="h-water" data-ml="250">+250 ml</button><button class="btn" data-act="h-water" data-ml="500">+500 ml</button></div>
       <div class="btns" style="margin-top:8px"><button class="btn sm ghost" data-act="h-water" data-ml="-250" ${(D.water || 0) <= 0 ? 'disabled' : ''}>−250 ml korrigieren</button></div></div></div></div>
-    ${S.mechanics.goals ? `<div class="card tile d-goals"><span class="tl-lab">Ziele</span><div class="goals">${stats.goals.map((g) => `<div class="goal ${g.frac >= 1 ? 'ok' : ''}">${icon(g.icon, 18)}${g.label}${bar(g.frac, g.frac >= 1 ? '#34c98b' : '#ff6b2c')}</div>`).join('')}</div></div>` : ''}
     <div class="card planbox d-plan" id="a-plan"><div class="row sp"><h2>Dein Plan heute</h2><div class="row" style="gap:6px"><button class="btn sm" data-act="a-custom" data-d="${today}">+ Punkt</button><a class="btn sm" href="#/plan">Plan</a></div></div>
       <button class="btn" data-act="h-early" style="width:100%;margin:8px 0">Schon erledigt eintragen</button>
       ${timeline(plan)}</div>
@@ -269,6 +316,7 @@ export default {
       <div class="row" style="margin-top:8px"><input type="text" id="deed-t" maxlength="80" placeholder="Etwas anderes ..." aria-label="Gute Tat"><button class="btn" data-act="h-deed-add">Eintragen</button></div></div>
     <div class="card tile d-teaser" data-act="h-teaser"><div class="row sp"><span class="tl-lab">${icon('bulb', 14)} Denkaufgabe des Tages</span><small>Tippen für Lösung</small></div><p style="margin-top:8px">${esc(teaser.q)}</p><p class="ok teaser-a" hidden>${esc(teaser.a)}</p></div>
     </div>
+    ${briefing(today, D, streak, plan)}
     <details class="more" ${moreOpen() ? 'open' : ''}><summary>Weiteres für heute <small>Aufgehalten, Freizeit, Gestern</small></summary>
     ${miss.length ? '' : slotsHtml(today)}
     <div class="card tight"><div class="row sp"><div><b>Aufgehalten?</b><div class="muted" style="font-size:13px">Du isst noch oder bist später dran? Sag, wie lange. Der Rest des Tages rückt nach hinten.</div></div><button class="btn sm" data-act="h-delay">Eintragen</button></div></div>
@@ -282,6 +330,7 @@ export default {
     <div class="btns"><button class="btn" data-act="h-oversleep">Verschlafen</button><button class="btn" data-act="h-evening">Abendcheck</button></div></details></div>`;
   },
   mount() {
+    kernLaden();
     trackSeen();
     railWatch = () => railMark();
     window.addEventListener('scroll', railWatch, { passive: true });
