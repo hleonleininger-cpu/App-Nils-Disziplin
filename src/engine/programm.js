@@ -33,6 +33,13 @@ export function monthDays(program, month, today) {
   return out;
 }
 
+/** Fortschritt der Monatsziele in Prozent: Mittel der Anteile, jedes Ziel zählt gleich. */
+export function goalPct(month) {
+  const goals = month?.goals || [];
+  if (!goals.length) return 0;
+  return Math.round((goals.reduce((a, g) => a + Math.min(1, g.done / g.target), 0) / goals.length) * 100);
+}
+
 export function monthReport(program, month, today, stateFor, dayOf) {
   const dates = monthDays(program, month, today);
   const states = dates.map(stateFor);

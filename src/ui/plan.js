@@ -1,3 +1,4 @@
+import { wochenBrett, an as anfassen } from './ziehen.js';
 import * as store from '../core/store.js';
 import * as A from '../core/actions.js';
 import { PERIODS, subjectName } from '../data/timetable.js';
@@ -16,6 +17,9 @@ let sel = null;
 export default {
   route: 'plan',
   live: true,
+  mount(root) {
+    anfassen(root);
+  },
   render() {
     const today = todayStr();
     const p = hashParams();
@@ -44,6 +48,7 @@ export default {
       ${plan.overflow.length ? `<p class="warn">Passt heute nicht mehr: ${plan.overflow.map((o) => esc(o.title)).join(', ')}. Wird auf die nächsten Tage verteilt.</p>` : ''}</div>
     ${sel >= today && !A.picksMissing(sel).length ? slotsHtml(sel) : ''}
     ${sel >= today ? `<div class="btns"><button class="btn" data-act="a-custom" data-d="${sel}">+ Eigener Punkt</button><a class="btn" href="#/nachholen">Nachholen${A.carryList().length ? ` (${A.carryList().length})` : ''}</a></div>` : '<div class="btns"><a class="btn" href="#/nachholen">Nachholen</a></div>'}
+    ${wochenBrett(sel)}
     ${wd <= 4 ? cancelPanel(sel, plan, D) : ''}
     <div class="card tight"><small>Der Stundenplan ist bearbeitbar unter Mehr > Stundenplan. Wochentyp A/B richtet sich automatisch nach der Kalenderwoche.</small></div>`;
   },

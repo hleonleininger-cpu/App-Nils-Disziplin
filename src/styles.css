@@ -730,6 +730,25 @@ label.f { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.4px;
 .al-liste { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
 .tb-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 
+.wz { display: flex; flex-direction: column; gap: 8px; }
+.wz-tag { border-radius: 14px; padding: 8px; background: color-mix(in srgb, var(--text) 4%, transparent); border: 2px dashed transparent; display: flex; flex-direction: column; gap: 6px; min-height: 52px; }
+.wz-tag.heute { background: color-mix(in srgb, var(--orange) 9%, transparent); }
+.wz-tag.drauf { border-color: var(--orange); }
+.wz-item { display: flex; align-items: center; gap: 6px; border-radius: 12px; padding: 4px 6px 4px 0; background: var(--bg); border: 1px solid var(--line); }
+.wz-item.ziehend { position: relative; z-index: 30; pointer-events: none; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+.wz-griff { flex: none; width: 36px; align-self: stretch; min-height: 40px; display: grid; place-items: center; cursor: grab; touch-action: none; color: var(--muted); pointer-events: auto; user-select: none; }
+.wz-name { flex: 1; min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; }
+.wz-name small { color: var(--muted); }
+.zielrad { width: 100%; max-width: 360px; display: block; margin: 8px auto 0; }
+.zielrad a { cursor: pointer; }
+.zielrad .grund { fill: color-mix(in srgb, var(--text) 9%, transparent); }
+.zielrad .stand { fill: var(--orange); }
+.zielrad a.on .grund, .zielrad a:hover .grund, .zielrad a:focus-visible .grund { stroke: var(--text); stroke-width: 1.5; }
+.zielrad text { fill: var(--muted); font-size: 10px; text-anchor: middle; dominant-baseline: middle; }
+.zielrad a.on text { fill: var(--text); font-weight: 800; }
+.zielrad .mitte { fill: var(--text); font: 800 18px var(--font-zahl); }
+.zielrad .unter { font-size: 9px; }
+
 .progkarte .pg-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--card-line); }
 .progkarte .pg-row .grow b, .progkarte .pg-row .grow small { display: block; }
 .progkarte .pg-row.ok b { color: var(--muted); }
